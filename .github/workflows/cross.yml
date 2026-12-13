@@ -89,6 +89,7 @@ jobs:
         run: pnpm tauri build --bundles ${{ matrix.bundles }} -- --features ghn-core/tls-ring
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: gh-notch-${{ matrix.name }}
           path: |
@@ -96,7 +97,8 @@ jobs:
             cross/src-tauri/target/release/bundle/**/*.msi
             cross/src-tauri/target/release/bundle/**/*.AppImage
             cross/src-tauri/target/release/bundle/**/*.deb
-          if-no-files-found: error
+          # the Bundle step fails the job when nothing was built
+          if-no-files-found: warn
 
       # SCREENSHOT STEPS: paste the contents of cross/ci/screenshot-steps.yml here when that slice
       # hands it over. Steps run after the bundle so they can launch the built binary.
