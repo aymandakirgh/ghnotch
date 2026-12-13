@@ -6,8 +6,22 @@ license.workspace = true
 rust-version.workspace = true
 publish = false
 
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
 # Runtime loading only: libgtk-layer-shell and GTK are LGPL system libraries (ARCHITECTURE 8.1).
 [target.'cfg(target_os = "linux")'.dependencies]
 libloading = "0.9"
 # Pure-Rust protocol implementation, no libxcb link.
 x11rb = { version = "0.13", default-features = false }
+# MPRIS now playing (ARCHITECTURE 3.3). zbus is pure Rust (no libdbus), so the Linux cross check
+# still builds on a Mac. reqwest and rustls carry no crypto provider here: remote cover art only
+# works once the app has installed one (ghn-core's `tls-ring`), and is skipped otherwise.
+zbus = { version = "6.6", default-features = false, features = ["tokio", "proxy"] }
+tokio = { version = "1.54", features = ["rt", "sync", "time", "macros"] }
+futures-util = { version = "0.3", default-features = false }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12"] }
+
+[dev-dependencies]
+serde_json = "1"

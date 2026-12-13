@@ -4,6 +4,7 @@
 
 pub mod fullscreen;
 pub mod geometry;
+pub mod mpris;
 pub mod session;
 pub mod settings;
 pub mod system;

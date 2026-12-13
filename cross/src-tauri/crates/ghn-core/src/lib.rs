@@ -7,6 +7,7 @@ pub mod dispatcher;
 pub mod display;
 pub mod history;
 pub mod placement;
+pub mod player_pick;
 pub mod secrets;
 pub mod settings;
 pub mod sse;

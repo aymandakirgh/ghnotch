@@ -19,6 +19,10 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 | serde, serde_json | 1 | MIT OR Apache-2.0 |
 | libloading (ghn-linux, Linux only) | 0.9.1 | ISC |
 | x11rb (ghn-linux, Linux only; pulls gethostname 1.1.0 Apache-2.0, x11rb-protocol, rustix) | 0.13.2 | MIT OR Apache-2.0 |
+| zbus (ghn-linux, Linux only, features `tokio` and `proxy`; MPRIS now playing, pure Rust, no libdbus) | 6.6.0 | MIT |
+| tokio (ghn-linux, Linux only, `rt` `sync` `time` `macros`) | 1.54 | MIT |
+| futures-util (ghn-linux, Linux only, stream `next`) | 0.3 | MIT OR Apache-2.0 |
+| reqwest, rustls (ghn-linux, Linux only; remote cover art, no crypto provider of their own) | 0.13.5, 0.23 | MIT OR Apache-2.0; Apache-2.0 OR ISC OR MIT |
 | tauri-plugin-single-instance (src-tauri) | =2.5.5 | Apache-2.0 OR MIT |
 | gtk (src-tauri, Linux only; already in the graph through Tauri) | 0.19 | MIT |
 | react, react-dom | 19.3.1 | MIT |
