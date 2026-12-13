@@ -9,6 +9,10 @@ import SwiftUI
 /// The panel is transparent, so a black island on a black capture is invisible: every
 /// frame is composited over a mid-grey wallpaper strip. Files are named
 /// `<seq>_<step>_<ms>.png`, `ms` being the time since the step ran.
+///
+/// Beside each PNG go two sidecars for `tools/visual-check.py`: `<name>.rgba` (the island's own
+/// pixels before the wallpaper, deflate-compressed, so transparency can be tested) and
+/// `<name>.json` (scale, pixel size, row stride and the view model's state and notch metrics).
 @MainActor
 final class SnapshotRecorder {
 
@@ -34,14 +38,21 @@ final class SnapshotRecorder {
     private let directory: URL
     private let panel: () -> NSWindow?
     private let fallback: (() -> AnyView?)?
+    private let metadata: (() -> [String: Any])?
     private var sequence = 0
     private(set) var written: [URL] = []
     private(set) var usedFallback = false
 
-    init(directory: URL, panel: @escaping () -> NSWindow?, fallback: (() -> AnyView?)? = nil) {
+    init(
+        directory: URL,
+        panel: @escaping () -> NSWindow?,
+        fallback: (() -> AnyView?)? = nil,
+        metadata: (() -> [String: Any])? = nil
+    ) {
         self.directory = directory
         self.panel = panel
         self.fallback = fallback
+        self.metadata = metadata
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
@@ -49,6 +60,11 @@ final class SnapshotRecorder {
     @discardableResult
     func capture(step: String, ms: Int) -> URL? {
         guard let window = panel(), let view = window.contentView else { return nil }
+        // A panel nobody looks at is not redrawn on every animation tick, so without this the
+        // capture can show the content a frame set behind the real state (a half-faded section).
+        view.needsDisplay = true
+        CATransaction.flush()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         window.displayIfNeeded()
         var island = Self.forceRenderer ? nil : Self.cacheDisplay(view)
         if island == nil || Self.isBlank(island) {
@@ -67,7 +83,40 @@ final class SnapshotRecorder {
             return nil
         }
         written.append(url)
+        writeSidecars(island, size: view.bounds.size, base: url.deletingPathExtension())
         return url
+    }
+
+    /// The island's raw pixels and the metadata the pixel checks need. Best effort: a
+    /// missing sidecar fails the check loudly instead of failing the snapshot.
+    private func writeSidecars(_ island: NSBitmapImageRep, size: CGSize, base: URL) {
+        let scale = 2
+        let width = Int(size.width) * scale
+        let height = Int(size.height) * scale
+        guard let canvas = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+            bytesPerRow: 0, bitsPerPixel: 0
+        ), let context = NSGraphicsContext(bitmapImageRep: canvas), let pixels = canvas.bitmapData else { return }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        island.draw(in: NSRect(x: 0, y: 0, width: width, height: height), from: .zero,
+                    operation: .copy, fraction: 1, respectFlipped: true, hints: nil)
+        NSGraphicsContext.restoreGraphicsState()
+        let raw = Data(bytes: pixels, count: canvas.bytesPerRow * height)
+        if let packed = try? (raw as NSData).compressed(using: .zlib) {
+            try? (packed as Data).write(to: base.appendingPathExtension("rgba"))
+        }
+        var info: [String: Any] = [
+            "scale": scale, "width": width, "height": height,
+            "bytesPerRow": canvas.bytesPerRow,
+            "premultiplied": !canvas.bitmapFormat.contains(.alphaNonpremultiplied),
+            "alphaFirst": canvas.bitmapFormat.contains(.alphaFirst)
+        ]
+        info.merge(metadata?() ?? [:]) { _, new in new }
+        if let json = try? JSONSerialization.data(withJSONObject: info, options: [.sortedKeys]) {
+            try? json.write(to: base.appendingPathExtension("json"))
+        }
     }
 
     // MARK: Rendering

@@ -42,7 +42,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 SnapshotRecorder(
                     directory: directory,
                     panel: { [weak manager] in manager?.debugPanel },
-                    fallback: { [weak manager] in manager?.debugRootView() }
+                    fallback: { [weak manager] in manager?.debugRootView() },
+                    metadata: { [weak viewModel] in
+                        guard let viewModel else { return [:] }
+                        let kind = String(describing: viewModel.state).split(separator: "(").first.map(String.init)
+                        return [
+                            "state": kind ?? "unknown",
+                            "hasNotch": viewModel.geometry?.hasNotch ?? false,
+                            "notchWidth": Double(viewModel.collapsedNotchWidth),
+                            "notchHeight": Double(viewModel.collapsedNotchHeight),
+                            "panelWidth": Double(
+                                viewModel.layout?.panelFrame(override: viewModel.notchWidthOverride).width ?? 0
+                            )
+                        ]
+                    }
                 )
             }
             let driver = DemoDriver(viewModel: viewModel, nowPlaying: demoMusic, recorder: recorder)
