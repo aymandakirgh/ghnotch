@@ -115,8 +115,8 @@ jobs:
           Set-ItemProperty 'HKCU:\Control Panel\Colors' Background '91 143 199'
           [W.Wall]::SystemParametersInfo(20, 0, '', 3) | Out-Null   # SPI_SETDESKWALLPAPER: none, solid colour
           # The runner desktop is dark and busy (a terminal window), so cover it with a solid light
-          # window first. The island is topmost and sits above it; the taskbar stays visible.
-          $backdrop = Start-Process pwsh -PassThru -ArgumentList '-NoProfile', '-Command', "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; `$f = New-Object System.Windows.Forms.Form; `$f.FormBorderStyle = 'None'; `$f.StartPosition = 'Manual'; `$f.Bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; `$f.BackColor = [System.Drawing.Color]::FromArgb(91,143,199); `$f.ShowInTaskbar = `$false; [System.Windows.Forms.Application]::Run(`$f)"
+          # window first, two pixels short of full screen so the island's fullscreen check does not hide it. The island is topmost and sits above it; the taskbar stays visible.
+          $backdrop = Start-Process pwsh -PassThru -ArgumentList '-NoProfile', '-Command', "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; `$f = New-Object System.Windows.Forms.Form; `$f.FormBorderStyle = 'None'; `$f.StartPosition = 'Manual'; `$b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; `$f.Bounds = New-Object System.Drawing.Rectangle 0, 0, (`$b.Width - 2), (`$b.Height - 2); `$f.BackColor = [System.Drawing.Color]::FromArgb(91,143,199); `$f.ShowInTaskbar = `$false; [System.Windows.Forms.Application]::Run(`$f)"
           Start-Sleep -Seconds 3
           foreach ($state in 'expanded', 'collapsed') {
             $ready = Join-Path $PWD "shots/ready-$state"
@@ -154,11 +154,14 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         with:
           name: screenshot-windows
-          path: cross/shots/*.png
+          path: |
+            cross/shots/*.png
+            cross/shots/*.txt
+            cross/shots/*.log
           if-no-files-found: error
       - name: Screenshot deps (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
-        run: sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick x11-xserver-utils xcompmgr
+        run: sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick x11-xserver-utils x11-utils xcompmgr feh
       - name: Screenshot (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         working-directory: cross
@@ -178,8 +181,12 @@ jobs:
           # A compositor, as on a real desktop: without it the transparent island window is opaque black.
           xcompmgr &
           comp=$!
-          xsetroot -solid '#5b8fc7'
-          "$app" --hold "$state" --fake-data --ready-file "$ready" &
+          # feh sets the root pixmap property, which the compositor paints behind the windows.
+          convert -size 1920x1080 xc:'#5b8fc7' shots/bg.png
+          feh --no-fehbg --bg-scale shots/bg.png
+          # Xvfb has no GPU: WebKit's accelerated paths render nothing there.
+          export WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 LIBGL_ALWAYS_SOFTWARE=1
+          "$app" --hold "$state" --fake-data --ready-file "$ready" >"shots/app-$state.log" 2>&1 &
           pid=$!
           cleanup() { kill "$pid" "$wm" "$comp" 2>/dev/null || true; }
           trap cleanup EXIT
@@ -190,6 +197,7 @@ jobs:
           done
           [ -e "$ready" ] || { echo "ready file did not appear in 60 s"; exit 1; }
           sleep 1
+          xwininfo -root -tree >"shots/windows-$state.txt" || true
           import -window root -depth 8 "PNG24:shots/$state.png"
           SESSION
           chmod +x shots/session.sh
@@ -207,5 +215,8 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         with:
           name: screenshot-linux
-          path: cross/shots/*.png
+          path: |
+            cross/shots/*.png
+            cross/shots/*.txt
+            cross/shots/*.log
           if-no-files-found: error
