@@ -52,6 +52,7 @@ final class LayoutProbe: @unchecked Sendable {
 
     private let lock = NSLock()
     private var entries: [String: Entry] = [:]
+    private var baselines: [String: (first: CGFloat, last: CGFloat)] = [:]
 
     func set(_ id: String, _ entry: Entry) {
         lock.lock()
@@ -59,9 +60,19 @@ final class LayoutProbe: @unchecked Sendable {
         lock.unlock()
     }
 
+    /// Offsets of the first and last text baseline from the top of the probed view, as SwiftUI
+    /// laid the text out (font metrics only approximate them). Kept apart from the rect because
+    /// layout reports them before the geometry callback runs.
+    func setBaselines(_ id: String, first: CGFloat, last: CGFloat) {
+        lock.lock()
+        baselines[id] = (first, last)
+        lock.unlock()
+    }
+
     func remove(_ id: String) {
         lock.lock()
         entries[id] = nil
+        baselines[id] = nil
         lock.unlock()
     }
 
@@ -69,7 +80,7 @@ final class LayoutProbe: @unchecked Sendable {
     func export() -> [String: [String: Any]] {
         lock.lock()
         defer { lock.unlock() }
-        return entries.mapValues { entry in
+        return Dictionary(uniqueKeysWithValues: entries.map { id, entry in
             var item: [String: Any] = [
                 "rect": [entry.rect.minX, entry.rect.minY, entry.rect.width, entry.rect.height].map(Double.init),
                 "kind": entry.kind.rawValue
@@ -79,8 +90,12 @@ final class LayoutProbe: @unchecked Sendable {
                 item["descent"] = Double(-font.descender)
                 item["capHeight"] = Double(font.capHeight)
             }
-            return item
-        }
+            if let baselines = self.baselines[id] {
+                item["baselineFirst"] = Double(baselines.first)
+                item["baselineLast"] = Double(baselines.last)
+            }
+            return (id, item)
+        })
     }
 }
 
@@ -90,11 +105,44 @@ private struct LayoutProbeModifier: ViewModifier {
     let font: ProbeFont?
 
     func body(content: Content) -> some View {
-        content
+        probed(content)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 LayoutProbe.shared.set(id, .init(rect: frame, kind: kind, font: font))
             }
             .onDisappear { LayoutProbe.shared.remove(id) }
+    }
+
+    @ViewBuilder
+    private func probed(_ content: Content) -> some View {
+        if font != nil { BaselineReader(id: id) { content } } else { content }
+    }
+}
+
+/// Reads the first and last text baseline of its one subview while SwiftUI lays it out and
+/// hands them to the registry, then passes both through unchanged. Only probes that carry a
+/// font (text) pay for it.
+private struct BaselineReader: Layout {
+    let id: String
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(proposal) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let subview = subviews.first else { return }
+        subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        let dims = subview.dimensions(in: ProposedViewSize(bounds.size))
+        LayoutProbe.shared.setBaselines(id, first: dims[.firstTextBaseline], last: dims[.lastTextBaseline])
+    }
+
+    func explicitAlignment(
+        of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize,
+        subviews: Subviews, cache: inout ()
+    ) -> CGFloat? {
+        guard let subview = subviews.first, guide == .firstTextBaseline || guide == .lastTextBaseline else {
+            return nil
+        }
+        return subview.dimensions(in: proposal)[guide]
     }
 }
 #endif
@@ -110,5 +158,12 @@ extension View {
         #else
         self
         #endif
+    }
+}
+
+extension View {
+    /// The same probe for a text drawn in a `NotchType` role: the role supplies the metrics.
+    func layoutProbe(_ id: String, role: NotchType.Role, kind: ProbeKind = .text) -> some View {
+        layoutProbe(id, kind: kind, font: role.probeFont)
     }
 }
