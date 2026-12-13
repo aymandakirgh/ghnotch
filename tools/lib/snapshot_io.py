@@ -86,7 +86,7 @@ class Snap:
             return "stale", None
         kind = entry["kind"]
         data = {"rect": (x, x + w, y, y + h), "kind": kind, "id": pid}
-        for key in ("ascender", "descent", "capHeight"):
+        for key in ("ascender", "descent", "capHeight", "baselineFirst", "baselineLast"):
             if key in entry:
                 data[key] = entry[key]
         grow = 1.0 if kind in ("text", "symbol") else 0.0

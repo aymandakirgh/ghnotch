@@ -53,7 +53,9 @@ class Canvas:
             self.block(*ix, alpha=ink_alpha)
 
     def write(self, directory: Path, name: str, state: str):
-        base = directory / name
+        step = name.split("_", 1)[1].rsplit("_", 1)[0]
+        (directory / step).mkdir(parents=True, exist_ok=True)
+        base = directory / step / name
         rows = self.px.reshape(H * S, W * S * 4)
         # Raw deflate, as the app writes it.
         comp = zlib.compressobj(wbits=-15)
@@ -63,7 +65,8 @@ class Canvas:
             "notchWidth": 185.0, "notchHeight": BAND, "hasNotch": True, "probes": self.probes}))
 
 
-def expanded(directory: Path, name: str, answer=False, shift_column=0.0, extra_bottom=0.0, erase=()):
+def expanded(directory: Path, name: str, answer=False, shift_column=0.0, extra_bottom=0.0, erase=(),
+             stacked_actions=False):
     c = Canvas()
     dy = 50.0 if answer else 0.0
     bottom = 309.0 + dy + extra_bottom
@@ -76,6 +79,8 @@ def expanded(directory: Path, name: str, answer=False, shift_column=0.0, extra_b
     if answer:
         c.probe("cmd.badge", "symbol", (x0 + 12, 82, 6, 6))
         c.probe("cmd.answer", "window", (x0 + 26, 78, 300, 42), ink_rect=(x0 + 26, x0 + 326, 84, 120))
+        # Copy and Stop side by side on the badge's line, or (mutation) one above the other.
+        c.probe("cmd.actions", "symbol", (x1 - 44, 76 if stacked_actions else 79, 38, 30 if stacked_actions else 12))
     c.probe("divider.0", "box", (x0, 82 + dy, w, 1))
     c.probe("cal.header", "text", (x0, 95 + dy, 40, 14), font=(ASC["head"], 3.0, 7.5))
     c.probe("cal.hint", "symbol", (x0, 113 + dy, 200, 14))
@@ -92,6 +97,19 @@ def expanded(directory: Path, name: str, answer=False, shift_column=0.0, extra_b
     for pid in erase:
         x, y, w_, h_ = c.probes[pid]["rect"]
         c.px[int(y * S): int((y + h_) * S), int(x * S): int((x + w_) * S)] = (0, 0, 0, 255)
+    c.write(directory, name, "expanded")
+
+
+def card(directory: Path, name: str, art_gap=12.0):
+    """The Now Playing card: art, title column, scrubber with its labels, transport row."""
+    c = Canvas()
+    c.island(10, 390, 300)
+    x0, x1 = 26.0, 374.0
+    c.probe("panel.column", "box", (x0, 40, x1 - x0, 240), ink=False)
+    c.probe("np.art", "box", (x0, 60, 64, 64))
+    c.probe("np.title", "box", (x0 + 64 + art_gap, 62, 200, 17))
+    c.probe("np.bar", "box", (x0, 135, x1 - x0, 22.8))
+    c.probe("np.controls", "box", (x0, 165.8, x1 - x0, 24))
     c.write(directory, name, "expanded")
 
 
@@ -121,10 +139,13 @@ def collapsed(directory: Path, name, state="collapsed", gap_left=12.5, gap_right
 
 
 def build(directory: Path, **mutations):
+    # The checker only trusts captures in a held/ directory (they waited for the state to rest).
+    directory = directory / "held"
     directory.mkdir(parents=True, exist_ok=True)
     expanded(directory, "001_open_1500", shift_column=mutations.get("shift", 0.0),
              extra_bottom=mutations.get("extra_bottom", 0.0), erase=mutations.get("erase", ()))
-    expanded(directory, "002_ai_streaming_1500", answer=True)
+    expanded(directory, "002_ai_streaming_1900", answer=True, stacked_actions=mutations.get("stacked", False))
+    card(directory, "006_np_card_1500", art_gap=mutations.get("art_gap", 12.0))
     collapsed(directory, "003_retract_1500", gap_left=mutations.get("gap_left", 12.5))
     collapsed(directory, "004_np_start_1500", state="activity", wings=True)
     collapsed(directory, "005_np_track_1500", state="peek", wings=False, peek=True)
@@ -149,14 +170,16 @@ def main():
     code, out = run(good)
     print(out)
     expect(code == 0, "the correct layout exits 0")
-    for rule in ("R", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9"):
+    for rule in ("R", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10"):
         line = next((ln for ln in out.splitlines() if ln.startswith(rule + " ")), "")
         expect(" 0 failures" in line and "inspected 0 " not in line and ", 0 measurements" not in line,
                f"{rule} passes and inspected something: {line.strip()}")
 
     for label, mutation, rule in (("column shifted 4 px", {"shift": 2.0}, "L1"),
                                   ("island 4 pt taller", {"extra_bottom": 4.0}, "L2"),
-                                  ("left flank 4 pt further out", {"gap_left": 16.5}, "L7")):
+                                  ("left flank 4 pt further out", {"gap_left": 16.5}, "L7"),
+                                  ("Copy stacked over Stop", {"stacked": True}, "L9"),
+                                  ("art 8 pt too close to the title", {"art_gap": 4.0}, "L10")):
         bad = scratch / ("bad_" + rule)
         build(bad, **mutation)
         code, out = run(bad)
