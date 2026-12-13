@@ -9,6 +9,11 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 | tauri | =2.13.1 | Apache-2.0 OR MIT |
 | tauri-build | =2.8.1 | Apache-2.0 OR MIT |
 | starship-battery (ghn-core) | 0.12.0 | ISC |
+| reqwest (ghn-core, rustls, no OpenSSL) | 0.13.5 | MIT OR Apache-2.0 |
+| rustls (ghn-core) | 0.23 | Apache-2.0 OR ISC OR MIT |
+| ring (ghn-core feature `tls-ring`, and tests) | 0.17.14 | Apache-2.0 AND ISC |
+| tokio (ghn-core) | 1.54 | MIT |
+| base64 (ghn-core, tests only) | 0.23 | MIT OR Apache-2.0 |
 | serde, serde_json | 1 | MIT OR Apache-2.0 |
 | libloading (ghn-linux, Linux only) | 0.9.1 | ISC |
 | x11rb (ghn-linux, Linux only; pulls gethostname 1.1.0 Apache-2.0, x11rb-protocol, rustix) | 0.13.2 | MIT OR Apache-2.0 |

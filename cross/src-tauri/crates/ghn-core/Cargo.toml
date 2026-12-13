@@ -6,5 +6,21 @@ license.workspace = true
 rust-version.workspace = true
 publish = false
 
+[features]
+# Installs the ring crypto provider in Dispatcher::new. Off by default because ring compiles C,
+# which the Linux and Windows cross checks on a Mac cannot do; the app crate turns it on for
+# real builds (or installs another provider itself).
+tls-ring = ["rustls/ring"]
+
 [dependencies]
 starship-battery = "0.12.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "stream"] }
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12"] }
+tokio = { version = "1.54", features = ["time"] }
+
+[dev-dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+base64 = "0.23"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }

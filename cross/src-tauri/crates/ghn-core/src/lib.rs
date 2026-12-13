@@ -2,8 +2,11 @@
 //! Empty in X0; later slices add modules here and unit-test them on the Mac.
 
 pub mod battery;
+pub mod chat_decoder;
+pub mod dispatcher;
 pub mod display;
 pub mod placement;
+pub mod sse;
 
 /// Crate name, used by the smoke test below and by the About panel later.
 pub const CRATE: &str = "ghn-core";
