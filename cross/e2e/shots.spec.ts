@@ -169,3 +169,32 @@ test.describe("reduce motion", () => {
     });
   }
 });
+
+// The Settings window (settings.html) against the mock: both OS themes, a no-credential-store
+// machine, and the same checks as the panel (nothing wider than the window, every control named).
+test.describe("settings window", () => {
+  const SETTINGS_VIEW = { width: 560, height: 640 };
+  for (const scheme of SCHEMES) {
+    for (const [name, query] of [["default", ""], ["no-secret-service", "?keystore=none&key=set"]] as const) {
+      test(`${name} ${scheme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.setViewportSize(SETTINGS_VIEW);
+        await page.goto(`/settings.html${query}`);
+        await page.waitForSelector("main h2");
+        await page.evaluate(() => document.fonts.ready);
+        const facts = await page.evaluate(() => {
+          const controls = [...document.querySelectorAll<HTMLElement>("input, button")];
+          const unnamed = controls.filter((el) => !((el as HTMLInputElement).labels?.length || el.getAttribute("aria-label") || el.textContent?.trim()));
+          const wide = [...document.querySelectorAll<HTMLElement>("main *")].filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1);
+          return { count: controls.length, unnamed: unnamed.length, wide: wide.map((el) => el.tagName), scrollsSideways: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+        });
+        expect(facts.count, "the check inspected no controls").toBeGreaterThan(8);
+        expect(facts.unnamed, "controls without a label").toBe(0);
+        expect(facts.wide, "elements past the window's right edge").toEqual([]);
+        expect(facts.scrollsSideways).toBe(false);
+        if (query) await expect(page.getByText("not remembered after restart")).toBeVisible();
+        await page.screenshot({ path: `${OUT}/settings-${name}-${scheme}.png`, fullPage: true });
+      });
+    }
+  }
+});

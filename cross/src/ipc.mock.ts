@@ -1,12 +1,13 @@
 // The browser stand-in for the shell, so `pnpm dev` runs without Tauri. Scenarios come from the
 // query string: ?battery=none|72|8|charging  &locale=de-DE  &hour=12|24  &now=2026-09-30T19:26
 // &reduce=1  &contrast=1  &hold=collapsed|expanded|peek-music|peek-ai
+// Settings window (settings.html): &keystore=none (no Secret Service)  &key=set  &endpoint=0
 // &music=playing|paused (a track)  &endpoint=0 (none set)  &answer=<text>  &aierror=1 (the stream fails)
 import type { A11yFlags } from "./a11y";
 import type { AiIpc, StreamEvent } from "./ai/ipc";
 import type { BatterySnapshot } from "./battery/types";
 import { MirroredHistoryStorage } from "./ipc-history";
-import type { AppSettings, HoldState, Ipc, Rect } from "./ipc";
+import type { AppSettings, HoldState, Ipc, Rect, SecretStatus } from "./ipc";
 import type { MediaSource } from "./nowplaying/source";
 import type { MediaEvent, MediaSnapshot } from "./nowplaying/types";
 
@@ -30,6 +31,9 @@ export interface MockScenario {
   endpointSet: boolean;
   answer: string;
   aiError: boolean;
+  /** False: the OS has no credential store, so a key lives in memory only. */
+  keystore: boolean;
+  keySet: boolean;
 }
 
 const SAMPLE_TRACK: MockTrack = { title: "Night Drive", artist: "The Island Band", album: "Notch", durationSecs: 215, positionSecs: 62, isPlaying: true };
@@ -68,6 +72,8 @@ export function scenarioFromQuery(search: string, navigatorLocale: string): Mock
     endpointSet: q.get("endpoint") !== "0",
     answer: q.get("answer") ?? SAMPLE_ANSWER,
     aiError: q.get("aierror") === "1",
+    keystore: q.get("keystore") !== "none",
+    keySet: q.get("key") === "set",
   };
 }
 
@@ -174,10 +180,14 @@ export interface MockIpc extends Ipc {
   /** Pins reported with the rects, newest last. */
   readonly pins: boolean[];
   readonly settingsOpened: number[];
+  /** What the Settings window saved, newest last. */
+  readonly saved: AppSettings[];
+  /** Times the history was cleared or forgotten through Settings. */
+  readonly forgotten: number[];
   collapse(): void;
 }
 
-type MockOptions = Partial<Pick<MockScenario, "track" | "endpointSet" | "answer" | "aiError">> & { ai?: AiIpc; media?: MediaSource };
+type MockOptions = Partial<Pick<MockScenario, "track" | "endpointSet" | "answer" | "aiError" | "keystore" | "keySet">> & { ai?: AiIpc; media?: MediaSource };
 
 export function createMockIpc(
   scenario: Pick<MockScenario, "battery" | "a11y">,
@@ -190,17 +200,37 @@ export function createMockIpc(
   const focusable: boolean[] = [];
   const pins: boolean[] = [];
   const settingsOpened: number[] = [];
-  const settings: AppSettings = {
+  let settings: AppSettings = {
     endpoint: options.endpointSet === false ? { baseURL: "", model: "" } : { baseURL: "https://api.example.test/v1", model: "mock" },
     historyEnabled: true,
+    display: "primaryOnly",
+    autostart: false,
     remoteCoverArt: false,
   };
-  const entries: string[] = [];
+  const saved: AppSettings[] = [];
+  const forgotten: number[] = [];
+  let entries: string[] = [];
+  // Without a Secret Service the shell keeps the key in memory and says it will not survive a restart.
+  const keystore = options.keystore !== false;
+  let keySet = options.keySet === true;
+  const secret = (): SecretStatus => ({
+    present: keySet,
+    remembered: keySet && keystore,
+    storeAvailable: keystore,
+    reason: keystore ? null : "No Secret Service is running.",
+  });
+  const forget = (): void => {
+    entries = [];
+    forgotten.push(Date.now());
+    forgottenHandlers.forEach((handler) => handler());
+  };
   return {
     rects,
     focusable,
     pins,
     settingsOpened,
+    saved,
+    forgotten,
     getBattery: async () => scenario.battery,
     onBattery: async () => () => undefined,
     getA11y: async () => scenario.a11y,
@@ -216,6 +246,24 @@ export function createMockIpc(
     ai: options.ai ?? createMockAi({ answer: options.answer ?? SAMPLE_ANSWER, error: options.aiError ? "Could not reach the server." : undefined }),
     media: options.media ?? createMockMedia(options.track ?? null),
     getSettings: async () => settings,
+    setSettings: async (next) => {
+      const historyFlipped = next.historyEnabled !== settings.historyEnabled;
+      settings = { ...next, endpoint: { baseURL: next.endpoint.baseURL.trim(), model: next.endpoint.model.trim() } };
+      saved.push(settings);
+      if (historyFlipped) forget();
+      return settings;
+    },
+    secretStatus: async () => secret(),
+    secretSet: async (key) => {
+      keySet = key.trim() !== "";
+      return secret();
+    },
+    secretClear: async () => {
+      keySet = false;
+      return secret();
+    },
+    clearHistory: async () => forget(),
+    quit: async () => undefined,
     openHistory: () =>
       MirroredHistoryStorage.open({
         list: async () => [...entries],

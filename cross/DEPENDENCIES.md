@@ -24,6 +24,7 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 | futures-util (ghn-linux, Linux only, stream `next`) | 0.3 | MIT OR Apache-2.0 |
 | reqwest, rustls (ghn-linux, Linux only; remote cover art, no crypto provider of their own) | 0.13.5, 0.23 | MIT OR Apache-2.0; Apache-2.0 OR ISC OR MIT |
 | tauri-plugin-single-instance (src-tauri) | =2.5.5 | Apache-2.0 OR MIT |
+| tauri-plugin-autostart (src-tauri, Settings autostart; pulls auto-launch 0.6.1, MIT) | =2.7.0 | Apache-2.0 OR MIT |
 | gtk (src-tauri, Linux only; already in the graph through Tauri) | 0.19 | MIT |
 | react, react-dom | 19.3.1 | MIT |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT |

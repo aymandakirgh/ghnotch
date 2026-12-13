@@ -17,6 +17,7 @@ const FILES = [
   join("ui", "icons.tsx"),
   join("ui", "useCommandBar.ts"),
   join("battery", "BatteryIndicator.tsx"),
+  join("settings", "SettingsApp.tsx"),
 ];
 
 const strip = (source: string): string => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");

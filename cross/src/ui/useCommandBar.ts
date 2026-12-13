@@ -5,7 +5,13 @@ import { CommandBarViewModel, CommandHistoryStore, CommandParser } from "../comm
 import { MS_PER_SECOND } from "../state/constants";
 import type { AppSettings, Ipc } from "../ipc";
 
-const NO_SETTINGS: AppSettings = { endpoint: { baseURL: "", model: "" }, historyEnabled: true, remoteCoverArt: false };
+const NO_SETTINGS: AppSettings = {
+  endpoint: { baseURL: "", model: "" },
+  historyEnabled: true,
+  display: "primaryOnly",
+  autostart: false,
+  remoteCoverArt: false,
+};
 
 export interface CommandBarModel {
   vm: CommandBarViewModel | null;

@@ -92,7 +92,10 @@ pub fn run(strategy: Strategy) {
         }));
     }
 
+    // The plugin registers nothing with the OS until `settings_set` turns autostart on: Run key on
+    // Windows, an XDG autostart entry on Linux. The macOS launcher kind only matters for `pnpm dev`.
     builder
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
         .manage(AppState::new(cli))
         .manage(commands::media::MediaState::default())
         .manage(commands::ai::AiState::default())

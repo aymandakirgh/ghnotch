@@ -2,7 +2,8 @@
 // (commands/{env,battery,window,ai,history,settings,media}.rs); the browser gets ipc.mock.ts.
 //
 // Commands: env_info, battery_snapshot, app_ready, island_set_rect, island_set_state,
-// open_settings, ai_stream, ai_cancel, history_{list,add}, settings_get, media_*.
+// open_settings, quit_app, ai_stream, ai_cancel, history_{list,add,clear}, settings_{get,set},
+// secret_{status,set,clear}, media_*.
 // Events: ghn://battery, ghn://a11y, ghn://collapse (Windows click-away), history-forgotten.
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -24,11 +25,23 @@ export interface Rect extends Size {
 
 export type Unlisten = () => void;
 
-/** The part of `settings.json` the island reads (the key is never part of it). */
+/** `settings.json` as `settings_get` and `settings_set` carry it (the key is never part of it). */
 export interface AppSettings {
   endpoint: { baseURL: string; model: string };
   historyEnabled: boolean;
+  display: DisplayChoice;
+  autostart: boolean;
   remoteCoverArt: boolean;
+}
+
+export type DisplayChoice = "primaryOnly" | "all";
+
+/** `secret_*`: whether a key is set and whether it survives a restart. The key never comes back. */
+export interface SecretStatus {
+  present: boolean;
+  remembered: boolean;
+  storeAvailable: boolean;
+  reason: string | null;
 }
 
 export type HoldState = "collapsed" | "expanded" | "peek-music" | "peek-ai";
@@ -66,6 +79,14 @@ export interface Ipc {
   ai: AiIpc;
   media: MediaSource;
   getSettings(): Promise<AppSettings>;
+  /** Saves everything except the key; resolves to what was stored (autostart may differ if the OS refused). */
+  setSettings(settings: AppSettings): Promise<AppSettings>;
+  secretStatus(): Promise<SecretStatus>;
+  secretSet(key: string): Promise<SecretStatus>;
+  secretClear(): Promise<SecretStatus>;
+  /** "Clear history now": deletes the saved list and tells every window to drop its copy. */
+  clearHistory(): Promise<void>;
+  quit(): Promise<void>;
   /** The history as the Rust side holds it now; later changes go through the returned storage. */
   openHistory(): Promise<MirroredHistoryStorage>;
   /** Settings turned history off or cleared it: every list in a webview must be dropped. */
@@ -124,6 +145,12 @@ export const tauriIpc: Ipc = {
   ai: tauriAi,
   media: tauriMediaSource(),
   getSettings: () => invoke<AppSettings>("settings_get"),
+  setSettings: (settings) => invoke<AppSettings>("settings_set", { settings }),
+  secretStatus: () => invoke<SecretStatus>("secret_status"),
+  secretSet: (key) => invoke<SecretStatus>("secret_set", { key }),
+  secretClear: () => invoke<SecretStatus>("secret_clear"),
+  clearHistory: () => invoke("history_clear"),
+  quit: () => invoke("quit_app"),
   openHistory: () =>
     MirroredHistoryStorage.open({
       list: () => invoke<string[]>("history_list"),

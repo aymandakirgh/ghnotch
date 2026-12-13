@@ -6,7 +6,8 @@
 //!      has the saved endpoint and key at startup;
 //!   3. register `settings_get`, `settings_presets`, `settings_set`, `secret_set`, `secret_clear`
 //!      and `secret_status` in `generate_handler!`.
-//! Autostart and the display choice are stored here; the autostart plugin call is slice A9.
+//! Autostart and the display choice are stored here; `settings_set` applies autostart through
+//! tauri-plugin-autostart (slice A9).
 //!
 //! The API key goes webview to Rust through `secret_set` and never back: `secret_status` says
 //! whether one is set and whether it will survive a restart. Nothing here logs the key.
@@ -16,7 +17,10 @@ use std::sync::{Mutex, MutexGuard};
 
 use ghn_core::secrets::{SecretStatus, SecretStore};
 use ghn_core::settings::{presets, Preset, Settings};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
+use tauri_plugin_autostart::ManagerExt;
+
+use crate::AppState;
 
 use super::ai::AiConfig;
 use super::history::{notify_forgotten, HistoryState};
@@ -54,9 +58,38 @@ pub fn sync_ai(state: &SettingsState, ai: &AiConfig) {
     ai.set(state.current().endpoint, state.secrets.api_key().unwrap_or_default());
 }
 
+/// What the OS says about the startup entry, or the saved choice when it cannot be read. A
+/// `--fake-data` run never touches the OS.
+fn os_autostart(app: &AppHandle, saved: bool) -> bool {
+    if app.state::<AppState>().cli.fake_data {
+        return saved;
+    }
+    app.autolaunch().is_enabled().unwrap_or(saved)
+}
+
+/// Puts the OS entry in line with `want`. True when it now matches (or nothing needed doing).
+fn apply_autostart(app: &AppHandle, want: bool) -> bool {
+    if app.state::<AppState>().cli.fake_data {
+        return true;
+    }
+    let launch = app.autolaunch();
+    if launch.is_enabled().unwrap_or(!want) == want {
+        return true;
+    }
+    let done = if want { launch.enable() } else { launch.disable() };
+    if let Err(e) = &done {
+        eprintln!("gh-notch: startup entry not changed: {e}");
+    }
+    done.is_ok()
+}
+
+/// The saved settings. `autostart` is what the OS has now, so a startup entry removed in Task
+/// Manager or by hand shows as off.
 #[tauri::command]
-pub fn settings_get(state: State<'_, SettingsState>) -> Settings {
-    state.current()
+pub fn settings_get(app: AppHandle, state: State<'_, SettingsState>) -> Settings {
+    let mut settings = state.current();
+    settings.autostart = os_autostart(&app, settings.autostart);
+    settings
 }
 
 #[tauri::command]
@@ -77,6 +110,10 @@ pub fn settings_set(
     let mut next = settings;
     next.endpoint.base_url = next.endpoint.base_url.trim().to_string();
     next.endpoint.model = next.endpoint.model.trim().to_string();
+    // A startup entry the OS refused is saved as off, and the returned value says so.
+    if !apply_autostart(&app, next.autostart) {
+        next.autostart = os_autostart(&app, false);
+    }
 
     let history_changed = {
         let mut store = history.lock();
@@ -92,7 +129,6 @@ pub fn settings_set(
     *state.lock() = next.clone();
     #[cfg(target_os = "linux")]
     {
-        use tauri::Manager;
         app.state::<super::media::MediaState>().set_remote_art(next.remote_cover_art);
     }
     sync_ai(&state, &ai);
