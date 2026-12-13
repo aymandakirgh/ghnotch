@@ -11,11 +11,11 @@ struct CalendarChip: View {
         HStack(spacing: 4) {
             Image(systemName: "calendar")
                 .font(.system(size: 11))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(NotchPalette.textSecondary)
             Text(CalendarFormatting.compact(for: event, now: now))
                 .font(.system(size: 13, weight: .medium, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(.white)
+                .foregroundStyle(NotchPalette.textPrimary)
                 .lineLimit(1)
         }
         .fixedSize()
@@ -34,7 +34,7 @@ struct CalendarAgendaView: View {
             Text("Today")
                 .font(.system(size: 11, weight: .semibold))
                 .textCase(.uppercase)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(NotchPalette.textSecondary)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,17 +66,17 @@ struct CalendarAgendaView: View {
             Text(timeLabel(event))
                 .font(.system(size: 11, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(NotchPalette.textSecondary)
                 .frame(width: 58, alignment: .leading)
             Text(event.title)
                 .font(.system(size: 12))
-                .foregroundStyle(.primary)
+                .foregroundStyle(NotchPalette.textPrimary)
                 .lineLimit(1)
             Spacer(minLength: 6)
             Text(CalendarFormatting.relative(for: event, now: now))
                 .font(.system(size: 10))
                 .monospacedDigit()
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(NotchPalette.textTertiary)
         }
         .opacity(ended ? 0.5 : 1)
     }
@@ -90,7 +90,7 @@ struct CalendarAgendaView: View {
     private func hint(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 12))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(NotchPalette.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -98,7 +98,7 @@ struct CalendarAgendaView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Calendar access is off")
                 .font(.system(size: 12))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(NotchPalette.textSecondary)
             Button("Enable in System Settings…") { openCalendarSettings() }
                 .font(.system(size: 11))
                 .buttonStyle(.link)

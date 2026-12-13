@@ -23,12 +23,12 @@ struct CommandBarView: View {
             HStack(spacing: 8) {
                 Image(systemName: "sparkle.magnifyingglass")
                     .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NotchPalette.textSecondary)
 
                 TextField("Type a command…", text: $viewModel.input)
                     .textFieldStyle(.plain)
                     .font(.system(size: 13))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(NotchPalette.textPrimary)
                     .focused($isFocused)
                     .onSubmit { Task { await viewModel.submit() } }
 
@@ -41,7 +41,7 @@ struct CommandBarView: View {
             .padding(.vertical, 7)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(.white.opacity(0.08))
+                    .fill(NotchPalette.fillControl)
             )
 
             if let result = viewModel.result {
@@ -71,7 +71,7 @@ struct CommandBarView: View {
                 .help(result.handledLocally ? "Resolved on-device" : "From your AI endpoint")
             Text(result.output)
                 .font(.system(size: 12))
-                .foregroundStyle(.primary)
+                .foregroundStyle(NotchPalette.textPrimary)
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .textSelection(.enabled)
@@ -80,7 +80,7 @@ struct CommandBarView: View {
             Button(action: copy) {
                 Image(systemName: copied ? "checkmark" : "doc.on.doc")
                     .font(.system(size: 11))
-                    .foregroundStyle(copied ? Color.green : Color.secondary)
+                    .foregroundStyle(copied ? Color.green : NotchPalette.textSecondary)
             }
             .buttonStyle(.plain)
             .help("Copy result")
@@ -94,10 +94,10 @@ struct CommandBarView: View {
                 Button { viewModel.input = hint } label: {
                     Text(hint)
                         .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(NotchPalette.textSecondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Capsule().fill(.white.opacity(0.06)))
+                        .background(Capsule().fill(NotchPalette.fillSubtle))
                 }
                 .buttonStyle(.plain)
             }

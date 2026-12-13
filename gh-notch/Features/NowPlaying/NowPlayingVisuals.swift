@@ -21,16 +21,16 @@ struct ArtworkTile: View {
                     .aspectRatio(contentMode: .fill)
             } else {
                 ZStack {
-                    Color.white.opacity(0.10)
+                    NotchPalette.tileFill
                     Image(systemName: "music.note")
                         .font(.system(size: size * 0.42, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(NotchPalette.textSecondary)
                 }
             }
         }
         .frame(width: size, height: size)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(.white.opacity(0.10), lineWidth: 0.5))
+        .overlay(shape.strokeBorder(NotchPalette.border, lineWidth: 0.5))
     }
 }
 

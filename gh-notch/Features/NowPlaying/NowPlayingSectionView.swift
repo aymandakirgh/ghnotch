@@ -16,12 +16,12 @@ struct NowPlayingSectionView: View {
                     MarqueeText(
                         text: store.state.title ?? "",
                         font: .system(size: 14, weight: .semibold),
-                        color: .white
+                        color: NotchPalette.textPrimary
                     )
                     MarqueeText(
                         text: store.state.artist ?? "",
                         font: .system(size: 12),
-                        color: .white.opacity(0.6)
+                        color: NotchPalette.textSecondary
                     )
                     sourceApp
                 }
@@ -39,7 +39,7 @@ struct NowPlayingSectionView: View {
                 .fill(accent.color)
                 .frame(width: Self.artSize, height: Self.artSize)
                 .blur(radius: 22)
-                .opacity(0.55)
+                .opacity(NotchPalette.glow)
             ArtworkTile(image: store.artwork, size: Self.artSize)
         }
         .frame(width: Self.artSize, height: Self.artSize)
@@ -59,7 +59,7 @@ struct NowPlayingSectionView: View {
                 if let name = NowPlayingSourceApp.name(forBundleID: bundleID) {
                     Text(name)
                         .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(NotchPalette.textTertiary)
                         .lineLimit(1)
                 }
             }
@@ -95,7 +95,7 @@ struct NowPlayingScrubber: View {
                 }
                 .font(.system(size: 10, weight: .regular, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(NotchPalette.textSecondary)
             }
         }
     }
@@ -104,7 +104,7 @@ struct NowPlayingScrubber: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.16))
+                Capsule().fill(NotchPalette.track)
                 Capsule()
                     .fill(tint)
                     .frame(width: max(0, width * min(1, max(0, fraction))))
@@ -161,7 +161,7 @@ struct NowPlayingControls: View {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
-                .foregroundStyle(.white)
+                .foregroundStyle(NotchPalette.textPrimary)
                 .frame(width: 36, height: 30)
                 .contentShape(Rectangle())
         }

@@ -6,7 +6,7 @@ import SwiftUI
 struct MarqueeText: View {
     let text: String
     var font: Font = .system(size: 12)
-    var color: Color = .white
+    var color: Color = NotchPalette.textPrimary
 
     @State private var textWidth: CGFloat = 0
     @State private var containerWidth: CGFloat = 0
