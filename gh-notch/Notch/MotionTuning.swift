@@ -70,6 +70,8 @@ enum MotionTuning {
     static let hoverScale: Double = 1.06
     static let pressScale: Double = 0.95
     static let hoverShadowFade: Double = 0.3
+    /// Hover highlights and icon scale (a fixed ease, not a spring).
+    static let microDuration: Double = 0.12
 
     /// Reduce Motion: no overshoot, a short ease.
     static let reduceMotionDuration: Double = 0.15

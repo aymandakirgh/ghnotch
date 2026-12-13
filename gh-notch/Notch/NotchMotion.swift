@@ -41,7 +41,7 @@ enum NotchMotion {
     static let chunkIn = MotionClock.paced(.easeOut(duration: MotionTuning.chunkFadeDuration))
 
     /// Micro-interactions (hover highlights, icon scale).
-    static let micro = MotionClock.paced(.easeOut(duration: 0.12))
+    static let micro = MotionClock.paced(.easeOut(duration: MotionTuning.microDuration))
 
     /// Default dwell before a hover on the notch expands the panel — kills
     /// accidental expansions from the pointer crossing the screen top.
