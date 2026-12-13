@@ -196,8 +196,11 @@ jobs:
             sleep 0.25
           done
           [ -e "$ready" ] || { echo "ready file did not appear in 60 s"; exit 1; }
-          sleep 1
+          # Software WebKit is slow to paint the first frame; the ready file only means the window is mapped.
+          sleep 6
           { xrandr --listmonitors; xprop -root _NET_CLIENT_LIST _NET_WORKAREA; xwininfo -root -tree; } >"shots/windows-$state.txt" 2>&1 || true
+          wid=$(xwininfo -root -tree | awk '/"gh-notch":/ {print $1; exit}' || true)
+          [ -z "$wid" ] || import -window "$wid" -depth 8 "PNG24:shots/own-window-$state.png" || true
           import -window root -depth 8 "PNG24:shots/$state.png"
           SESSION
           chmod +x shots/session.sh
