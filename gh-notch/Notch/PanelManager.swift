@@ -27,6 +27,8 @@ final class PanelManager {
     private var nowPlayingSpotify = false
     private var panels: [NotchPanel] = []
     private var viewModels: [NotchViewModel] = []
+    private var commandBars: [CommandBarViewModel] = []
+    private let makeCommandBar: @MainActor () -> CommandBarViewModel
     private var monitors: [GestureMonitor] = []
     private var rebuildTask: Task<Void, Never>?
 
@@ -34,8 +36,10 @@ final class PanelManager {
     /// fake) and also keeps the feature on regardless of the setting.
     init(
         settings: AppSettingsStore = .shared,
-        nowPlayingSources: [NowPlayingBackend: any NowPlayingControllableSource]? = nil
+        nowPlayingSources: [NowPlayingBackend: any NowPlayingControllableSource]? = nil,
+        makeCommandBar: @escaping @MainActor () -> CommandBarViewModel = { CommandBarViewModel() }
     ) {
+        self.makeCommandBar = makeCommandBar
         self.settings = settings
         self.nowPlayingForced = nowPlayingSources != nil
         self.nowPlaying = NowPlayingStore(sources: nowPlayingSources ?? Self.realNowPlayingSources())
@@ -128,6 +132,7 @@ final class PanelManager {
         for index in DisplaySelection.targetIndices(of: descriptors, mode: settings.showOnDisplays) {
             let screen = screens[index]
             let viewModel = NotchViewModel()
+            let commandBar = makeCommandBar()
             viewModel.notchWidthOverride = settings.notchWidthOverride.map { CGFloat($0) }
 
             let panel = NotchPanel(viewModel: viewModel)
@@ -137,7 +142,8 @@ final class PanelManager {
                 clock: clock,
                 calendar: calendar,
                 shelf: shelf,
-                nowPlaying: nowPlaying
+                nowPlaying: nowPlaying,
+                commandBar: commandBar
             ))
             viewModel.update(geometry: .sample(screen), screenFrame: screen.frame)
             panel.orderFrontRegardless()
@@ -147,6 +153,7 @@ final class PanelManager {
 
             panels.append(panel)
             viewModels.append(viewModel)
+            commandBars.append(commandBar)
             monitors.append(monitor)
         }
         // New panels start collapsed; put them back on the music that is already playing.
@@ -156,14 +163,16 @@ final class PanelManager {
     #if DEBUG
     /// The live view models, for the DEBUG `--demo` driver.
     var debugViewModels: [NotchViewModel] { viewModels }
+    /// The first panel's command bar, for the DEBUG `--demo-ai` and `--ai-query` runs.
+    var debugCommandBar: CommandBarViewModel? { commandBars.first }
     /// The first panel, for the DEBUG `--snapshot` recorder.
     var debugPanel: NSWindow? { panels.first }
     /// A second SwiftUI root over the same models, for the recorder's `ImageRenderer` fallback.
     func debugRootView() -> AnyView? {
-        guard let viewModel = viewModels.first else { return nil }
+        guard let viewModel = viewModels.first, let commandBar = commandBars.first else { return nil }
         return AnyView(NotchView(
             viewModel: viewModel, battery: battery, clock: clock,
-            calendar: calendar, shelf: shelf, nowPlaying: nowPlaying
+            calendar: calendar, shelf: shelf, nowPlaying: nowPlaying, commandBar: commandBar
         ))
     }
     #endif
@@ -187,6 +196,7 @@ final class PanelManager {
         monitors.removeAll()
         panels.removeAll()
         viewModels.removeAll()
+        commandBars.removeAll()
     }
 
     /// Re-arm-on-fire observation of the display-affecting settings, so the

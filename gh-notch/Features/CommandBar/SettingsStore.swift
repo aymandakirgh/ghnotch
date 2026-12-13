@@ -47,6 +47,11 @@ final class SettingsStore {
         defaults.set(persistHistory, forKey: SettingsStore.persistHistoryKey)
     }
 
+    /// Persist only the history toggle, so flipping it never saves a half-edited endpoint.
+    func savePersistHistory() {
+        defaults.set(persistHistory, forKey: SettingsStore.persistHistoryKey)
+    }
+
     /// History store bound to this store's defaults and `persistHistory`.
     func makeHistoryStore() -> CommandHistoryStore {
         CommandHistoryStore(defaults: defaults, persist: persistHistory)

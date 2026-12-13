@@ -55,10 +55,21 @@ final class NotchViewModel {
     /// island, off otherwise. Faded over a fixed 300 ms, not by a role spring.
     private(set) var shadowStrength: Double = 0
 
-    /// The activity the island returns to instead of collapsing (music while a track is
-    /// loaded). Set by `NowPlayingActivityCoordinator`; the state machine treats it as
-    /// the rest state, so it never auto-dismisses and every close lands on it.
-    private(set) var restingActivity: ActivityID?
+    /// The activity music wants as the rest state (set by `NowPlayingActivityCoordinator`).
+    private(set) var baseRestingActivity: ActivityID?
+
+    /// An AI answer is on its way (thinking or streaming) and owns the island.
+    private(set) var aiActive = false
+
+    /// Counts finished-answer peeks, so each one gets its own id (and restarts the timer).
+    @ObservationIgnored private var aiPeekToken = 0
+
+    /// The activity the island returns to instead of collapsing: an answer in flight while
+    /// there is one, else music while a track is loaded. The state machine treats it as the
+    /// rest state, so it never auto-dismisses and every close lands on it.
+    var restingActivity: ActivityID? {
+        ActivityPriority.resting(ai: aiActive, base: baseRestingActivity)
+    }
 
     #if DEBUG
     /// DEBUG `--demo-hold`: keep a transient on screen instead of letting its timer end it.
@@ -254,7 +265,31 @@ final class NotchViewModel {
     /// Set or clear the resting activity. Does not move the island: post the activity (or
     /// dismiss it) through `handle(_:)` after changing it.
     func setRestingActivity(_ id: ActivityID?) {
-        restingActivity = id
+        baseRestingActivity = id
+    }
+
+    /// An AI answer started or stopped. Does not move the island: `applyAI` does.
+    func setAIActive(_ active: Bool) {
+        aiActive = active
+    }
+
+    /// Apply one effect of the answer's lifecycle. `answerLine` is the first line of the
+    /// finished answer, used to size the peek before it appears.
+    func applyAI(_ effect: AIActivityEffect, answerLine: String = "") {
+        switch effect {
+        case .activate:
+            setAIActive(true)
+            handle(.activityPosted(.ai))
+        case .complete:
+            peekTextWidth = PeekTextMeasure.width(title: answerLine, artist: AIActivityLogic.peekCaption)
+            aiPeekToken += 1
+            // Posted while the answer still rests the island, so the peek may play over it.
+            handle(.peekPosted(.aiAnswer(token: aiPeekToken)))
+            setAIActive(false)
+        case .deactivate:
+            setAIActive(false)
+            handle(.activityDismissed(.ai))
+        }
     }
 
     func setPin(_ reason: PinReason, _ active: Bool) {

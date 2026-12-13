@@ -26,8 +26,26 @@ final class CommandBarViewModel {
     private(set) var isLoading = false
     private(set) var phase: StreamPhase = .idle
 
+    /// Chunks received for the current answer; the island orb pulses on every change.
+    private(set) var chunkCount = 0
+    /// Where each received chunk landed in the rendered text (drives the fade-in layers).
+    private(set) var runs = ChunkRuns()
+
     var isThinking: Bool { phase == .thinking }
     var isStreaming: Bool { phase == .streaming }
+    /// An answer is on its way (thinking or streaming).
+    var isBusy: Bool { isThinking || isStreaming }
+    /// The answer finished with text to show.
+    var hasAnswer: Bool { phase == .done && !(result?.output.isEmpty ?? true) }
+    /// First line of the answer as plain text, for the island peek.
+    var answerFirstLine: String { AIAnswerText.firstLine(of: result?.output ?? "") }
+
+    /// The answer with its inline markdown interpreted. Cached per received chunk; any
+    /// other result (an error, the "configure an endpoint" hint) is rendered on demand.
+    var renderedAnswer: AttributedString {
+        let output = result?.output ?? ""
+        return renderedSource == output ? rendered : AIAnswerText.render(output)
+    }
     /// Text received so far for the current remote answer.
     var partialText: String { phase == .idle ? "" : (result?.handledLocally == false ? result?.output ?? "" : "") }
 
@@ -37,6 +55,8 @@ final class CommandBarViewModel {
     @ObservationIgnored private let dispatcherOverride: AIDispatching?
     @ObservationIgnored private let history: CommandHistoryStore
     @ObservationIgnored private var streamTask: Task<Void, Never>?
+    @ObservationIgnored private var rendered = AttributedString()
+    @ObservationIgnored private var renderedSource = ""
 
     /// Bumped on every new dispatch and on `reset()`. A dispatch that finishes
     /// after its generation is superseded discards its result, so a stale remote
@@ -59,6 +79,7 @@ final class CommandBarViewModel {
     /// unrecognized ones dispatch to the configured AI endpoint when available.
     func submit() async {
         guard let local = parser.parse(input) else { return }
+        history.persist = settings.persistHistory
         history.add(input)
         if local.handledLocally {
             result = local
@@ -99,6 +120,35 @@ final class CommandBarViewModel {
         result = nil
         isLoading = false
         phase = .idle
+        clearAnswerCache()
+    }
+
+    /// The panel closed. Clears the bar, except while an answer is still on its way: the
+    /// island shows it, and it is waiting in the bar when the panel opens again.
+    func collapse() {
+        guard !isBusy else { return }
+        reset()
+    }
+
+    /// Run a key through the bar's rules. History and Esc-to-stop act here; `.collapse`
+    /// is left to the caller, which owns the panel.
+    @discardableResult
+    func handle(_ key: CommandBarKey) -> CommandBarKeyAction {
+        let action = CommandBarKeyLogic.action(for: key, isBusy: isBusy)
+        switch action {
+        case .historyPrevious: historyPrevious()
+        case .historyNext: historyNext()
+        case .cancelStream: cancelStream()
+        case .collapse: break
+        }
+        return action
+    }
+
+    private func clearAnswerCache() {
+        chunkCount = 0
+        runs = ChunkRuns()
+        rendered = AttributedString()
+        renderedSource = ""
     }
 
     /// Cancel an in-flight remote answer (Esc); keeps what already arrived.
@@ -120,10 +170,11 @@ final class CommandBarViewModel {
         if let text = history.next() { input = text }
     }
 
-    /// Whether the panel should stay open (busy or showing content) rather than
-    /// collapse when the pointer leaves.
+    /// Whether the panel should stay open (showing content) rather than collapse when the
+    /// pointer leaves. Not while an answer is on its way: leaving then collapses the panel
+    /// onto the island, which shows the activity and peeks the answer when it is done.
     var shouldStayOpen: Bool {
-        isLoading || !input.isEmpty || result != nil
+        !isBusy && (!input.isEmpty || result != nil)
     }
 
     // MARK: - Remote
@@ -135,6 +186,7 @@ final class CommandBarViewModel {
         isLoading = true
         phase = .thinking
         result = nil
+        clearAnswerCache()
 
         let dispatcher = dispatcherOverride
             ?? OpenAICompatibleDispatcher(endpoint: settings.endpoint, apiKey: settings.apiKey)
@@ -145,13 +197,14 @@ final class CommandBarViewModel {
                     // A superseded or cancelled dispatch must not touch newer state.
                     guard let self, dispatch == self.generation, !Task.isCancelled else { return }
                     text += delta
-                    self.isLoading = false
-                    self.phase = .streaming
-                    self.result = CommandResult(output: text, handledLocally: false)
+                    self.receive(text: text, delta: delta)
                 }
                 guard let self, dispatch == self.generation, !Task.isCancelled else { return }
                 self.isLoading = false
                 self.phase = .done
+                #if DEBUG
+                MotionLog.event("ai_done")
+                #endif
             } catch {
                 guard let self, dispatch == self.generation, !Task.isCancelled else { return }
                 let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
@@ -162,5 +215,22 @@ final class CommandBarViewModel {
         }
         streamTask = task
         await task.value
+    }
+
+    /// One more chunk of the answer arrived.
+    private func receive(text: String, delta: String) {
+        #if DEBUG
+        if MotionLog.isEnabled {
+            if chunkCount == 0 { MotionLog.event("ai_first_token") }
+            MotionLog.sample("ai_delta", [Double(delta.count), Double(text.count)])
+        }
+        #endif
+        rendered = AIAnswerText.render(text)
+        renderedSource = text
+        runs.record(renderedLength: rendered.characters.count, at: ProcessInfo.processInfo.systemUptime)
+        chunkCount += 1
+        isLoading = false
+        phase = .streaming
+        result = CommandResult(output: text, handledLocally: false)
     }
 }

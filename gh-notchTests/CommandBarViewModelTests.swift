@@ -161,6 +161,100 @@ final class CommandBarViewModelTests: XCTestCase {
         viewModel.historyNext()
         XCTAssertEqual(viewModel.input, "draft")
     }
+
+    // MARK: - Island activity and keys
+
+    func testShouldStayOpenIsFalseWhileAnAnswerIsOnItsWay() async {
+        let gate = Gate()
+        let viewModel = makeVM(ScriptedDispatcher(pieces: ["a"], gate: gate))
+        viewModel.input = "question"
+        let task = Task { await viewModel.submit() }
+        await gate.waitUntilBlocked()
+        XCTAssertTrue(viewModel.isBusy)
+        XCTAssertFalse(viewModel.shouldStayOpen, "leaving mid-answer must collapse onto the island")
+        await gate.release()
+        await task.value
+        XCTAssertTrue(viewModel.shouldStayOpen, "a finished answer keeps the panel open as before")
+    }
+
+    func testCollapseKeepsAnAnswerInFlightButClearsAFinishedOne() async {
+        let gate = Gate()
+        let viewModel = makeVM(ScriptedDispatcher(pieces: ["x", "y"], gate: gate))
+        viewModel.input = "question"
+        let task = Task { await viewModel.submit() }
+        await gate.waitUntilBlocked()
+        viewModel.collapse()
+        XCTAssertEqual(viewModel.input, "question")
+        XCTAssertTrue(viewModel.isThinking)
+        await gate.release()
+        await task.value
+        XCTAssertEqual(viewModel.result?.output, "xy")
+        viewModel.collapse()
+        XCTAssertNil(viewModel.result)
+        XCTAssertEqual(viewModel.input, "")
+    }
+
+    func testChunksAreCountedAndSegmented() async {
+        let viewModel = makeVM(ScriptedDispatcher(pieces: ["Hel", "lo ", "**you**"]))
+        viewModel.input = "question"
+        await viewModel.submit()
+        XCTAssertEqual(viewModel.chunkCount, 3)
+        XCTAssertEqual(viewModel.runs.runs.count, 3)
+        XCTAssertEqual(AIAnswerText.plain(viewModel.renderedAnswer), "Hello you")
+        XCTAssertEqual(viewModel.runs.length, 9)
+        XCTAssertEqual(viewModel.answerFirstLine, "Hello you")
+        XCTAssertTrue(viewModel.hasAnswer)
+    }
+
+    func testEscapeStopsTheStreamBeforeItClosesThePanel() async {
+        let gate = Gate()
+        let viewModel = makeVM(ScriptedDispatcher(pieces: ["a"], gate: gate))
+        viewModel.input = "question"
+        let task = Task { await viewModel.submit() }
+        await gate.waitUntilBlocked()
+        XCTAssertEqual(viewModel.handle(.escape), .cancelStream)
+        XCTAssertEqual(viewModel.phase, .idle)
+        await gate.release()
+        await task.value
+        XCTAssertEqual(viewModel.handle(.escape), .collapse)
+    }
+
+    func testUpAndDownWalkTheHistoryBackToTheDraft() async {
+        let viewModel = makeVM(StubDispatcher(reply: "ok"))
+        viewModel.input = "first"
+        await viewModel.submit()
+        viewModel.input = "second"
+        await viewModel.submit()
+        viewModel.input = "draft"
+        XCTAssertEqual(viewModel.handle(.up), .historyPrevious)
+        XCTAssertEqual(viewModel.input, "second")
+        viewModel.handle(.up)
+        XCTAssertEqual(viewModel.input, "first")
+        viewModel.handle(.up)
+        XCTAssertEqual(viewModel.input, "first", "stops at the oldest")
+        viewModel.handle(.down)
+        XCTAssertEqual(viewModel.input, "second")
+        viewModel.handle(.down)
+        XCTAssertEqual(viewModel.input, "draft", "past the newest comes the live draft")
+        viewModel.handle(.down)
+        XCTAssertEqual(viewModel.input, "draft")
+    }
+
+    func testTurningHistoryOffStopsRecordingAtTheNextSubmit() async {
+        let defaults = UserDefaults(suiteName: UUID().uuidString) ?? .standard
+        let history = CommandHistoryStore(defaults: defaults, persist: true)
+        let settings = makeSettings(configured: true)
+        let viewModel = CommandBarViewModel(
+            settings: settings, dispatcher: StubDispatcher(reply: "ok"), history: history
+        )
+        viewModel.input = "kept"
+        await viewModel.submit()
+        XCTAssertNotNil(defaults.data(forKey: CommandHistoryStore.storageKey))
+        settings.persistHistory = false
+        viewModel.input = "not stored"
+        await viewModel.submit()
+        XCTAssertNil(defaults.data(forKey: CommandHistoryStore.storageKey), "off removes the stored copy")
+    }
 }
 
 private struct StubDispatcher: AIDispatching {

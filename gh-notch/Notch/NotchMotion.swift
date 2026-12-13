@@ -33,6 +33,9 @@ enum NotchMotion {
     /// Hover shadow fade (a fixed 300 ms ease, not a spring: a shadow must not overshoot).
     static let shadowFade = Animation.easeOut(duration: MotionTuning.hoverShadowFade)
 
+    /// A streamed chunk of an AI answer materialising (fixed ease, a fade must not overshoot).
+    static let chunkIn = Animation.easeOut(duration: MotionTuning.chunkFadeDuration)
+
     /// Micro-interactions (hover highlights, icon scale).
     static let micro = Animation.easeOut(duration: 0.12)
 

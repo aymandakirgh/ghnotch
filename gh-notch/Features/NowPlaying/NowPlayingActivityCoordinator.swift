@@ -117,8 +117,10 @@ final class NowPlayingActivityCoordinator {
         switch effect {
         case .activate:
             viewModel.setRestingActivity(.nowPlaying)
-            viewModel.handle(.activityPosted(.nowPlaying))
+            // An answer in flight keeps the island; music returns when it is done.
+            if !viewModel.aiActive { viewModel.handle(.activityPosted(.nowPlaying)) }
         case .peek(let identity):
+            guard !viewModel.aiActive else { return }
             viewModel.handle(.peekPosted(.nowPlaying(trackIdentity: identity)))
         case .deactivate:
             viewModel.setRestingActivity(nil)

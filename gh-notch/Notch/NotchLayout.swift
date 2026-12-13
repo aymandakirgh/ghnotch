@@ -108,7 +108,7 @@ struct NotchLayout: Equatable {
         switch state {
         case .collapsed:
             return CGSize(width: notchWidth, height: geometry.notchHeight)
-        case .peek(let content) where content.isNowPlaying:
+        case .peek(let content) where content.usesRowLayout:
             return nowPlayingPeekSize(textWidth: peekTextWidth, override: override)
         case .peek, .hud, .activity:
             let width = min(notchWidth + 2 * wingWidth(for: state), panelWidth)

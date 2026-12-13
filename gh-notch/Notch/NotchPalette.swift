@@ -29,6 +29,22 @@ enum NotchPalette {
         static let glow = 0.55
         /// Hover shadow at full strength (black).
         static let shadow = 0.38
+        /// Resting tint of the thinking border, under the moving highlight.
+        static let accentTrace = 0.30
+        /// Peak of the moving highlight.
+        static let accentSweep = 0.95
+        /// Orb glow range (dim ... bright).
+        static let orbGlowMin = 0.35
+        static let orbGlowMax = 0.90
+    }
+
+    /// The cool accent of the AI surfaces (thinking border, island orb, answer peek).
+    enum Accent {
+        static let hue = 0.56
+        static let saturation = 0.55
+        static let brightness = 1.0
+        /// The orb's whiter core.
+        static let coreSaturation = 0.15
     }
 
     private static func white(_ alpha: Double) -> Color { Color(white: 1, opacity: alpha) }
@@ -48,6 +64,13 @@ enum NotchPalette {
     static let border = white(Level.border)
     static let dashedBorder = white(Level.dashedBorder)
     static let glow = Level.glow
+
+    /// The cool accent at an alpha.
+    static func accent(_ alpha: Double = 1) -> Color {
+        Color(hue: Accent.hue, saturation: Accent.saturation, brightness: Accent.brightness, opacity: alpha)
+    }
+    /// The orb's bright centre.
+    static let accentCore = Color(hue: Accent.hue, saturation: Accent.coreSaturation, brightness: 1)
 
     /// The island's hover shadow for a 0...1 strength.
     static func shadow(strength: Double) -> Color {

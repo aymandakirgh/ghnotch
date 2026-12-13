@@ -17,7 +17,9 @@ struct NotchView: View {
     let calendar: CalendarModel
     let shelf: ShelfStore
     let nowPlaying: NowPlayingStore
-    @State private var commandBar = CommandBarViewModel()
+    /// Owned per panel by `PanelManager`: the text state is per panel, and the answer's
+    /// activity on the island must outlive the expanded content.
+    let commandBar: CommandBarViewModel
 
     @State private var gearHover = false
     @State private var hoverTask: Task<Void, Never>?
@@ -48,12 +50,15 @@ struct NotchView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear { setFill(fillTarget) }
         .onChange(of: peekText, initial: true) { _, text in
+            // The AI peek sizes itself from its own line.
+            guard !isAIPeek else { return }
             viewModel.peekTextWidth = PeekTextMeasure.width(title: text.title, artist: text.artist)
         }
         .onChange(of: fillTarget) { _, target in applyFill(target) }
         .onChange(of: commandBar.shouldStayOpen) { _, active in
             viewModel.setPin(.commandBar, active)
         }
+        .onChange(of: commandBar.phase) { old, new in applyAnswerActivity(from: old, to: new) }
         .onChange(of: calendar.isRequestingAccess) { _, active in
             viewModel.setPin(.permissionDialog, active)
         }
@@ -175,48 +180,12 @@ struct NotchView: View {
             .contentShape(Rectangle())
             .onTapGesture { viewModel.handle(.tap) }
             .onHover { hovering in
-                // Only the music island opens on hover; a hud must not yank the panel open.
-                if case .activity(ActivityID.nowPlaying) = viewModel.state { dwellHover(hovering) }
+                // Only the music and answer islands open on hover; a hud must not yank the panel open.
+                if case .activity(let id) = viewModel.state, id == .nowPlaying || id == .ai {
+                    dwellHover(hovering)
+                }
             }
             .modifier(IslandPointerTracking(viewModel: viewModel, onExit: nil))
-    }
-
-    @ViewBuilder
-    private func transientContent(size: CGSize) -> some View {
-        let band = viewModel.collapsedNotchHeight
-        let notchWidth = viewModel.collapsedNotchWidth
-        let wing = max(0, (size.width - notchWidth) / 2)
-        switch viewModel.state {
-        case .activity(ActivityID.nowPlaying):
-            NowPlayingActivityView(store: nowPlaying, notchWidth: notchWidth, wingWidth: wing, bandHeight: band)
-                .transition(.opacity)
-        case .peek(let content) where content.isNowPlaying:
-            NowPlayingPeekView(
-                store: nowPlaying,
-                bandHeight: band,
-                metrics: (viewModel.layout?.metrics ?? .standard)
-            )
-            .transition(.opacity)
-        default:
-            Image(systemName: transientSymbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(NotchPalette.textPrimary)
-                .frame(width: size.width, height: size.height, alignment: .bottom)
-                .transition(.opacity)
-        }
-    }
-
-    private var transientSymbol: String {
-        switch viewModel.state {
-        case .hud(.volume): return "speaker.wave.2.fill"
-        case .hud(.brightness): return "sun.max.fill"
-        case .hud(.keyboardBacklight): return "keyboard"
-        case .hud(.capsLock): return "capslock.fill"
-        case .hud(.charging): return "bolt.fill"
-        case .activity: return "circle.hexagongrid.fill"
-        case .peek: return "music.note"
-        case .collapsed, .expanded: return "circle"
-        }
     }
 
     // MARK: - Expanded: dropdown below the notch, content-driven height
@@ -259,14 +228,17 @@ struct NotchView: View {
         }
         .padding(16)
         .animation(NotchMotion.animation(for: .widen, reduceMotion: reduceMotion), value: nowPlaying.state.hasTrack)
-        .onExitCommand { viewModel.handle(.escape) }
+        .onExitCommand {
+            // Esc stops an answer in flight first; only a second Esc closes the panel.
+            if commandBar.handle(.escape) == .collapse { viewModel.handle(.escape) }
+        }
         .task {
             // Expanding the panel is the user activating the feature — only now do
             // we (lazily) request calendar access, never at launch.
             await calendar.requestAccess()
         }
         .onDisappear {
-            commandBar.reset()
+            commandBar.collapse()
             gearHover = false // avoid the gear re-appearing pre-hovered if collapsed via Esc
         }
     }
@@ -380,7 +352,8 @@ private struct IslandPointerTracking: ViewModifier {
         clock: ClockModel(),
         calendar: CalendarModel(),
         shelf: ShelfStore(),
-        nowPlaying: NowPlayingStore(sources: [:])
+        nowPlaying: NowPlayingStore(sources: [:]),
+        commandBar: CommandBarViewModel()
     )
     .frame(width: 480, height: 220)
     .background(Color.gray)

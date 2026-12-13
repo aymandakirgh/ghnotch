@@ -73,6 +73,20 @@ enum MotionTuning {
 
     /// Reduce Motion: no overshoot, a short ease.
     static let reduceMotionDuration: Double = 0.15
+
+    /// AI command bar: a freshly arrived chunk of the answer fades and un-blurs in this long.
+    static let chunkFadeDuration: Double = 0.12
+    /// Blur radius (pt) of a chunk that has just arrived.
+    static let chunkBlur: Double = 4
+    /// Seconds for the thinking highlight to cross the input border once (and for the label shimmer).
+    static let thinkingSweepPeriod: Double = 1.6
+    /// The island orb's breathing period while the model is thinking.
+    static let orbBreathPeriod: Double = 2.4
+    /// Breathing depth of the orb scale (+/- around 1).
+    static let orbBreathDepth: Double = 0.12
+    /// How much the orb swells per streamed chunk, and the time constant of its decay.
+    static let orbPulseGain: Double = 0.28
+    static let orbPulseDecay: Double = 0.22
 }
 
 /// What each role must achieve on a unit step (PROGRESS.md "Motion targets").

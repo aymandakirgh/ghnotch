@@ -131,6 +131,14 @@ struct AISettingsView: View {
                 .buttonStyle(.link)
             }
 
+            Section("Command history") {
+                Toggle("Remember command history", isOn: $settings.persistHistory)
+                    .onChange(of: settings.persistHistory) { settings.savePersistHistory() }
+                Text("Keeps the last 50 commands for Up and Down in the command bar. Off keeps nothing on disk.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
             Section {
                 Text("Local commands (math, counts, date) always run on-device. Free-form queries are sent to the endpoint above only when configured.")
                     .font(.footnote)
