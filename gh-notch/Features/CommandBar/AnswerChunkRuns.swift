@@ -37,7 +37,9 @@ struct ChunkRuns: Equatable {
     /// `total` characters, without the ones that ended up empty.
     func live(at now: TimeInterval, window: TimeInterval, total: Int) -> [ChunkRun] {
         runs.compactMap { run in
-            guard now - run.arrival < window else { return nil }
+            // A run that arrives after `now` is not visible yet, so it is not fading in either.
+            let age = now - run.arrival
+            guard age >= 0, age < window else { return nil }
             let lower = min(run.range.lowerBound, total)
             let upper = min(run.range.upperBound, total)
             guard upper > lower else { return nil }
