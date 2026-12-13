@@ -131,6 +131,14 @@ struct AISettingsView: View {
                 .buttonStyle(.link)
             }
 
+            Section("Command history") {
+                Toggle("Remember command history", isOn: $settings.persistHistory)
+                    .onChange(of: settings.persistHistory) { settings.savePersistHistory() }
+                Text("Keeps the last 50 commands for Up and Down in the command bar. Off keeps nothing on disk.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
             Section {
                 Text("Local commands (math, counts, date) always run on-device. Free-form queries are sent to the endpoint above only when configured.")
                     .font(.footnote)
@@ -166,7 +174,7 @@ struct AISettingsView: View {
 // MARK: - Features
 
 struct FeaturesSettingsView: View {
-    private var settings = AppSettingsStore.shared
+    @Bindable private var settings = AppSettingsStore.shared
 
     var body: some View {
         Form {
@@ -182,6 +190,17 @@ struct FeaturesSettingsView: View {
                     .disabled(section.isAlwaysOn)
                 }
                 Text("Clock & Battery stays on — it hosts the Settings gear.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Now Playing") {
+                Toggle(
+                    "Use Spotify scripting when the system source is unavailable",
+                    isOn: $settings.useSpotifyScripting
+                )
+                    .disabled(!settings.isNowPlayingEnabled)
+                Text("Off by default. Turning it on makes macOS ask once to let gh-notch control Spotify.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

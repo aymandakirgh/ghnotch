@@ -8,6 +8,7 @@ import Foundation
 /// become a thing (docs/PARITY-ROADMAP.md §2.3).
 enum ExpandedSection: String, CaseIterable, Identifiable, Codable {
     case commandBar
+    case nowPlaying
     case calendar
     case shelf
     case statusRow
@@ -18,6 +19,7 @@ enum ExpandedSection: String, CaseIterable, Identifiable, Codable {
     var displayName: String {
         switch self {
         case .commandBar: return "AI Command Bar"
+        case .nowPlaying: return "Now Playing"
         case .calendar: return "Calendar"
         case .shelf: return "File Shelf"
         case .statusRow: return "Clock & Battery"

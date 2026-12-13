@@ -24,6 +24,8 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>gh-notch asks Spotify which song is playing so it can show it in the notch. Track details stay on your Mac; the cover image is downloaded from Spotify.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>gh-notch shows your upcoming events in the notch. Your calendar data stays on your Mac.</string>
 	<key>NSCalendarsUsageDescription</key>

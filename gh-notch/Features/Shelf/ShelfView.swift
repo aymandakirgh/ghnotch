@@ -15,13 +15,13 @@ struct ShelfView: View {
                 Text("Shelf")
                     .font(.system(size: 11, weight: .semibold))
                     .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NotchPalette.textSecondary)
                 Spacer()
                 if !store.isEmpty {
                     Button { store.clear() } label: {
                         Image(systemName: "trash")
                             .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(NotchPalette.textSecondary)
                     }
                     .buttonStyle(.plain)
                     .help("Clear shelf")
@@ -71,13 +71,13 @@ struct ShelfView: View {
             Text(isDropTargeted ? "Release to add" : "Drop files here")
         }
         .font(.system(size: 12))
-        .foregroundStyle(isDropTargeted ? Color.accentColor : Color.secondary)
+        .foregroundStyle(isDropTargeted ? Color.accentColor : NotchPalette.textSecondary)
         .frame(maxWidth: .infinity)
         .frame(height: 56)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(
-                    isDropTargeted ? Color.accentColor : Color.white.opacity(0.15),
+                    isDropTargeted ? Color.accentColor : NotchPalette.dashedBorder,
                     style: StrokeStyle(lineWidth: isDropTargeted ? 2 : 1, dash: [4])
                 )
         )
@@ -91,18 +91,18 @@ struct ShelfView: View {
         return HStack(spacing: 6) {
             Image(systemName: category.symbolName)
                 .font(.system(size: 16))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(NotchPalette.textSecondary)
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.displayName)
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(NotchPalette.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Text(item.isDirectory ? category.label : FileMetadata.humanSize(item.byteSize))
                     .font(.system(size: 9))
                     .monospacedDigit()
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(NotchPalette.textTertiary)
             }
             Spacer(minLength: 0)
             SharePickerButton(urls: [store.stagedURL(for: item)])
@@ -111,7 +111,7 @@ struct ShelfView: View {
             Button { store.remove(item) } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(NotchPalette.textTertiary)
             }
             .buttonStyle(.plain)
             .help("Remove from shelf")
@@ -119,7 +119,7 @@ struct ShelfView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .frame(width: 178)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.white.opacity(0.06)))
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(NotchPalette.fillSubtle))
         // Drag a shelf item back out to Finder or another app (copies the staged file).
         // Pin the panel open for the drag; skip if the staged copy has vanished.
         .onDrag {

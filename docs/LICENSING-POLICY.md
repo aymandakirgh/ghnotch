@@ -10,12 +10,12 @@ This document is the repo-level expansion of `docs/PARITY-ROADMAP.md` §9.
 
 ## Current state (keep this section honest per release)
 
-- **Zero third-party runtime dependencies.** Every file under `gh-notch/` is
-  first-party Swift written for this project. There is no `Vendor/` directory and
-  no bundled framework yet.
-- Consequently there is nothing to attribute yet; `THIRD-PARTY-NOTICES.md` is
-  created the moment the first dependency is vendored (the media-adapter slice is
-  the expected first one), not before.
+- **One third-party runtime dependency: mediaremote-adapter** (BSD-3-Clause,
+  vendored in `ThirdParty/mediaremote-adapter/`, pinned v0.9.1). Every file under
+  `gh-notch/` is first-party Swift written for this project.
+- The notice is shipped in the app: the build copies `THIRD-PARTY-NOTICES.md` into
+  `Contents/Resources` and renders `Credits.rtf` from it for the About panel. The
+  DMG packs the `.app`, so the notice travels with every redistributed binary.
 
 ## 1. Clean-room rule (MIT purity)
 

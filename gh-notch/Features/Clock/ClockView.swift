@@ -9,10 +9,10 @@ struct ClockView: View {
             Text(model.timeText)
                 .font(.system(size: 28, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(.primary)
+                .foregroundStyle(NotchPalette.textPrimary)
             Text(model.dateText)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(NotchPalette.textSecondary)
                 .lineLimit(1)
         }
     }

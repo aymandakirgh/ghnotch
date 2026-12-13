@@ -53,6 +53,21 @@ final class AppSettingsStore {
         }
     }
 
+    /// Whether the Now Playing feature is on. It is the Now Playing section's toggle, so
+    /// the Features tab, the expanded panel and the store lifecycle share one switch.
+    var isNowPlayingEnabled: Bool {
+        !disabledSections.contains(.nowPlaying)
+    }
+
+    /// Fall back to AppleScript for Spotify when the system source is unavailable. Off by
+    /// default: the first call makes macOS ask for Automation permission.
+    var useSpotifyScripting: Bool {
+        didSet { defaults.set(useSpotifyScripting, forKey: Self.spotifyScriptingKey) }
+    }
+
+    /// Read by the Spotify source off the main actor, so it goes through `UserDefaults`.
+    nonisolated static let spotifyScriptingKey = "nowPlaying.spotifyScripting"
+
     /// Sections to render right now, in order.
     var visibleSections: [ExpandedSection] {
         SectionsLogic.visibleSections(disabled: disabledSections)
@@ -86,6 +101,7 @@ final class AppSettingsStore {
         let dwell = defaults.object(forKey: Keys.hoverDwell) as? Double
         self.hoverDwell = dwell.map(Self.clampDwell) ?? NotchMotion.defaultHoverDwell
         self.notchWidthOverride = defaults.object(forKey: Keys.notchWidthOverride) as? Double
+        self.useSpotifyScripting = defaults.bool(forKey: Self.spotifyScriptingKey)
     }
 
     /// Hover-dwell is bounded to [0, 0.5]s — enforced identically on load and on

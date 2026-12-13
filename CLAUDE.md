@@ -9,7 +9,7 @@
 ## Your mission
 Take it from "works but rough" to a **polished, genuinely useful, beautiful** notch app — NotchNook / Boring Notch quality.
 
-**Verification reality (checked 2026-07-13): this machine has CommandLineTools ONLY — no Xcode.app.** The loop is: change → `tools/typecheck.sh` (full `swiftc -typecheck` of the app module against the CLT SDK) → `xcodegen generate` sanity → commit → push → **CI green** (build+tests+lint on GitHub runners). Unit-test everything testable; visual behaviors go into STATUS.md's "needs visual verification" ledger. IF full Xcode gets installed later, switch to: build → **run the app and look at the notch** → verify (screenshot) → adjust, one visual change at a time — and burn down the ledger.
+**Verification reality (updated 2026-12-13): this machine has Command Line Tools only, no Xcode.app, and the app still builds and runs.** SwiftUI compiles with `swiftc`, so `tools/build-local.sh` makes `build/gh-notch.app` and you can launch it and look at the notch. The loop is: change, `tools/typecheck.sh`, `tools/build-local.sh`, run it (`--demo`, `--demo-hold <step>`, `--snapshot`), then the gates (`tools/motion-check.sh`, `tools/motion-gate.sh`, `tools/visual-gate.sh`), commit, push, CI green. XCTest is CI-only: `tools/typecheck-tests.sh` type-checks the tests but cannot run them, so pure logic is also spot-checked in a scratch harness. The SDK is pinned by `tools/lib/sdk.sh` because the macOS 27 SDKs make `@State` a macro that needs Xcode. Screen capture of the live screen needs the Screen & System Audio Recording permission for the terminal; `--snapshot` renders the panel's own views and does not. Details in DEVELOPMENT.md.
 
 ## Build / run / test
 Local full builds require **full Xcode 16** (NOT currently installed — see above) and:
@@ -35,7 +35,14 @@ brew install xcodegen swiftlint create-dmg librsvg
 - `gh-notch/Settings/SettingsView.swift` — AI endpoint config (⌘,).
 - `gh-notchTests/` — unit tests (geometry math, parser, dispatcher via stub URLProtocol, etc.).
 
-## Current state (v0.3.0)
+## Current state (v0.5 "Kinetic", in development on `v0.5-kinetic`, GRO-508)
+- Motion: `Notch/MotionTuning.swift` holds the spring constants per role (open, close, hover in and out, press, widen, retract, content in and out). `IslandShape` animates width, height and all four corner radii on one spring; `IslandGeometry` and `IslandContentStage` carry the sizes and the staged content. `NotchPalette` holds the text and fill colours.
+- Now Playing: `Features/NowPlaying/`. The bundled mediaremote-adapter (BSD-3, vendored in `ThirdParty/`, listed in `THIRD-PARTY-NOTICES.md`) streams through `/usr/bin/perl`, with a watchdog and a stale-pid sweep. Spotify scripting is an opt-in fallback. Music is a resting activity in the state machine; paused music retracts after 20 s.
+- AI bar: SSE streaming (`SSEParser`, `ChatStreamDecoder`, `AIDispatching.stream`), thinking sweep, island orb, answer peek, `CommandHistory` (50 entries, persistence toggle in Settings).
+- Tooling: `tools/` has the local build, motion and visual gates, `mock-sse.py`, and the DEBUG demo (`gh-notch/Debug/`, `#if DEBUG` only).
+- Still planned: HUD replacement (v0.6), live activities (v0.7), notification mirroring (v0.8). The pure cores for HUD and activities already exist (see STATUS.md). The v0.5.0 tag, the signed DMG and merging to `main` wait on Ayman.
+
+### Previous state (v0.3.0)
 File Shelf (v0.3.0): `Features/Shelf/` mirrors the Battery/Calendar pattern — `FileSource` protocol
 (`DiskFileSource` stages into per-item UUID subdirs under Application Support + a JSON index;
 `FakeFileSource` for tests/previews), pure `ShelfLogic` (newest-first, dedupe, max-N cap) +
@@ -67,4 +74,8 @@ v0.1.5 polish pass shipped: real app icon (generated in `tools/AppIconGenerator/
 - Conventional commits; push to `main` (CI runs). Release by pushing a tag (`v0.1.5`, …) → Release workflow builds the DMG.
 - No force-unwraps; tests green; SwiftLint clean; runtime notch geometry sampled, not hardcoded.
 - **Privacy-first:** local commands never leave the device; remote queries go only to the user's configured endpoint.
-- After any visual change: generate → build → **run → verify** before continuing.
+- After any visual change: build with `tools/build-local.sh`, run it, verify, then run the gates before continuing.
+- Motion values (springs, delays, scales) live only in `MotionTuning`. Never put a literal duration, response or damping fraction in a view. If a number must change, change it there and rerun `tools/motion-check.sh` and `tools/motion-gate.sh`.
+- Colours come from `NotchPalette` tokens, not system `.primary` or ad-hoc `.white.opacity(x)`.
+- Before calling a UI or motion change done: `tools/typecheck.sh`, `tools/typecheck-tests.sh`, `tools/motion-check.sh`, `tools/motion-gate.sh`, `tools/visual-gate.sh` all exit 0, and `tools/ci-green.sh` for the pushed HEAD.
+- Clean-room per `docs/LICENSING-POLICY.md`: no GPL source opened, no Alcove code or assets. Vendored code gets an entry in `THIRD-PARTY-NOTICES.md`.

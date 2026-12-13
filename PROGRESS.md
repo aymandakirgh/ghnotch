@@ -1,0 +1,67 @@
+# PROGRESS — gh-notch v0.5 "Kinetic" (GRO-508)
+
+**Resume here:** M5
+**Updated:** 2026-12-13 18:34
+**Branch:** `v0.5-kinetic` (draft PR to `main` once M1 lands; CI runs on PRs)
+
+Source of truth for this build. A fresh session reads THIS FILE and continues
+from the first unchecked milestone. It never restarts from scratch, and never
+re-derives the plan from the original prompt.
+
+## Ground rules
+
+- Clean-room per `docs/LICENSING-POLICY.md`: reuse observed behaviour only (durations,
+  overshoot, staging). Spring constants below are our own tuning to those targets.
+- This Mac has Command Line Tools only (no Xcode.app) but SwiftUI compiles with `swiftc`,
+  so the app is built and run locally with `tools/build-local.sh`. XCTest stays CI-only.
+- Test machine: Mac17,4, built-in notched Liquid Retina 2880x1864, macOS 27.2.1.
+- Commits: conventional, `feat: GRO-508 — ...`. Never `git add -A`.
+- Gates that wait for Ayman: the `v0.5.0` tag (public release), merging to `main`,
+  the $99 Apple Developer account.
+
+## Motion targets (measured behaviour, our own constants)
+
+| Role | Target |
+|---|---|
+| open (collapsed → peek/expanded) | overshoot 4–8 % of the size step, settles (2 % band) ≤ 420 ms |
+| close | overshoot ≤ 2 %, settles ≤ 260 ms, closes faster than it opens |
+| hover in | scale ≈ 1.06, lively pulse (10–20 % of the step), shadow fades in over 300 ms |
+| hover out | no visible bounce (< 5 % of the step) |
+| press | scale ≈ 0.95, springs back |
+| widen (activity appears) | overshoot ≤ 2 %, settles ≤ 340 ms |
+| retract (activity leaves) | undershoot 4–8 %, settles ≤ 500 ms |
+| content in | starts 40–60 ms after the shell; opacity 0→1, blur ≈ 10→0 pt, scaleX 0.75→1 |
+| content out | reverse of content in, no delay |
+| shape | width, height and all four corner radii on one spring, continuous corners |
+
+## Milestones
+
+- [x] **M1 — Local build + capture harness + manual DMG workflow**
+  - Acceptance: `tools/typecheck.sh && tools/build-local.sh && test -x build/gh-notch.app/Contents/MacOS/gh-notch && tools/motion-log-selftest.sh`
+  - Verify: same as acceptance
+  - Notes: DONE locally, verified by the orchestrator (selftest: 57 shape frames, all events). SDK pinned to MacOSX26.5 by `tools/lib/sdk.sh` (27.x makes `@State` a macro needing Xcode). swiftlint needs `TOOLCHAIN_DIR=/Library/Developer/CommandLineTools`. The `release.yml` workflow_dispatch change sits on local branch `v0.5-release-dispatch` until the gh token has the `workflow` scope. Baseline of the OLD morph: close/hover/widen/retract have zero tween frames (pop), open moves height only with ~0 % overshoot. Draft PR #9.
+
+- [x] **M2 — Motion engine (continuous-corner shape, role springs, staged content)**
+  - Acceptance: `tools/typecheck.sh && tools/typecheck-tests.sh && tools/motion-check.sh && tools/motion-gate.sh && tools/ci-green.sh`
+  - Verify: same as acceptance. motion-check proves the spring constants analytically; motion-gate measures the running build from the DEBUG motion log (screen recording waits on the permission blocker)
+  - Notes: DONE. Gate PASS on the running build: open 5.7-5.8 % / 351-426 ms, close 0 % / 216-233 ms, widen 0.1 % / 225-234 ms, retract 5.8 % / 427-434 ms, hover scale 14 % pulse, press 3.6 %, content in 50-60 ms behind the shell. Frame intervals steady 16.7 ms (60 Hz panel, max 17.2 ms, no drops). CI green a62a883 (451 tests). Hover shadow fade has no log channel (fixed easeOut).
+
+- [x] **M3 — Now Playing live (store + views on existing cores)**
+  - Acceptance: `tools/typecheck.sh && tools/build-local.sh && tools/ci-green.sh`
+  - Verify: run the build with music playing; art, title marquee, bars and controls visible and working
+  - Notes: DONE. mediaremote-adapter v0.9.1 (tag ca788dc, BSD-3-Clause, THIRD-PARTY-NOTICES.md) via /usr/bin/perl, Spotify scripting fallback opt-in, Music.app skipped (scripting broken on recent macOS). Adapter `get` works on 27.2.1. Watchdog + stale-pid cleanup: no orphan after kill -9. Paused 20 s retracts. Visual gate (held snapshots + pixel checks) passes; peek redesigned below the notch band, cap 300 pt. CI green 7eb4dbf. Unverified on a live session: scrubber drag and controls against real media.
+
+- [x] **M4 — AI bar streaming + thinking shimmer + history**
+  - Acceptance: `tools/typecheck.sh && tools/build-local.sh && tools/ci-green.sh`
+  - Verify: streaming against a local mock SSE server shows tokens arriving live in the notch
+  - Notes: DONE. End to end against tools/mock-sse.py: 40 deltas arrived from +19 ms to +1966 ms (incremental), ai_done +2016 ms. Thinking sweep, per-chunk fade, island orb, answer peek, history (Up/Down) + toggle. Behaviour changes: panel no longer pinned while an answer streams (so it can collapse to the orb); Esc stops the answer first, second Esc closes. Fixes: history toggle off now deletes stored history at once (security review); ChunkRuns future-run bug caught by CI. CI green 34abe86. Unverified: real key events, Reduce Motion paths, music+AI together on a live player.
+
+- [ ] **M5 — Visuals: demo video + stills from the real build, README, CHANGELOG**
+  - Acceptance: `test -s docs/media/demo.mp4 && test -s docs/media/hero.png && tools/ci-green.sh && ~/humanizer/bin/humanize lint README.md`
+  - Verify: watch the demo end to end
+  - Notes: fresh-context adversarial review of the full diff before asking for the tag.
+
+## Blockers
+
+- **gh token lacks `workflow` scope** (push of release.yml rejected). Ayman runs: `gh auth refresh -h github.com -s workflow`, then push branch `v0.5-release-dispatch` content (cherry-pick its last commit's release.yml hunk onto v0.5-kinetic). Not blocking M2-M4.
+- **Screen Recording permission** for the terminal is off (screencapture returns wallpaper only). Needed for M5 demo video only. Ayman enables it in System Settings > Privacy & Security > Screen & System Audio Recording.

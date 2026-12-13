@@ -19,10 +19,16 @@ enum NotchState: Equatable {
     case expanded
 }
 
-/// Payload for `NotchState.peek`. Placeholder shape until v0.5 (now-playing
-/// track-change peeks) gives it real content; the `id` keys timer restarts.
+/// Payload for `NotchState.peek`. The `id` keys timer restarts (a second peek with a
+/// new id restarts the timer); `duration` overrides the machine's default peek time.
 struct PeekContent: Equatable {
     let id: String
+    let duration: TimeInterval?
+
+    init(id: String, duration: TimeInterval? = nil) {
+        self.id = id
+        self.duration = duration
+    }
 }
 
 /// Identity of a live activity (v0.7 `ActivityCenter` owns the real registry).

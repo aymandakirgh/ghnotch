@@ -50,3 +50,18 @@ final class AISettingsTests: XCTestCase {
         XCTAssertFalse(store.canDispatchRemotely)
     }
 }
+
+final class PersistHistorySettingTests: XCTestCase {
+
+    func testDefaultsToOnAndSavePersistHistoryWritesOnlyThatKey() {
+        let defaults = UserDefaults(suiteName: UUID().uuidString) ?? .standard
+        let store = SettingsStore(defaults: defaults, secrets: InMemorySecretStore())
+        XCTAssertTrue(store.persistHistory)
+        store.endpoint = AIEndpoint(baseURL: "https://x.com/v1", model: "m")
+        store.persistHistory = false
+        store.savePersistHistory()
+        let reloaded = SettingsStore(defaults: defaults, secrets: InMemorySecretStore())
+        XCTAssertFalse(reloaded.persistHistory)
+        XCTAssertEqual(reloaded.endpoint, .empty, "an unsaved endpoint edit must not be written")
+    }
+}

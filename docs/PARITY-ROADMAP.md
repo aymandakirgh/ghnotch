@@ -4,7 +4,16 @@
 **Written:** 2026-07-13, against v0.3.0 (notch foundation, AI command bar, battery HUD, calendar, file shelf) and seven research inputs.
 **Process invariant:** every milestone ships as lettered slices A–H (pure core → service+store → view → integration → adversarial review with regression tests → tagged DMG), CI-green between slices, PLAN.md holds design, STATUS.md holds the ledger.
 
-**Verification reality (CHANGED since v0.3 — supersedes the old "no local Xcode" constraint):** per repo CLAUDE.md, full Xcode 16 is now available locally. Every visual/behavioral change follows the tight loop: `xcodegen generate` → build → **run the app and look at the notch** → verify (screenshot/GIF) → adjust, one visual change at a time. CI remains the regression gate (unit tests, lint, TSan), but "could NOT visually verify" ledgers are retired: STATUS.md now records a **"visually verified locally"** checklist per slice instead. This matters most for v0.4, which is judged on feel — every spring/morph tweak gets run-and-looked-at, and the v0.3 backlog of unverified behaviors (drag-in/out, AirDrop picker, click-through) gets a one-time local verification pass during v0.4 slice A.
+**Verification reality (corrected 2026-12-13):** the dev machine has Command Line Tools only, no Xcode.app, but it builds and runs the app with `tools/build-local.sh` (see DEVELOPMENT.md). Visual and motion changes are checked by running the app and by the motion and visual gates; XCTest stays CI-only. The earlier line here that full Xcode was available was wrong.
+
+## Where we are (2026-12-13)
+
+- [x] **v0.4 The Morph** shipped (tag v0.4.0).
+- [x] **v0.5 Kinetic** built on branch `v0.5-kinetic` (GRO-508), tag pending. In: the motion engine (one spring for size and corners, role springs, staged content), Now Playing through the adapter with an opt-in Spotify fallback, controls, scrubber, peek and paused timeout, animated visualizer bars, the streaming AI bar with history, and the local build and gate tooling. Not in v0.5: audio-tap visualizer (the bars are not driven by a CoreAudio tap), signed and notarized DMG, direct MediaRemote and Music.app sources.
+- [ ] v0.6 HUDs: the pure cores exist (`HUDLogic`, `InterceptSafety`). Missing: the media-key event tap (Accessibility permission), the audio, brightness and caps-lock sources, the HUD views.
+- [ ] v0.7 Live activities: the pure cores exist (`ActivityCenterLogic`, `TimerParsing`). Missing: the `ActivityCenter` store and the providers.
+- [ ] v0.8 onward: not started.
+- Release gates that wait on Ayman: the `v0.5.0` tag, merging to `main`, and the $99 Apple Developer account for signing and notarization.
 
 ---
 

@@ -18,12 +18,12 @@ struct BatteryView: View {
             if snapshot.hasBattery {
                 Text("\(snapshot.percent)%")
                     .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(NotchPalette.textPrimary)
                     .monospacedDigit()
             } else {
                 Text("No battery")
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(NotchPalette.textSecondary)
             }
         }
     }
@@ -43,7 +43,7 @@ struct BatteryView: View {
     private func tint(for snapshot: BatterySnapshot) -> Color {
         if snapshot.isCharging || snapshot.isPluggedIn { return .green }
         if snapshot.hasBattery && snapshot.percent <= 10 { return .red }
-        return .primary
+        return NotchPalette.textPrimary
     }
 }
 

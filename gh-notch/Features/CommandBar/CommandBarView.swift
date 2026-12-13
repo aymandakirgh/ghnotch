@@ -6,9 +6,11 @@ import SwiftUI
 /// Parses locally first (math, percentages, counts, transforms, date) and shows
 /// a live on-device result as you type; unrecognized queries dispatch to the
 /// configured AI endpoint on submit. The result line shows underneath with a
-/// badge marking on-device vs. remote, a copy button, and a spinner while a
-/// request is in flight. When empty, a few example chips hint at what's possible.
-/// The result is capped to two lines so the panel can't balloon.
+/// badge marking on-device vs. remote and a copy button. A remote answer streams in
+/// (see `StreamingAnswerView`) after a thinking state (border sweep plus a shimmering
+/// label); Stop or Esc cancels it. Up and Down walk the command history. When empty, a
+/// few example chips hint at what's possible. Local results are capped to two lines and
+/// streamed answers scroll past a fixed height, so the panel can't balloon.
 struct CommandBarView: View {
     @Bindable var viewModel: CommandBarViewModel
     @FocusState private var isFocused: Bool
@@ -20,38 +22,22 @@ struct CommandBarView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "sparkle.magnifyingglass")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
+            inputField
 
-                TextField("Type a command…", text: $viewModel.input)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 13))
-                    .foregroundStyle(.primary)
-                    .focused($isFocused)
-                    .onSubmit { Task { await viewModel.submit() } }
-
-                if viewModel.isLoading {
-                    ProgressView()
-                        .controlSize(.small)
+            if viewModel.isThinking {
+                thinkingRow
+            } else if let result = viewModel.result {
+                if result.handledLocally {
+                    resultRow(result)
+                } else {
+                    answerRow(result)
                 }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(.white.opacity(0.08))
-            )
-
-            if let result = viewModel.result {
-                resultRow(result)
             } else if showHints {
                 hintRow
             }
         }
-        .animation(.easeOut(duration: 0.15), value: viewModel.result)
-        .animation(.easeOut(duration: 0.15), value: viewModel.isLoading)
+        .animation(NotchMotion.micro, value: viewModel.result == nil)
+        .animation(NotchMotion.micro, value: viewModel.phase)
         .onAppear { isFocused = true }
         .onChange(of: viewModel.input) { _, _ in
             copied = false
@@ -59,33 +45,112 @@ struct CommandBarView: View {
         }
     }
 
+    private var inputField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "sparkle.magnifyingglass")
+                .font(.system(size: 13))
+                .foregroundStyle(NotchPalette.textSecondary)
+
+            TextField("Type a command…", text: $viewModel.input)
+                .textFieldStyle(.plain)
+                .font(.system(size: 13))
+                .foregroundStyle(NotchPalette.textPrimary)
+                .focused($isFocused)
+                .onSubmit { Task { await viewModel.submit() } }
+                .onKeyPress(.upArrow) {
+                    viewModel.handle(.up)
+                    return .handled
+                }
+                .onKeyPress(.downArrow) {
+                    viewModel.handle(.down)
+                    return .handled
+                }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: Self.fieldRadius, style: .continuous)
+                .fill(NotchPalette.fillControl)
+        )
+        .overlay {
+            if viewModel.isThinking { ThinkingBorder(cornerRadius: Self.fieldRadius).transition(.opacity) }
+        }
+    }
+
+    private static let fieldRadius: CGFloat = 8
+
     private var showHints: Bool {
-        isFocused && viewModel.input.isEmpty && !viewModel.isLoading
+        isFocused && viewModel.input.isEmpty && !viewModel.isBusy
+    }
+
+    private var thinkingRow: some View {
+        HStack(spacing: 6) {
+            ThinkingLabel()
+            Spacer(minLength: 6)
+            stopButton
+        }
+        .transition(.opacity)
+    }
+
+    private func badge(for result: CommandResult) -> some View {
+        Image(systemName: result.handledLocally ? "lock.fill" : "cloud")
+            .font(.system(size: 9))
+            .foregroundStyle(result.handledLocally ? .green : .orange)
+            .help(result.handledLocally ? "Resolved on-device" : "From your AI endpoint")
     }
 
     private func resultRow(_ result: CommandResult) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: result.handledLocally ? "lock.fill" : "cloud")
-                .font(.system(size: 9))
-                .foregroundStyle(result.handledLocally ? .green : .orange)
-                .help(result.handledLocally ? "Resolved on-device" : "From your AI endpoint")
+            badge(for: result)
             Text(result.output)
                 .font(.system(size: 12))
-                .foregroundStyle(.primary)
+                .foregroundStyle(NotchPalette.textPrimary)
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
-            Button(action: copy) {
-                Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                    .font(.system(size: 11))
-                    .foregroundStyle(copied ? Color.green : Color.secondary)
-            }
-            .buttonStyle(.plain)
-            .help("Copy result")
+            copyButton
         }
         .transition(.opacity)
+    }
+
+    /// A remote answer: streams in, with Stop while it runs and Copy any time.
+    private func answerRow(_ result: CommandResult) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            badge(for: result)
+                .padding(.top, 3)
+            StreamingAnswerView(
+                rendered: viewModel.renderedAnswer,
+                runs: viewModel.runs,
+                chunkCount: viewModel.chunkCount
+            )
+            VStack(spacing: 6) {
+                copyButton
+                if viewModel.isStreaming { stopButton }
+            }
+        }
+        .transition(.opacity)
+    }
+
+    private var copyButton: some View {
+        Button(action: copy) {
+            Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                .font(.system(size: 11))
+                .foregroundStyle(copied ? Color.green : NotchPalette.textSecondary)
+        }
+        .buttonStyle(.plain)
+        .help("Copy result")
+    }
+
+    private var stopButton: some View {
+        Button { viewModel.cancelStream() } label: {
+            Image(systemName: "stop.circle.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(NotchPalette.textSecondary)
+        }
+        .buttonStyle(.plain)
+        .help("Stop (Esc)")
     }
 
     private var hintRow: some View {
@@ -94,10 +159,10 @@ struct CommandBarView: View {
                 Button { viewModel.input = hint } label: {
                     Text(hint)
                         .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(NotchPalette.textSecondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Capsule().fill(.white.opacity(0.06)))
+                        .background(Capsule().fill(NotchPalette.fillSubtle))
                 }
                 .buttonStyle(.plain)
             }
@@ -112,7 +177,7 @@ struct CommandBarView: View {
         copied = true
         copyToken &+= 1
         let token = copyToken
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + MotionClock.wall(1.2)) {
             if copyToken == token { copied = false }
         }
     }
