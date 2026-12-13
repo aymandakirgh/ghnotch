@@ -25,6 +25,11 @@ struct NotchLayout: Equatable {
         var expandedHeightFraction: CGFloat = 0.6
         /// Extra island width on EACH side of the notch for peek/hud/activity.
         var transientWingWidth: CGFloat = 88
+        /// Wing width of an activity island: room for a small tile on one side and a
+        /// glyph on the other, no more.
+        var activityWingWidth: CGFloat = 56
+        /// Wing width of a peek: art on one side, a two-line title on the other.
+        var peekWingWidth: CGFloat = 108
         /// How far a transient island dips below the notch bottom edge.
         var transientExtraHeight: CGFloat = 8
 
@@ -91,13 +96,22 @@ struct NotchLayout: Equatable {
         case .collapsed:
             return CGSize(width: notchWidth, height: geometry.notchHeight)
         case .peek, .hud, .activity:
-            let width = min(notchWidth + 2 * metrics.transientWingWidth, panelWidth)
+            let width = min(notchWidth + 2 * wingWidth(for: state), panelWidth)
             return CGSize(width: width,
                           height: geometry.notchHeight + metrics.transientExtraHeight)
         case .expanded:
             let width = min(max(metrics.expandedWidth, notchWidth), panelWidth)
             let clamped = min(sanitizedContentHeight(contentHeight), maxExpandedContentHeight)
             return CGSize(width: width, height: geometry.notchHeight + clamped)
+        }
+    }
+
+    /// Width of each wing of a transient island.
+    func wingWidth(for state: NotchState) -> CGFloat {
+        switch state {
+        case .activity: return metrics.activityWingWidth
+        case .peek: return metrics.peekWingWidth
+        case .hud, .collapsed, .expanded: return metrics.transientWingWidth
         }
     }
 

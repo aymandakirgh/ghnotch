@@ -30,6 +30,9 @@ struct NotchTransition: Equatable {
 ///   ActivityCenter re-posts activities that lost to a hud.)
 /// - `expanded` outranks all transients: nothing interrupts the open panel.
 /// - `pinned` suppresses `hoverExit`/`clickAway` collapse; `escape` always wins.
+/// - A `resting` activity (music) is the state the island returns to instead of
+///   collapsing: it never times out, a peek may play over it, and every route to
+///   "collapsed" lands on it while it is set.
 /// - A `timeout` only dismisses the transient kind that started it, so a stale
 ///   timer can never kill a state it didn't schedule.
 enum NotchStateMachine {
@@ -38,22 +41,34 @@ enum NotchStateMachine {
         from state: NotchState,
         on event: NotchEvent,
         pinned: Bool = false,
-        durations: TransientDurations = .standard
+        durations: TransientDurations = .standard,
+        resting: ActivityID? = nil
     ) -> NotchTransition {
         switch event {
         case .hudEvent, .activityPosted, .peekPosted:
-            return transitionForPost(event, from: state, durations: durations)
+            return transitionForPost(event, from: state, durations: durations, resting: resting)
         case .activityDismissed(let id):
-            return transitionForActivityDismissed(id, from: state)
+            return transitionForActivityDismissed(id, from: state, resting: resting)
         case .timeout(let kind):
-            return transitionForTimeout(kind, from: state)
+            return transitionForTimeout(kind, from: state, resting: resting)
         case .hoverEnter, .tap:
             return transitionForOpen(event, from: state)
         case .escape, .hoverExit, .clickAway:
-            return transitionForClose(event, from: state, pinned: pinned)
+            return transitionForClose(event, from: state, pinned: pinned, resting: resting)
         case .swipe(let direction):
-            return transitionForSwipe(direction, from: state, pinned: pinned)
+            return transitionForSwipe(direction, from: state, pinned: pinned, resting: resting)
         }
+    }
+
+    /// Where "close" lands: the resting activity when there is one, else collapsed.
+    private static func restState(_ resting: ActivityID?) -> NotchState {
+        resting.map(NotchState.activity) ?? .collapsed
+    }
+
+    /// A move to the rest state, or a no-op when already there.
+    private static func settle(from state: NotchState, resting: ActivityID?) -> NotchTransition {
+        let target = restState(resting)
+        return state == target ? stay(state) : NotchTransition(next: target, autoDismissAfter: nil)
     }
 
     // MARK: - Event families
@@ -62,7 +77,8 @@ enum NotchStateMachine {
     private static func transitionForPost(
         _ event: NotchEvent,
         from state: NotchState,
-        durations: TransientDurations
+        durations: TransientDurations,
+        resting: ActivityID?
     ) -> NotchTransition {
         switch event {
         case .hudEvent(let kind):
@@ -73,12 +89,16 @@ enum NotchStateMachine {
             case .expanded, .hud:
                 return stay(state)
             case .collapsed, .peek, .activity:
-                return NotchTransition(next: .activity(id), autoDismissAfter: durations.activity)
+                // The resting activity stays up until it is dismissed.
+                let after = id == resting ? nil : durations.activity
+                return NotchTransition(next: .activity(id), autoDismissAfter: after)
             }
         case .peekPosted(let content):
             switch state {
             case .collapsed, .peek:
-                return NotchTransition(next: .peek(content), autoDismissAfter: durations.peek)
+                return NotchTransition(next: .peek(content), autoDismissAfter: content.duration ?? durations.peek)
+            case .activity(let current) where current == resting:
+                return NotchTransition(next: .peek(content), autoDismissAfter: content.duration ?? durations.peek)
             case .expanded, .hud, .activity:
                 return stay(state)
             }
@@ -89,21 +109,26 @@ enum NotchStateMachine {
 
     private static func transitionForActivityDismissed(
         _ id: ActivityID,
-        from state: NotchState
+        from state: NotchState,
+        resting: ActivityID?
     ) -> NotchTransition {
         if case .activity(let current) = state, current == id {
-            return NotchTransition(next: .collapsed, autoDismissAfter: nil)
+            // Dismissing the resting activity itself leaves nothing to rest on.
+            return NotchTransition(next: restState(resting == id ? nil : resting), autoDismissAfter: nil)
         }
         return stay(state)
     }
 
     private static func transitionForTimeout(
         _ kind: TransientKind,
-        from state: NotchState
+        from state: NotchState,
+        resting: ActivityID?
     ) -> NotchTransition {
         switch (state, kind) {
+        case (.activity(let id), .activity) where id == resting:
+            return stay(state) // the resting activity never times out
         case (.peek, .peek), (.hud, .hud), (.activity, .activity):
-            return NotchTransition(next: .collapsed, autoDismissAfter: nil)
+            return NotchTransition(next: restState(resting), autoDismissAfter: nil)
         default:
             return stay(state) // stale timer — never dismiss a different state
         }
@@ -133,15 +158,15 @@ enum NotchStateMachine {
     private static func transitionForClose(
         _ event: NotchEvent,
         from state: NotchState,
-        pinned: Bool
+        pinned: Bool,
+        resting: ActivityID?
     ) -> NotchTransition {
         switch event {
         case .escape:
-            if case .collapsed = state { return stay(state) }
-            return NotchTransition(next: .collapsed, autoDismissAfter: nil)
+            return settle(from: state, resting: resting)
         case .hoverExit, .clickAway:
             if case .expanded = state, !pinned {
-                return NotchTransition(next: .collapsed, autoDismissAfter: nil)
+                return settle(from: state, resting: resting)
             }
             return stay(state)
         default:
@@ -152,7 +177,8 @@ enum NotchStateMachine {
     private static func transitionForSwipe(
         _ direction: SwipeDirection,
         from state: NotchState,
-        pinned: Bool
+        pinned: Bool,
+        resting: ActivityID?
     ) -> NotchTransition {
         switch direction {
         case .down:
@@ -164,9 +190,9 @@ enum NotchStateMachine {
                 return stay(state)
             case .expanded:
                 // A stray swipe while typing must not close the command bar.
-                return pinned ? stay(state) : NotchTransition(next: .collapsed, autoDismissAfter: nil)
+                return pinned ? stay(state) : settle(from: state, resting: resting)
             case .peek, .hud, .activity:
-                return NotchTransition(next: .collapsed, autoDismissAfter: nil)
+                return settle(from: state, resting: resting)
             }
         case .left, .right:
             return stay(state) // reserved: v0.5 track skip / tab switch

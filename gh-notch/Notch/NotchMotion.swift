@@ -71,8 +71,9 @@ enum NotchMotion {
     ///   is `widen` (the island only gains width and a sliver of height).
     /// - Into collapsed: `close`, except from an activity, which is `retract`.
     /// - Expanded down to a transient: `close`.
-    /// - Between transients: `widen` into an activity, `retract` out of one, `widen` for
-    ///   the rest (peek and hud share an island size, so the shape barely moves).
+    /// - Between transients: `widen`. The activity island is the narrowest transient (its
+    ///   wings are `activityWingWidth`), so a peek or hud leaving it only ever grows, and
+    ///   the way back is the same spring.
     /// - Same state: `widen` (nothing to animate; any role would do).
     static func role(from old: NotchState, to new: NotchState) -> MotionRole {
         let oldRank = rank(old)
@@ -85,7 +86,6 @@ enum NotchMotion {
             if newRank == .collapsed, isActivity(old) { return .retract }
             return .close
         }
-        if isActivity(old), !isActivity(new) { return .retract }
         return .widen
     }
 

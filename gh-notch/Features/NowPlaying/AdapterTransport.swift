@@ -28,6 +28,44 @@ enum AdapterStreamEvent: Equatable {
     case exited(Int32)
 }
 
+/// Every adapter process this app has launched and not yet seen exit. Cancelling a
+/// stream terminates its process asynchronously; on quit that is not fast enough, so
+/// `terminateAll()` ends them synchronously and the adapter can never outlive the app.
+final class AdapterProcessRegistry: @unchecked Sendable {
+    static let shared = AdapterProcessRegistry()
+
+    private let lock = NSLock()
+    private var processes: [ObjectIdentifier: Process] = [:]
+
+    func add(_ process: Process) {
+        lock.lock()
+        processes[ObjectIdentifier(process)] = process
+        lock.unlock()
+    }
+
+    func remove(_ process: Process) {
+        lock.lock()
+        processes[ObjectIdentifier(process)] = nil
+        lock.unlock()
+    }
+
+    var count: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return processes.count
+    }
+
+    func terminateAll() {
+        lock.lock()
+        let live = Array(processes.values)
+        processes.removeAll()
+        lock.unlock()
+        for process in live where process.isRunning {
+            process.terminate()
+        }
+    }
+}
+
 /// The only place that spawns processes, so `AdapterNowPlayingSource` can be tested
 /// with a fake and no test ever launches perl.
 protocol AdapterTransport {
@@ -60,11 +98,14 @@ struct ProcessAdapterTransport: AdapterTransport {
         return await withCheckedContinuation { continuation in
             let gate = OneShot(continuation)
             process.terminationHandler = { finished in
+                AdapterProcessRegistry.shared.remove(finished)
                 gate.resume(finished.terminationReason == .exit ? finished.terminationStatus : nil)
             }
             do {
+                AdapterProcessRegistry.shared.add(process)
                 try process.run()
             } catch {
+                AdapterProcessRegistry.shared.remove(process)
                 gate.resume(nil)
                 return
             }
@@ -85,6 +126,7 @@ struct ProcessAdapterTransport: AdapterTransport {
                 if !chunk.isEmpty { continuation.yield(.data(chunk)) }
             }
             process.terminationHandler = { finished in
+                AdapterProcessRegistry.shared.remove(finished)
                 pipe.fileHandleForReading.readabilityHandler = nil
                 // Drain what the handler had not delivered yet.
                 if let rest = try? pipe.fileHandleForReading.readToEnd(), !rest.isEmpty {
@@ -98,8 +140,10 @@ struct ProcessAdapterTransport: AdapterTransport {
                 if process.isRunning { process.terminate() }
             }
             do {
+                AdapterProcessRegistry.shared.add(process)
                 try process.run()
             } catch {
+                AdapterProcessRegistry.shared.remove(process)
                 pipe.fileHandleForReading.readabilityHandler = nil
                 continuation.yield(.exited(-1))
                 continuation.finish()

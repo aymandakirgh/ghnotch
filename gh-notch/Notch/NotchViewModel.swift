@@ -51,6 +51,16 @@ final class NotchViewModel {
     /// island, off otherwise. Faded over a fixed 300 ms, not by a role spring.
     private(set) var shadowStrength: Double = 0
 
+    /// The activity the island returns to instead of collapsing (music while a track is
+    /// loaded). Set by `NowPlayingActivityCoordinator`; the state machine treats it as
+    /// the rest state, so it never auto-dismisses and every close lands on it.
+    private(set) var restingActivity: ActivityID?
+
+    #if DEBUG
+    /// DEBUG `--demo-hold`: keep a transient on screen instead of letting its timer end it.
+    @ObservationIgnored var suspendAutoDismiss = false
+    #endif
+
     /// Fired after `state` actually changes (the panel manages its click-away
     /// monitor here).
     @ObservationIgnored var onStateChange: ((NotchState) -> Void)?
@@ -80,6 +90,15 @@ final class NotchViewModel {
     var isExpanded: Bool { state == .expanded }
 
     var pinned: Bool { !pinReasons.isEmpty }
+
+    /// Whether the island is showing its resting activity (no timer applies).
+    private var isAtRest: Bool {
+        if case .activity(let id) = state { return id == restingActivity }
+        return false
+    }
+
+    /// Default peek time, for callers that schedule around it (the DEBUG demo).
+    var peekDuration: TimeInterval { durations.peek }
 
     var layout: NotchLayout? {
         geometry.map { NotchLayout(geometry: $0, screenFrame: screenFrame) }
@@ -130,7 +149,7 @@ final class NotchViewModel {
     /// managing the auto-dismiss timer it schedules (or cancels).
     func handle(_ event: NotchEvent) {
         let transition = NotchStateMachine.transition(
-            from: state, on: event, pinned: pinned, durations: durations
+            from: state, on: event, pinned: pinned, durations: durations, resting: restingActivity
         )
         let changed = transition.next != state
         if changed {
@@ -155,6 +174,8 @@ final class NotchViewModel {
         case .peek, .hud, .activity:
             if let after = transition.autoDismissAfter, let kind = transientKind(of: transition.next) {
                 scheduleAutoDismiss(kind: kind, after: after)
+            } else if isAtRest {
+                cancelAutoDismiss() // a peek timer must not outlive the peek it belonged to
             }
         case .collapsed, .expanded:
             cancelAutoDismiss()
@@ -166,6 +187,7 @@ final class NotchViewModel {
         if case .timeout(let firedKind) = event,
            let currentKind = transientKind(of: state),
            firedKind != currentKind,
+           !isAtRest,
            !hasPendingAutoDismiss {
             scheduleAutoDismiss(kind: currentKind, after: duration(for: currentKind))
         }
@@ -221,6 +243,12 @@ final class NotchViewModel {
         withAnimation(NotchMotion.animation(for: role, reduceMotion: reduceMotionProvider())) {
             islandScale = target
         }
+    }
+
+    /// Set or clear the resting activity. Does not move the island: post the activity (or
+    /// dismiss it) through `handle(_:)` after changing it.
+    func setRestingActivity(_ id: ActivityID?) {
+        restingActivity = id
     }
 
     func setPin(_ reason: PinReason, _ active: Bool) {
@@ -292,6 +320,10 @@ final class NotchViewModel {
 
     private func scheduleAutoDismiss(kind: TransientKind, after seconds: TimeInterval) {
         dismissTask?.cancel()
+        dismissTask = nil
+        #if DEBUG
+        if suspendAutoDismiss { return }
+        #endif
         dismissTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             guard !Task.isCancelled else { return }

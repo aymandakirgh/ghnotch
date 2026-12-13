@@ -40,11 +40,11 @@ final class NotchMotionTests: XCTestCase {
         XCTAssertEqual(NotchMotion.role(from: .collapsed, to: activity), .widen)
     }
 
-    func testBetweenTransientsWidenIntoAnActivityAndRetractOutOfOne() {
+    func testBetweenTransientsAlwaysWiden() {
         XCTAssertEqual(NotchMotion.role(from: peek, to: activity), .widen)
         XCTAssertEqual(NotchMotion.role(from: hud, to: activity), .widen)
-        XCTAssertEqual(NotchMotion.role(from: activity, to: peek), .retract)
-        XCTAssertEqual(NotchMotion.role(from: activity, to: hud), .retract)
+        XCTAssertEqual(NotchMotion.role(from: activity, to: peek), .widen)
+        XCTAssertEqual(NotchMotion.role(from: activity, to: hud), .widen)
         XCTAssertEqual(NotchMotion.role(from: peek, to: hud), .widen)
         XCTAssertEqual(NotchMotion.role(from: hud, to: peek), .widen)
     }

@@ -69,13 +69,24 @@ final class NotchLayoutTests: XCTestCase {
 
     func testTransientIslandGrowsWingsAndDipsBelowTheNotch() {
         let layout = notchedLayout()
-        for state: NotchState in [
-            .peek(PeekContent(id: "p")), .hud(.volume), .activity(ActivityID(raw: "a"))
-        ] {
+        let cases: [(NotchState, CGFloat)] = [
+            (.peek(PeekContent(id: "p")), layout.metrics.peekWingWidth),
+            (.hud(.volume), layout.metrics.transientWingWidth),
+            (.activity(ActivityID(raw: "a")), layout.metrics.activityWingWidth)
+        ]
+        for (state, wing) in cases {
             let size = layout.islandSize(for: state)
-            XCTAssertEqual(size.width, 200 + 2 * layout.metrics.transientWingWidth)
+            XCTAssertEqual(size.width, 200 + 2 * wing)
             XCTAssertEqual(size.height, 32 + layout.metrics.transientExtraHeight)
         }
+    }
+
+    func testAnActivityIslandIsNarrowerThanAPeek() {
+        let layout = notchedLayout()
+        let activity = layout.islandSize(for: .activity(ActivityID.nowPlaying)).width
+        let peek = layout.islandSize(for: .peek(PeekContent(id: "p"))).width
+        XCTAssertLessThan(activity, peek)
+        XCTAssertGreaterThan(activity, layout.islandSize(for: .collapsed).width)
     }
 
     func testExpandedIslandTracksContentHeightUpToTheCap() {

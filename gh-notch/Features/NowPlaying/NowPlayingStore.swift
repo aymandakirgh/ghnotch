@@ -8,13 +8,17 @@ import Observation
 ///
 /// A backend whose stream ends is not relaunched: it is marked failed for this run
 /// and selection moves down the chain. `start()` clears that and begins again.
-/// Not wired to any view yet.
+/// `stop()` ends the subscription (which terminates the backend's process) and clears
+/// the state, so the island retracts.
 @Observable
 @MainActor
 final class NowPlayingStore {
 
     private(set) var state: NowPlayingState = .idle
     private(set) var artwork: NSImage?
+    /// Accent colour derived from the artwork (lifted for contrast on black), computed
+    /// once per artwork, not per frame. `nil` without artwork.
+    private(set) var accent: ArtworkRGB?
     private(set) var bars: [Double]
     /// The backend currently feeding `state`, `nil` when none could be used.
     private(set) var activeBackend: NowPlayingBackend?
@@ -62,6 +66,7 @@ final class NowPlayingStore {
         subscription?.cancel()
         subscription = nil
         activeBackend = nil
+        apply(.idle)
     }
 
     private func selectAndSubscribe() async {
@@ -122,6 +127,7 @@ final class NowPlayingStore {
         if next.artworkData != decodedArtworkData {
             decodedArtworkData = next.artworkData
             artwork = next.artworkData.flatMap { NSImage(data: $0) }
+            accent = next.artworkData.flatMap { ArtworkColor.accent(from: $0) }
         }
     }
 
