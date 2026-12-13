@@ -8,13 +8,13 @@ struct CalendarChip: View {
     let now: Date
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: NotchSpacing.xs) {
             Image(systemName: "calendar")
-                .font(.system(size: 11))
+                .font(.system(size: NotchType.Symbol.small))
                 .foregroundStyle(NotchPalette.textSecondary)
+                .centredOnCaps(.menuBar)
             Text(CalendarFormatting.compact(for: event, now: now))
-                .font(.system(size: 13, weight: .medium, design: .rounded))
-                .monospacedDigit()
+                .notchType(.menuBar)
                 .foregroundStyle(NotchPalette.textPrimary)
                 .lineLimit(1)
         }
@@ -30,12 +30,14 @@ struct CalendarAgendaView: View {
     let now: Date
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: NotchSpacing.header) {
             Text("Today")
-                .font(.system(size: 11, weight: .semibold))
+                .notchType(.label)
                 .textCase(.uppercase)
+                .tracking(NotchType.headerTracking)
                 .foregroundStyle(NotchPalette.textSecondary)
-                .layoutProbe("cal.header", font: ProbeFont(size: 11, weight: .semibold))
+                .layoutProbe("cal.header", role: .label)
+                .textBoxTrim(.label, top: true, bottom: true)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -47,14 +49,16 @@ struct CalendarAgendaView: View {
             if model.agenda.isEmpty {
                 hint("No events today")
             } else {
+                // The trim is outside the scroll view so the clip still holds the whole line.
                 ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 4) {
+                    VStack(spacing: NotchSpacing.row) {
                         ForEach(Array(model.agenda.enumerated()), id: \.element.id) { index, event in
                             row(event).layoutProbe("cal.row.\(index)", kind: .symbol)
                         }
                     }
                 }
-                .frame(maxHeight: 72)
+                .frame(maxHeight: Self.maxAgendaHeight)
+                .textBoxTrim(.callout, top: true, bottom: true, fromFont: true)
             }
         case .notDetermined:
             hint("Checking your calendar…")
@@ -65,20 +69,18 @@ struct CalendarAgendaView: View {
 
     private func row(_ event: CalendarEvent) -> some View {
         let ended = !event.isAllDay && now >= event.end
-        return HStack(spacing: 8) {
+        return HStack(alignment: .firstTextBaseline, spacing: NotchSpacing.inline) {
             Text(timeLabel(event))
-                .font(.system(size: 11, weight: .medium))
-                .monospacedDigit()
+                .notchType(.caption)
                 .foregroundStyle(NotchPalette.textSecondary)
-                .frame(width: 58, alignment: .leading)
+                .frame(width: Self.timeColumn, alignment: .leading)
             Text(event.title)
-                .font(.system(size: 12))
+                .notchType(.callout)
                 .foregroundStyle(NotchPalette.textPrimary)
                 .lineLimit(1)
-            Spacer(minLength: 6)
+            Spacer(minLength: NotchSpacing.s)
             Text(CalendarFormatting.relative(for: event, now: now))
-                .font(.system(size: 10))
-                .monospacedDigit()
+                .notchType(.micro)
                 .foregroundStyle(NotchPalette.textTertiary)
         }
         .opacity(ended ? 0.5 : 1)
@@ -92,19 +94,25 @@ struct CalendarAgendaView: View {
 
     private func hint(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12))
+            .notchType(.callout)
             .foregroundStyle(NotchPalette.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .layoutProbe("cal.hint", kind: .symbol)
+            .layoutProbe("cal.hint", role: .callout)
+            .textBoxTrim(.callout, top: true, bottom: true)
     }
 
+    /// Fixed so the titles share one column; holds "12:59 PM" in `caption`.
+    private static let timeColumn: CGFloat = 58
+    private static let maxAgendaHeight: CGFloat = 72
+
     private var denied: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: NotchSpacing.xs) {
             Text("Calendar access is off")
-                .font(.system(size: 12))
+                .notchType(.callout)
                 .foregroundStyle(NotchPalette.textSecondary)
+                .textBoxTrim(.callout, top: true)
             Button("Enable in System Settings…") { openCalendarSettings() }
-                .font(.system(size: 11))
+                .notchType(.caption)
                 .buttonStyle(.link)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

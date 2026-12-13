@@ -9,22 +9,22 @@ struct BatteryView: View {
     var body: some View {
         let snapshot = monitor.snapshot
 
-        HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: NotchSpacing.inline) {
             Image(systemName: symbolName(for: snapshot))
-                .font(.system(size: 15))
+                .font(.system(size: NotchType.Symbol.prominent))
                 .foregroundStyle(tint(for: snapshot))
                 .symbolRenderingMode(.hierarchical)
                 .layoutProbe("status.battery", kind: .symbol)
+                .centredOnCaps(.menuBar)
 
             if snapshot.hasBattery {
                 Text("\(snapshot.percent)%")
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .notchType(.menuBar)
                     .foregroundStyle(NotchPalette.textPrimary)
-                    .monospacedDigit()
-                    .layoutProbe("status.batteryText", font: ProbeFont(size: 13, weight: .medium, rounded: true))
+                    .layoutProbe("status.batteryText", role: .menuBar)
             } else {
                 Text("No battery")
-                    .font(.system(size: 11))
+                    .notchType(.caption)
                     .foregroundStyle(NotchPalette.textSecondary)
             }
         }
