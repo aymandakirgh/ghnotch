@@ -42,8 +42,8 @@ re-derives the plan from the original prompt.
   - Notes: DONE locally, verified by the orchestrator (selftest: 57 shape frames, all events). SDK pinned to MacOSX26.5 by `tools/lib/sdk.sh` (27.x makes `@State` a macro needing Xcode). swiftlint needs `TOOLCHAIN_DIR=/Library/Developer/CommandLineTools`. The `release.yml` workflow_dispatch change sits on local branch `v0.5-release-dispatch` until the gh token has the `workflow` scope. Baseline of the OLD morph: close/hover/widen/retract have zero tween frames (pop), open moves height only with ~0 % overshoot. Draft PR #9.
 
 - [ ] **M2 — Motion engine (continuous-corner shape, role springs, staged content)**
-  - Acceptance: `tools/typecheck.sh && swift tools/motion-check.swift && tools/motion-gate.sh && tools/ci-green.sh`
-  - Verify: same as acceptance; plus a screen recording of the running build reviewed frame by frame
+  - Acceptance: `tools/typecheck.sh && tools/typecheck-tests.sh && tools/motion-check.sh && tools/motion-gate.sh && tools/ci-green.sh`
+  - Verify: same as acceptance. motion-check proves the spring constants analytically; motion-gate measures the running build from the DEBUG motion log (screen recording waits on the permission blocker)
   - Notes:
 
 - [ ] **M3 — Now Playing live (store + views on existing cores)**
