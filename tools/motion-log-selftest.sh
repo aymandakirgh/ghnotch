@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 
 MIN_FRAMES="${MIN_FRAMES:-40}"
 TIMEOUT=30
-EXPECTED="demo_start hover_in hover_out open close widen retract demo_end"
+EXPECTED="demo_start hover_in hover_out open press release pointer_in pointer_out close widen retract demo_end"
 
 BUILD_LOG="$(mktemp)"
 if ! tools/build-local.sh >"$BUILD_LOG" 2>&1; then

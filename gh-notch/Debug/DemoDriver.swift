@@ -7,7 +7,8 @@ import AppKit
 ///
 /// Mapping onto the machine: peek = hover_in/hover_out (the compact island
 /// appearing and leaving), tap/escape on the full dropdown = open/close,
-/// activity = widen/retract.
+/// activity = widen/retract. The pointer steps (`press`, `release`, `pointer_in`,
+/// `pointer_out`) drive the island's scale on the open island, as a real pointer would.
 @MainActor
 final class DemoDriver {
 
@@ -15,12 +16,22 @@ final class DemoDriver {
 
     private struct Step {
         let name: String
-        let event: NotchEvent
+        let run: @MainActor (NotchViewModel) -> Void
+
+        init(name: String, event: NotchEvent) {
+            self.name = name
+            self.run = { $0.handle(event) }
+        }
+
+        init(name: String, run: @escaping @MainActor (NotchViewModel) -> Void) {
+            self.name = name
+            self.run = run
+        }
     }
 
     private let viewModel: NotchViewModel
     private let settle: TimeInterval = 1.0
-    private let interval: TimeInterval = 1.5
+    private let interval: TimeInterval = 1.0
     private let cycles = 2
     private var task: Task<Void, Never>?
 
@@ -30,6 +41,10 @@ final class DemoDriver {
             Step(name: "hover_in", event: .peekPosted(PeekContent(id: "demo"))),
             Step(name: "hover_out", event: .escape),
             Step(name: "open", event: .tap),
+            Step(name: "press") { $0.setPressed(true) },
+            Step(name: "release") { $0.setPressed(false) },
+            Step(name: "pointer_in") { $0.setPointerInside(true) },
+            Step(name: "pointer_out") { $0.setPointerInside(false) },
             Step(name: "close", event: .escape),
             Step(name: "widen", event: .activityPosted(activity)),
             Step(name: "retract", event: .activityDismissed(activity))
@@ -49,7 +64,7 @@ final class DemoDriver {
                 for step in script {
                     guard !Task.isCancelled else { return }
                     MotionLog.event(step.name)
-                    viewModel.handle(step.event)
+                    step.run(viewModel)
                     try? await Task.sleep(nanoseconds: Self.nanos(interval))
                 }
             }
