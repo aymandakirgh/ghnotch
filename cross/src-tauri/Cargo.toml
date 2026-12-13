@@ -1,0 +1,42 @@
+[workspace]
+members = [".", "crates/ghn-core", "crates/ghn-windows", "crates/ghn-linux"]
+resolver = "2"
+
+[workspace.package]
+version = "0.6.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.90"
+
+[package]
+name = "gh-notch-cross"
+description = "gh-notch for Windows and Linux"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "gh_notch_cross_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.1", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ghn-core = { path = "crates/ghn-core" }
+
+[target.'cfg(windows)'.dependencies]
+ghn-windows = { path = "crates/ghn-windows" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ghn-linux = { path = "crates/ghn-linux" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

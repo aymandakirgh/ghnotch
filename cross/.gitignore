@@ -1,0 +1,9 @@
+target/
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+e2e/out/
+test-results/
+playwright-report/
+*.log

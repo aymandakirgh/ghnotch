@@ -1,0 +1,54 @@
+# cross/ dependency licences (X0, 2026-12-13)
+
+Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
+
+## Direct dependencies
+
+| Dependency | Pinned | Licence |
+|---|---|---|
+| tauri | =2.13.1 | Apache-2.0 OR MIT |
+| tauri-build | =2.8.1 | Apache-2.0 OR MIT |
+| serde, serde_json | 1 | MIT OR Apache-2.0 |
+| react, react-dom | 19.3.1 | MIT |
+| @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT |
+| @tauri-apps/cli | 2.13.1 | Apache-2.0 OR MIT |
+| vite, vitest | 8.4.2, 5.1.2 | MIT |
+| @vitejs/plugin-react | 6.3.1 | MIT |
+| typescript | 7.0.2 | Apache-2.0 |
+| @playwright/test | 1.66.0 | Apache-2.0 |
+| @types/node, @types/react, @types/react-dom | 26.6.12, 19.3.3, 19.3.0 | MIT |
+
+## Full Rust graph (`cargo metadata --all-features`)
+
+| Licence expression | Crates |
+|---|---|
+| MIT OR Apache-2.0 | 166 |
+| MIT | 98 |
+| Apache-2.0 OR MIT | 34 |
+| Unicode-3.0 | 18 |
+| Zlib OR Apache-2.0 OR MIT | 15 |
+| MIT/Apache-2.0 | 10 |
+| MPL-2.0 | 5 |
+| Unlicense OR MIT | 4 |
+| Apache-2.0/MIT | 3 |
+| Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | 3 |
+| BSD-3-Clause | 2 |
+| Zlib | 2 |
+| MIT OR Zlib OR Apache-2.0 | 2 |
+| BSD-3-Clause OR MIT OR Apache-2.0 | 2 |
+| MIT OR Apache-2.0 OR LGPL-2.1-or-later | 2 |
+| MIT OR Apache-2.0 OR Zlib | 2 |
+| Unlicense/MIT | 2 |
+| Apache-2.0 | 2 |
+| 0BSD OR MIT OR Apache-2.0 | 1 |
+| BSD-3-Clause AND MIT | 1 |
+| BSD-3-Clause/MIT | 1 |
+| Apache-2.0 AND MIT | 1 |
+| CC0-1.0 OR MIT-0 OR Apache-2.0 | 1 |
+| Apache-2.0 / MIT | 1 |
+| ISC | 1 |
+| Apache-2.0 WITH LLVM-exception | 1 |
+| (MIT OR Apache-2.0) AND Unicode-3.0 | 1 |
+
+Only crates whose expression offers a permissive choice contain "LGPL"; each can be taken under
+MIT or Apache-2.0. Regenerate this table when a slice adds a dependency.
