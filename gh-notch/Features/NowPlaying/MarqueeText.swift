@@ -10,7 +10,7 @@ struct MarqueeText: View {
 
     @State private var textWidth: CGFloat = 0
     @State private var containerWidth: CGFloat = 0
-    @State private var started = Date()
+    @State private var started = MotionClock.now()
 
     private var overflows: Bool {
         MarqueeLogic.overflows(textWidth: Double(textWidth), containerWidth: Double(containerWidth))
@@ -21,7 +21,7 @@ struct MarqueeText: View {
             let offset = overflows ? CGFloat(MarqueeLogic.offset(
                 textWidth: Double(textWidth),
                 containerWidth: Double(containerWidth),
-                elapsed: context.date.timeIntervalSince(started)
+                elapsed: MotionClock.date(context.date).timeIntervalSince(started)
             )) : 0
             HStack(spacing: CGFloat(MarqueeLogic.gap)) {
                 line
@@ -34,8 +34,8 @@ struct MarqueeText: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { containerWidth = $0 }
-        .onChange(of: text) { started = Date() }
-        .onChange(of: overflows) { started = Date() }
+        .onChange(of: text) { started = MotionClock.now() }
+        .onChange(of: overflows) { started = MotionClock.now() }
         .accessibilityElement()
         .accessibilityLabel(text)
     }

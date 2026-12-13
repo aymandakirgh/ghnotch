@@ -38,7 +38,7 @@ final class NowPlayingStore {
         sources: [NowPlayingBackend: any NowPlayingControllableSource],
         osVersion: (major: Int, minor: Int) = NowPlayingStore.currentOSVersion(),
         barCount: Int = 5,
-        now: @escaping () -> Date = Date.init
+        now: @escaping () -> Date = MotionClock.now
     ) {
         self.sources = sources
         self.osVersion = osVersion

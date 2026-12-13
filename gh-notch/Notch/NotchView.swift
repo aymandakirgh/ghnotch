@@ -127,7 +127,7 @@ struct NotchView: View {
         guard hovering else { return }
         let dwell = settings.hoverDwell
         hoverTask = Task {
-            try? await Task.sleep(nanoseconds: UInt64(dwell * 1_000_000_000))
+            await MotionClock.sleep(dwell)
             guard !Task.isCancelled else { return }
             viewModel.handle(.hoverEnter)
         }
@@ -306,7 +306,7 @@ extension NotchView {
             return
         }
         fillTask = Task {
-            try? await Task.sleep(nanoseconds: UInt64(IslandFill.hideDelay * 1_000_000_000))
+            await MotionClock.sleep(IslandFill.hideDelay)
             guard !Task.isCancelled else { return }
             setFill(false)
         }

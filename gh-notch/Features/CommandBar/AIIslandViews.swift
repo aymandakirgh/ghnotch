@@ -15,10 +15,10 @@ struct AIOrbView: View {
             orb(OrbLogic.frame(mode: .rest, time: 0, sincePulse: 0))
         } else {
             TimelineView(.animation) { context in
-                let now = context.date.timeIntervalSinceReferenceDate
+                let now = MotionClock.date(context.date).timeIntervalSinceReferenceDate
                 orb(OrbLogic.frame(mode: mode, time: now, sincePulse: now - lastChunk))
             }
-            .onChange(of: chunkCount) { _, _ in lastChunk = Date().timeIntervalSinceReferenceDate }
+            .onChange(of: chunkCount) { _, _ in lastChunk = MotionClock.now().timeIntervalSinceReferenceDate }
         }
     }
 

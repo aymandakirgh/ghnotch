@@ -73,9 +73,9 @@ enum DemoAI {
     @MainActor
     static func runQuery(_ text: String, bar: CommandBarViewModel, viewModel: NotchViewModel) {
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 800_000_000)
+            await MotionClock.sleep(0.8)
             viewModel.handle(.tap)
-            try? await Task.sleep(nanoseconds: 400_000_000)
+            await MotionClock.sleep(0.4)
             bar.input = text
             MotionLog.event("ai_submit")
             await bar.submit()
@@ -95,7 +95,7 @@ struct FakeStreamingDispatcher: AIDispatching {
         AsyncThrowingStream { continuation in
             let task = Task {
                 if thinkSeconds.isFinite {
-                    try? await Task.sleep(nanoseconds: UInt64(thinkSeconds * 1_000_000_000))
+                    await MotionClock.sleep(thinkSeconds)
                 } else {
                     // Thinking for good: wait until the consumer cancels.
                     while !Task.isCancelled { try? await Task.sleep(nanoseconds: 100_000_000) }
@@ -105,7 +105,7 @@ struct FakeStreamingDispatcher: AIDispatching {
                     let piece = rest.prefix(DemoAI.chunkSize)
                     rest = rest.dropFirst(DemoAI.chunkSize)
                     continuation.yield(String(piece))
-                    try? await Task.sleep(nanoseconds: UInt64(chunkInterval * 1_000_000_000))
+                    await MotionClock.sleep(chunkInterval)
                 }
                 continuation.finish()
             }

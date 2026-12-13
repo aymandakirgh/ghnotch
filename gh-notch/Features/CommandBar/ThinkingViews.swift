@@ -18,7 +18,7 @@ struct ThinkingBorder: View {
             if !reduceMotion {
                 TimelineView(.animation) { context in
                     sweep(shape: shape, phase: SweepLogic.phase(
-                        at: context.date.timeIntervalSinceReferenceDate,
+                        at: MotionClock.date(context.date).timeIntervalSinceReferenceDate,
                         period: MotionTuning.thinkingSweepPeriod
                     ))
                 }
@@ -62,7 +62,7 @@ struct ThinkingLabel: View {
         } else {
             TimelineView(.animation) { context in
                 let phase = SweepLogic.phase(
-                    at: context.date.timeIntervalSinceReferenceDate,
+                    at: MotionClock.date(context.date).timeIntervalSinceReferenceDate,
                     period: MotionTuning.thinkingSweepPeriod
                 )
                 Text(Self.title)

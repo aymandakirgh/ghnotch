@@ -23,7 +23,7 @@ final class NowPlayingActivityCoordinator {
 
     static let sleepingScheduler: IdleScheduler = { delay, action in
         let task = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            await MotionClock.sleep(delay)
             guard !Task.isCancelled else { return }
             action()
         }

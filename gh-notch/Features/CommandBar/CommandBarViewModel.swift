@@ -227,7 +227,7 @@ final class CommandBarViewModel {
         #endif
         rendered = AIAnswerText.render(text)
         renderedSource = text
-        runs.record(renderedLength: rendered.characters.count, at: ProcessInfo.processInfo.systemUptime)
+        runs.record(renderedLength: rendered.characters.count, at: MotionClock.uptime())
         chunkCount += 1
         isLoading = false
         phase = .streaming

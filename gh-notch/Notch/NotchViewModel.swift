@@ -175,7 +175,7 @@ final class NotchViewModel {
             // mid-flight keeps the velocity.
             let role = NotchMotion.role(from: state, to: transition.next)
             let animation = NotchMotion.animation(for: role, reduceMotion: reduceMotionProvider())
-            lastTransition = (animation, ProcessInfo.processInfo.systemUptime)
+            lastTransition = (animation, MotionClock.uptime())
             withAnimation(animation) {
                 state = transition.next
                 if state == .collapsed {
@@ -225,7 +225,7 @@ final class NotchViewModel {
         guard state == .expanded, height.isFinite, height >= 0,
               abs(height - expandedContentHeight) > 0.01 else { return }
         let settling = lastTransition.flatMap { last -> Animation? in
-            ProcessInfo.processInfo.systemUptime - last.started < Self.settlingWindow ? last.animation : nil
+            MotionClock.uptime() - last.started < Self.settlingWindow ? last.animation : nil
         }
         let animation = settling
             ?? NotchMotion.animation(for: .widen, reduceMotion: reduceMotionProvider())
@@ -366,7 +366,7 @@ final class NotchViewModel {
         if suspendAutoDismiss { return }
         #endif
         dismissTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            await MotionClock.sleep(seconds)
             guard !Task.isCancelled else { return }
             guard let self else { return }
             self.dismissTask = nil

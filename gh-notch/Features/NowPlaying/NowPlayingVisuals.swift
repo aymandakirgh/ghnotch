@@ -85,8 +85,8 @@ struct VisualizerBarsView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: settled && !isPlaying)) { context in
-            let bars = clock.frame(at: context.date, isPlaying: isPlaying)
+        TimelineView(.animation(minimumInterval: MotionClock.scale / 30.0, paused: settled && !isPlaying)) { context in
+            let bars = clock.frame(at: MotionClock.date(context.date), isPlaying: isPlaying)
             HStack(alignment: .center, spacing: spacing) {
                 ForEach(bars.indices, id: \.self) { index in
                     Capsule()

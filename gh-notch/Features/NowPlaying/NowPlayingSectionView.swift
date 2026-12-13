@@ -83,9 +83,10 @@ struct NowPlayingScrubber: View {
     var body: some View {
         let duration = store.state.duration
         let idle = !store.state.isPlaying && dragFraction == nil
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: idle)) { context in
-            let fraction = dragFraction ?? store.progress(at: context.date)
-            let elapsed = dragFraction.map { $0 * duration } ?? store.elapsed(at: context.date)
+        TimelineView(.animation(minimumInterval: MotionClock.scale / 30.0, paused: idle)) { context in
+            let date = MotionClock.date(context.date)
+            let fraction = dragFraction ?? store.progress(at: date)
+            let elapsed = dragFraction.map { $0 * duration } ?? store.elapsed(at: date)
             VStack(spacing: 5) {
                 track(fraction: fraction, duration: duration)
                 HStack {

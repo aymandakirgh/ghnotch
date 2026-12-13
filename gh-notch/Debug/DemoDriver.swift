@@ -135,7 +135,7 @@ final class DemoDriver {
     func start() {
         task = Task { [weak self] in
             guard let self else { return }
-            try? await Task.sleep(nanoseconds: Self.nanos(settle))
+            await MotionClock.sleep(settle)
             MotionLog.event("demo_start")
             let aiRun = DemoAI.isDemoRun
             // The finished-answer peek is posted before its step runs, so keep its timer off from the start.
@@ -147,15 +147,15 @@ final class DemoDriver {
                     // A held transient must stay on screen, so its timer is switched off first.
                     if holding { viewModel.suspendAutoDismiss = true }
                     MotionLog.event(step.name)
-                    let began = Date()
+                    let began = MotionClock.now()
                     step.run(viewModel)
                     await snapshot(step.name, since: began)
                     if holding {
                         MotionLog.event("demo_hold")
                         return
                     }
-                    let rest = (step.hold ?? interval) - Date().timeIntervalSince(began)
-                    try? await Task.sleep(nanoseconds: Self.nanos(max(0, rest)))
+                    let rest = (step.hold ?? interval) - MotionClock.now().timeIntervalSince(began)
+                    await MotionClock.sleep(max(0, rest))
                 }
             }
             MotionLog.event("demo_end")
@@ -173,14 +173,10 @@ final class DemoDriver {
             instants += step.hasPrefix("ai_") ? SnapshotRecorder.aiHeldInstants : SnapshotRecorder.heldInstants
         }
         for instant in instants {
-            let wait = Double(instant) / 1000 - Date().timeIntervalSince(began)
-            if wait > 0 { try? await Task.sleep(nanoseconds: Self.nanos(wait)) }
-            recorder.capture(step: step, ms: Int(Date().timeIntervalSince(began) * 1000))
+            let wait = Double(instant) / 1000 - MotionClock.now().timeIntervalSince(began)
+            if wait > 0 { await MotionClock.sleep(wait) }
+            recorder.capture(step: step, ms: Int(MotionClock.now().timeIntervalSince(began) * 1000))
         }
-    }
-
-    private static func nanos(_ seconds: TimeInterval) -> UInt64 {
-        UInt64(seconds * 1_000_000_000)
     }
 }
 #endif

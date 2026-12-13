@@ -177,7 +177,7 @@ struct CommandBarView: View {
         copied = true
         copyToken &+= 1
         let token = copyToken
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + MotionClock.wall(1.2)) {
             if copyToken == token { copied = false }
         }
     }

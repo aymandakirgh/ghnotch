@@ -20,7 +20,7 @@ struct StreamingAnswerView: View {
         _ = tick
         let total = rendered.characters.count
         let live = reduceMotion ? [] : runs.live(
-            at: ProcessInfo.processInfo.systemUptime,
+            at: MotionClock.uptime(),
             window: MotionTuning.chunkFadeDuration,
             total: total
         )
@@ -42,7 +42,7 @@ struct StreamingAnswerView: View {
         .scrollIndicators(.never)
         // Re-evaluate once the last chunk's window is over, so its layer hands over to the base text.
         .task(id: chunkCount) {
-            try? await Task.sleep(nanoseconds: UInt64((MotionTuning.chunkFadeDuration + 0.03) * 1_000_000_000))
+            await MotionClock.sleep(MotionTuning.chunkFadeDuration + 0.03)
             guard !Task.isCancelled else { return }
             tick &+= 1
         }

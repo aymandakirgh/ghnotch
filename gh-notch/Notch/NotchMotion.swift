@@ -7,6 +7,10 @@ enum NotchMotion {
 
     /// The spring for a role.
     static func spring(for role: MotionRole) -> Animation {
+        MotionClock.paced(rawSpring(for: role))
+    }
+
+    private static func rawSpring(for role: MotionRole) -> Animation {
         let spec = MotionTuning.spec(for: role)
         return .spring(response: spec.response, dampingFraction: spec.dampingFraction)
     }
@@ -18,11 +22,11 @@ enum NotchMotion {
     }
 
     /// Reduce Motion: no overshoot, a short ease.
-    static let reducedMotion = Animation.easeOut(duration: MotionTuning.reduceMotionDuration)
+    static let reducedMotion = MotionClock.paced(.easeOut(duration: MotionTuning.reduceMotionDuration))
 
     /// Content arrives a beat after the shell starts moving, so the shell leads.
     static func contentInAnimation(reduceMotion: Bool) -> Animation {
-        reduceMotion ? reducedMotion : spring(for: .contentIn).delay(MotionTuning.contentInDelay)
+        reduceMotion ? reducedMotion : MotionClock.paced(rawSpring(for: .contentIn).delay(MotionTuning.contentInDelay))
     }
 
     /// Content leaves at once, on its own (faster) spring.
@@ -31,13 +35,13 @@ enum NotchMotion {
     }
 
     /// Hover shadow fade (a fixed 300 ms ease, not a spring: a shadow must not overshoot).
-    static let shadowFade = Animation.easeOut(duration: MotionTuning.hoverShadowFade)
+    static let shadowFade = MotionClock.paced(.easeOut(duration: MotionTuning.hoverShadowFade))
 
     /// A streamed chunk of an AI answer materialising (fixed ease, a fade must not overshoot).
-    static let chunkIn = Animation.easeOut(duration: MotionTuning.chunkFadeDuration)
+    static let chunkIn = MotionClock.paced(.easeOut(duration: MotionTuning.chunkFadeDuration))
 
     /// Micro-interactions (hover highlights, icon scale).
-    static let micro = Animation.easeOut(duration: 0.12)
+    static let micro = MotionClock.paced(.easeOut(duration: 0.12))
 
     /// Default dwell before a hover on the notch expands the panel — kills
     /// accidental expansions from the pointer crossing the screen top.

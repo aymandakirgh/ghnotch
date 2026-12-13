@@ -36,8 +36,10 @@ final class DemoReel {
         self.commandBar = commandBar
         recorder = ReelRecorder.requestedDirectory.map { directory in
             ReelRecorder(directory: directory, panel: panel, notch: { [weak viewModel] in
-                (viewModel?.collapsedNotchWidth ?? NotchGeometry.fallbackWidth,
-                 viewModel?.collapsedNotchHeight ?? NotchGeometry.fallbackHeight)
+                ReelRecorder.NotchMetrics(
+                    width: viewModel?.collapsedNotchWidth ?? NotchGeometry.fallbackWidth,
+                    height: viewModel?.collapsedNotchHeight ?? NotchGeometry.fallbackHeight,
+                    side: viewModel?.sideWidth ?? 0)
             })
         }
     }
@@ -50,11 +52,12 @@ final class DemoReel {
     }
 
     private func wait(_ seconds: TimeInterval) async {
-        try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+        await MotionClock.sleep(seconds)
     }
 
     private func step(_ name: String) {
         MotionLog.event(name)
+        recorder?.event(name)
     }
 
     private func play() async {
@@ -99,6 +102,7 @@ final class DemoReel {
         await wait(2.0) // the orb, until the answer is ready and its peek appears
         recorder?.mark("ai_peek")
         await wait(2.2)
+        step("reel_peek_end")
         viewModel.handle(.timeout(.peek))
         // Clear the answer, so the panel opened over the music later starts from the Now Playing card.
         bar.reset()
@@ -119,6 +123,7 @@ final class DemoReel {
         await wait(1.8)
         recorder?.mark("peek")
         await wait(NowPlayingActivityLogic.peekDuration - 1.8)
+        step("reel_peek_end")
         viewModel.handle(.timeout(.peek))
         await wait(0.6)
 
