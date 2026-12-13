@@ -3,7 +3,7 @@ import AppKit
 import XCTest
 
 /// A controllable source whose stream the test drives, and whose cancellation it counts.
-private final class DrivenSource: NowPlayingControllableSource, @unchecked Sendable {
+final class DrivenSource: NowPlayingControllableSource, @unchecked Sendable {
     private let lock = NSLock()
     private var continuation: AsyncStream<NowPlayingState>.Continuation?
     private(set) var subscriptions = 0
@@ -36,7 +36,7 @@ private final class DrivenSource: NowPlayingControllableSource, @unchecked Senda
 }
 
 @MainActor
-private func waitUntil(_ condition: @escaping () -> Bool) async {
+func waitUntil(_ condition: @escaping () -> Bool) async {
     for _ in 0..<300 where !condition() {
         try? await Task.sleep(nanoseconds: 10_000_000)
     }

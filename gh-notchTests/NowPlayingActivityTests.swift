@@ -47,6 +47,26 @@ final class NowPlayingActivityLogicTests: XCTestCase {
         XCTAssertEqual(NowPlayingActivityLogic.effects(from: .idle, to: .idle), [])
     }
 
+    func testPausedTimerStartsOnPauseAndCancelsOnResumeOrStop() {
+        let logic = NowPlayingActivityLogic.self
+        XCTAssertEqual(logic.pausedTimer(from: snap(.playing), to: snap(.paused)), .start)
+        XCTAssertEqual(logic.pausedTimer(from: .idle, to: snap(.paused)), .start)
+        XCTAssertEqual(logic.pausedTimer(from: snap(.paused), to: snap(.paused)), .keep)
+        XCTAssertEqual(logic.pausedTimer(from: snap(.paused, "a"), to: snap(.paused, "b")), .start)
+        XCTAssertEqual(logic.pausedTimer(from: snap(.paused), to: snap(.playing)), .cancel)
+        XCTAssertEqual(logic.pausedTimer(from: snap(.paused), to: .idle), .cancel)
+        XCTAssertEqual(logic.pausedTimer(from: snap(.playing), to: snap(.playing)), .keep)
+        XCTAssertEqual(logic.pausedRetractDelay, 20)
+    }
+
+    func testAfterAnIdleRetractOnlyResumeOrANewTrackBringItBack() {
+        let logic = NowPlayingActivityLogic.self
+        XCTAssertEqual(logic.effectsAfterIdleRetract(from: snap(.paused), to: snap(.playing)), [.activate])
+        XCTAssertEqual(logic.effectsAfterIdleRetract(from: snap(.paused, "a"), to: snap(.paused, "b")), [.activate])
+        XCTAssertEqual(logic.effectsAfterIdleRetract(from: snap(.paused), to: snap(.paused)), [])
+        XCTAssertEqual(logic.effectsAfterIdleRetract(from: snap(.paused), to: .idle), [])
+    }
+
     func testSnapshotIgnoresPositionAndArtwork() {
         let one = NowPlayingState(title: "T", artist: "A", elapsed: 3, isPlaying: true, artworkData: Data([1]))
         let two = NowPlayingState(title: "T", artist: "A", elapsed: 90, isPlaying: true, artworkData: Data([2]))

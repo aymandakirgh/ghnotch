@@ -44,6 +44,34 @@ enum NowPlayingActivityLogic {
     /// How long a track-change peek stays up before the island settles back.
     static let peekDuration: TimeInterval = 3.0
 
+    /// How long a session may stay paused before the island lets go of it.
+    static let pausedRetractDelay: TimeInterval = 20.0
+
+    /// What the paused-session timer should do after `old` became `new`.
+    enum PausedTimer: Equatable {
+        case start
+        case cancel
+        case keep
+    }
+
+    /// The timer runs while paused and restarts when the paused track changes.
+    static func pausedTimer(from old: NowPlayingSnapshot, to new: NowPlayingSnapshot) -> PausedTimer {
+        guard new.phase == .paused else { return old.phase == .paused ? .cancel : .keep }
+        return old.phase == .paused && old.trackIdentity == new.trackIdentity ? .keep : .start
+    }
+
+    /// Effects of moving from `old` to `new` while the island has been retracted for idleness.
+    /// Playback resuming or a different track brings it back; a still-paused same track
+    /// leaves it retracted. `.none` needs nothing: the activity is already gone.
+    static func effectsAfterIdleRetract(
+        from old: NowPlayingSnapshot,
+        to new: NowPlayingSnapshot
+    ) -> [NowPlayingEffect] {
+        guard new.phase != .none else { return [] }
+        if new.phase == .playing || new.trackIdentity != old.trackIdentity { return [.activate] }
+        return []
+    }
+
     static func phase(of state: NowPlayingState) -> NowPlayingPhase {
         guard state.hasTrack else { return .none }
         return state.isPlaying ? .playing : .paused
