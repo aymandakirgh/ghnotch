@@ -24,23 +24,24 @@ struct NotchView: View {
     private let settings = AppSettingsStore.shared
 
     var body: some View {
-        Group {
-            switch viewModel.state {
-            case .collapsed:
+        let geometry = viewModel.islandGeometry(for: viewModel.state)
+        ZStack(alignment: .top) {
+            // One persistent shell: its geometry (size, four radii, shoulder) is the only
+            // thing that changes per state, so a retarget mid-flight keeps its velocity.
+            IslandShell(
+                geometry: geometry,
+                fillOpacity: shellFillOpacity,
+                strokeOpacity: viewModel.state == .expanded ? 1 : 0,
+                shadowOpacity: viewModel.shadowStrength
+            )
+            // Section content is laid out at its final size and revealed by the shell.
+            stagedContent
+                .clipShape(IslandShape(geometry: geometry))
+            if viewModel.state == .collapsed {
                 collapsed.transition(.opacity)
-            case .peek, .hud, .activity:
-                transientIsland.transition(.asymmetric(
-                    insertion: .opacity.combined(with: .scale(scale: 0.9, anchor: .top)),
-                    removal: .opacity
-                ))
-            case .expanded:
-                // Grows down out of the notch: scale up from the top edge + fade.
-                expanded.transition(.asymmetric(
-                    insertion: .opacity.combined(with: .scale(scale: 0.97, anchor: .top)),
-                    removal: .opacity
-                ))
             }
         }
+        .modifier(IslandScaleEffect(scale: viewModel.islandScale))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: commandBar.shouldStayOpen) { _, active in
             viewModel.setPin(.commandBar, active)
@@ -50,9 +51,26 @@ struct NotchView: View {
         }
         .onChange(of: shelf.isDraggingOut) { _, active in
             viewModel.setPin(.shelfDrag, active)
+            // A drag-out session swallows the mouse-up; do not leave the island pressed.
+            if active { viewModel.setPressed(false) }
         }
-        .animation(NotchMotion.stateChange(reduceMotion: reduceMotion), value: viewModel.state)
-        .animation(NotchMotion.stateChange(reduceMotion: reduceMotion), value: viewModel.expandedContentHeight)
+    }
+
+    /// The collapsed island is invisible when blended into the menu bar.
+    private var shellFillOpacity: Double {
+        viewModel.state == .collapsed && settings.blendCollapsed ? 0 : 1
+    }
+
+    @ViewBuilder
+    private var stagedContent: some View {
+        switch viewModel.state {
+        case .collapsed:
+            EmptyView()
+        case .peek, .hud, .activity:
+            transientIsland.transition(IslandContentStage.transition(reduceMotion: reduceMotion))
+        case .expanded:
+            expanded.transition(IslandContentStage.transition(reduceMotion: reduceMotion))
+        }
     }
 
     // MARK: - Collapsed: status flanking the physical notch (v0.3 look preserved)
@@ -76,15 +94,9 @@ struct NotchView: View {
             .padding(.trailing, collapsedGap)
             .frame(width: viewModel.sideWidth, alignment: .trailing)
 
-            // The notch itself — dwell-hover (or click) to open. blendCollapsed
-            // off draws the island extension even while collapsed.
-            Group {
-                if settings.blendCollapsed {
-                    Color.clear
-                } else {
-                    NotchIslandBackground(state: .collapsed)
-                }
-            }
+            // The notch itself — dwell-hover (or click) to open. The shell draws the
+            // island extension (unless blendCollapsed); this region only takes input.
+            Color.clear
             .frame(width: viewModel.collapsedNotchWidth)
             .contentShape(Rectangle())
             .onHover { hovering in
@@ -159,9 +171,9 @@ struct NotchView: View {
                 .foregroundStyle(.white.opacity(0.9))
         }
         .frame(width: size.width, height: size.height, alignment: .bottom)
-        .padding(.bottom, 0)
-        .background(NotchIslandBackground(state: viewModel.state))
+        .contentShape(Rectangle())
         .onTapGesture { viewModel.handle(.tap) }
+        .modifier(IslandPointerTracking(viewModel: viewModel, onExit: nil))
     }
 
     private var transientSymbol: String {
@@ -186,10 +198,7 @@ struct NotchView: View {
             expandedScroll
         }
         .frame(width: size.width, height: size.height)
-        .background(NotchIslandBackground(state: .expanded))
-        .onHover { hovering in
-            if !hovering { viewModel.handle(.hoverExit) }
-        }
+        .modifier(IslandPointerTracking(viewModel: viewModel, onExit: { viewModel.handle(.hoverExit) }))
     }
 
     /// The content column, measured so the island hugs it (capped by
@@ -200,7 +209,7 @@ struct NotchView: View {
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.height
                 } action: { height in
-                    viewModel.expandedContentHeight = height
+                    viewModel.updateExpandedContentHeight(height)
                 }
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -260,6 +269,27 @@ struct NotchView: View {
             .animation(NotchMotion.micro, value: gearHover)
             .help("Settings")
         }
+    }
+}
+
+/// Hover and press tracking for a non-collapsed island: feeds the view model, which
+/// springs the island scale (hoverIn / hoverOut / press) and fades the shadow.
+private struct IslandPointerTracking: ViewModifier {
+    let viewModel: NotchViewModel
+    let onExit: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        content
+            .onHover { hovering in
+                viewModel.setPointerInside(hovering)
+                if !hovering { onExit?() }
+            }
+            // Simultaneous, so taps, text fields and scrolling inside still get the mouse.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in viewModel.setPressed(true) }
+                    .onEnded { _ in viewModel.setPressed(false) }
+            )
     }
 }
 

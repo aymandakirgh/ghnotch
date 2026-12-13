@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import SwiftUI
 
 /// Observable state for the notch panel, driven by `NotchStateMachine`.
 ///
@@ -34,12 +35,38 @@ final class NotchViewModel {
     /// Starts at a sane default so the first expansion isn't a zero-height flash.
     var expandedContentHeight: CGFloat = 360
 
+    /// Whether the pointer is over the (non-collapsed) island. Set by the view's hover
+    /// tracking, or by the DEBUG demo driver.
+    private(set) var pointerInside = false
+
+    /// Whether the mouse is down on the island.
+    private(set) var pressed = false
+
+    /// Current scale target of the whole island (hover grows it, press shrinks it). The
+    /// view applies it through `IslandScaleEffect`; it is always set inside `withAnimation`
+    /// so the spring for the role that caused it drives the change.
+    private(set) var islandScale: CGFloat = 1
+
+    /// 0...1 strength of the soft hover shadow: on under the pointer on a non-collapsed
+    /// island, off otherwise. Faded over a fixed 300 ms, not by a role spring.
+    private(set) var shadowStrength: Double = 0
+
     /// Fired after `state` actually changes (the panel manages its click-away
     /// monitor here).
     @ObservationIgnored var onStateChange: ((NotchState) -> Void)?
 
     /// Fired after geometry/screen updates (the panel re-applies its envelope).
     @ObservationIgnored var onGeometryChange: (() -> Void)?
+
+    /// Reduce Motion lookup; injectable so tests do not depend on the system setting.
+    @ObservationIgnored var reduceMotionProvider: () -> Bool = {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
+    /// The animation of the latest state change and when it started: content-height
+    /// updates that land while it is still settling reuse it, so the layout pass that
+    /// reports the real height retargets the same spring instead of replacing it.
+    @ObservationIgnored private var lastTransition: (animation: Animation, started: TimeInterval)?
 
     @ObservationIgnored private var dismissTask: Task<Void, Never>?
     @ObservationIgnored private let durations: TransientDurations
@@ -51,6 +78,7 @@ final class NotchViewModel {
     // MARK: - Derived
 
     var isExpanded: Bool { state == .expanded }
+
     var pinned: Bool { !pinReasons.isEmpty }
 
     var layout: NotchLayout? {
@@ -84,6 +112,18 @@ final class NotchViewModel {
         )
     }
 
+    /// Island geometry (size plus radii) for a state, from the runtime notch layout.
+    func islandGeometry(for state: NotchState) -> IslandGeometry {
+        guard let layout else {
+            return .make(for: state, size: islandSize(for: state))
+        }
+        return layout.islandGeometry(
+            for: state,
+            override: notchWidthOverride,
+            contentHeight: expandedContentHeight
+        )
+    }
+
     // MARK: - Inputs
 
     /// Feed one event through the state machine, applying its transition and
@@ -93,7 +133,23 @@ final class NotchViewModel {
             from: state, on: event, pinned: pinned, durations: durations
         )
         let changed = transition.next != state
-        if changed { state = transition.next }
+        if changed {
+            // One transaction carries the state, the island geometry derived from it and
+            // the scale target, so a single role spring drives all of it and a retarget
+            // mid-flight keeps the velocity.
+            let role = NotchMotion.role(from: state, to: transition.next)
+            let animation = NotchMotion.animation(for: role, reduceMotion: reduceMotionProvider())
+            lastTransition = (animation, ProcessInfo.processInfo.systemUptime)
+            withAnimation(animation) {
+                state = transition.next
+                if state == .collapsed {
+                    pointerInside = false
+                    pressed = false
+                    shadowStrength = 0
+                }
+                islandScale = NotchMotion.islandScale(for: state, pointerInside: pointerInside, pressed: pressed)
+            }
+        }
 
         switch transition.next {
         case .peek, .hud, .activity:
@@ -121,6 +177,50 @@ final class NotchViewModel {
         self.geometry = geometry
         self.screenFrame = screenFrame
         onGeometryChange?()
+    }
+
+    /// The expanded content reported a new measured height. Ignored unless the island is
+    /// expanded (a closing view measures garbage). Applied on the spring that is still
+    /// settling the state change, else on `widen`.
+    func updateExpandedContentHeight(_ height: CGFloat) {
+        guard state == .expanded, height.isFinite, height >= 0,
+              abs(height - expandedContentHeight) > 0.01 else { return }
+        let settling = lastTransition.flatMap { last -> Animation? in
+            ProcessInfo.processInfo.systemUptime - last.started < Self.settlingWindow ? last.animation : nil
+        }
+        let animation = settling
+            ?? NotchMotion.animation(for: .widen, reduceMotion: reduceMotionProvider())
+        withAnimation(animation) { expandedContentHeight = height }
+    }
+
+    /// How long after a state change a content-height update still counts as part of it.
+    private static let settlingWindow: TimeInterval = 0.6
+
+    /// Pointer entered or left the island: spring the scale (the view fades the shadow).
+    func setPointerInside(_ inside: Bool) {
+        guard inside != pointerInside else { return }
+        pointerInside = inside
+        if !inside { pressed = false }
+        updateScale(role: inside ? .hoverIn : .hoverOut)
+        let shadow: Double = inside && state != .collapsed ? 1 : 0
+        if shadow != shadowStrength {
+            withAnimation(NotchMotion.shadowFade) { shadowStrength = shadow }
+        }
+    }
+
+    /// Mouse went down or up on the island.
+    func setPressed(_ down: Bool) {
+        guard down != pressed else { return }
+        pressed = down
+        updateScale(role: .press)
+    }
+
+    private func updateScale(role: MotionRole) {
+        let target = NotchMotion.islandScale(for: state, pointerInside: pointerInside, pressed: pressed)
+        guard target != islandScale else { return }
+        withAnimation(NotchMotion.animation(for: role, reduceMotion: reduceMotionProvider())) {
+            islandScale = target
+        }
     }
 
     func setPin(_ reason: PinReason, _ active: Bool) {
