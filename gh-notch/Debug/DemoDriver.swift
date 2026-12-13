@@ -15,6 +15,9 @@ import AppKit
 /// `np_peek_end` ends it, `np_open`/`np_close` open and close the panel over the music,
 /// `np_pause` flattens the bars and `np_stop` retracts.
 ///
+/// `--snapshot <dir>` (with `--demo` or `--demo-hold`) writes PNGs of the panel's own views,
+/// see `SnapshotRecorder`.
+///
 /// `--demo-hold <step>` runs the script up to and including that step, then leaves the
 /// app open and the transient on screen (for screenshots).
 @MainActor
@@ -55,6 +58,7 @@ final class DemoDriver {
     private let viewModel: NotchViewModel
     private let nowPlaying: DemoNowPlayingSource
     private let holdStep: String?
+    private let recorder: SnapshotRecorder?
     private let settle: TimeInterval = 1.0
     private let interval: TimeInterval = 1.0
     private let cycles = 2
@@ -89,7 +93,8 @@ final class DemoDriver {
         ]
     }
 
-    init(viewModel: NotchViewModel, nowPlaying: DemoNowPlayingSource) {
+    init(viewModel: NotchViewModel, nowPlaying: DemoNowPlayingSource, recorder: SnapshotRecorder? = nil) {
+        self.recorder = recorder
         self.viewModel = viewModel
         self.nowPlaying = nowPlaying
         self.holdStep = Self.holdStep
@@ -107,16 +112,33 @@ final class DemoDriver {
                     // A held transient must stay on screen, so its timer is switched off first.
                     if holding { viewModel.suspendAutoDismiss = true }
                     MotionLog.event(step.name)
+                    let began = Date()
                     step.run(viewModel)
+                    await snapshot(step.name, since: began)
                     if holding {
                         MotionLog.event("demo_hold")
                         return
                     }
-                    try? await Task.sleep(nanoseconds: Self.nanos(step.hold ?? interval))
+                    let rest = (step.hold ?? interval) - Date().timeIntervalSince(began)
+                    try? await Task.sleep(nanoseconds: Self.nanos(max(0, rest)))
                 }
             }
             MotionLog.event("demo_end")
             NSApp.terminate(nil)
+        }
+    }
+
+    /// With `--snapshot`: capture `open` and `widen` mid-spring, then every step settled.
+    private func snapshot(_ step: String, since began: Date) async {
+        guard let recorder else { return }
+        var instants = ["open", "widen"].contains(step) ? SnapshotRecorder.midAnimationInstants : []
+        instants.append(SnapshotRecorder.settledInstant)
+        // A held step stays on screen, so also catch what a late, fully settled view shows.
+        if step == holdStep { instants += SnapshotRecorder.heldInstants }
+        for instant in instants {
+            let wait = Double(instant) / 1000 - Date().timeIntervalSince(began)
+            if wait > 0 { try? await Task.sleep(nanoseconds: Self.nanos(wait)) }
+            recorder.capture(step: step, ms: Int(Date().timeIntervalSince(began) * 1000))
         }
     }
 

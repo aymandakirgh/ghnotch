@@ -156,6 +156,16 @@ final class PanelManager {
     #if DEBUG
     /// The live view models, for the DEBUG `--demo` driver.
     var debugViewModels: [NotchViewModel] { viewModels }
+    /// The first panel, for the DEBUG `--snapshot` recorder.
+    var debugPanel: NSWindow? { panels.first }
+    /// A second SwiftUI root over the same models, for the recorder's `ImageRenderer` fallback.
+    func debugRootView() -> AnyView? {
+        guard let viewModel = viewModels.first else { return nil }
+        return AnyView(NotchView(
+            viewModel: viewModel, battery: battery, clock: clock,
+            calendar: calendar, shelf: shelf, nowPlaying: nowPlaying
+        ))
+    }
     #endif
 
     func stop() {

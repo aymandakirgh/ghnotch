@@ -38,7 +38,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         #if DEBUG
         if let demoMusic, let viewModel = manager.debugViewModels.first {
-            let driver = DemoDriver(viewModel: viewModel, nowPlaying: demoMusic)
+            let recorder = SnapshotRecorder.requestedDirectory.map { directory in
+                SnapshotRecorder(
+                    directory: directory,
+                    panel: { [weak manager] in manager?.debugPanel },
+                    fallback: { [weak manager] in manager?.debugRootView() }
+                )
+            }
+            let driver = DemoDriver(viewModel: viewModel, nowPlaying: demoMusic, recorder: recorder)
             driver.start()
             demoDriver = driver
         }
