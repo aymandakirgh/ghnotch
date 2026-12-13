@@ -1,0 +1,107 @@
+# Patch for the workflow owner (ARCHITECTURE 6, B8). Paste these steps into each matrix job of
+# .github/workflows/cross.yml, after the build step, with working-directory cross/ for the repo
+# paths. Two jobs are shown: the windows-latest one and the ubuntu-latest one. Each captures
+# `--hold expanded` and `--hold collapsed`, checks both, uploads `screenshot-<os>`.
+# Adjust APP to the built binary: src-tauri/target/release/gh-notch(.exe) is assumed.
+# Nothing here needs a secret. check-shot.py is standard library only.
+
+# ---------------------------------------------------------------- windows-latest
+windows_steps:
+  - name: Screenshot (Windows)
+    shell: pwsh
+    working-directory: cross
+    run: |
+      $ErrorActionPreference = 'Stop'
+      $app = Resolve-Path 'src-tauri/target/release/gh-notch.exe'
+      New-Item -ItemType Directory -Force shots | Out-Null
+      Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+      # A solid light desktop, so the black island is found by contrast on any runner image.
+      Add-Type -Namespace W -Name Wall -MemberDefinition '[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool SystemParametersInfo(int a,int b,string c,int d);'
+      Set-ItemProperty 'HKCU:\Control Panel\Colors' Background '91 143 199'
+      [W.Wall]::SystemParametersInfo(20, 0, '', 3) | Out-Null   # SPI_SETDESKWALLPAPER: none, solid colour
+      foreach ($state in 'expanded', 'collapsed') {
+        $ready = Join-Path $PWD "shots/ready-$state"
+        Remove-Item $ready -ErrorAction SilentlyContinue
+        $proc = Start-Process $app -ArgumentList '--hold', $state, '--fake-data', '--ready-file', $ready -PassThru
+        try {
+          $deadline = (Get-Date).AddSeconds(60)
+          while (-not (Test-Path $ready)) {
+            if ($proc.HasExited) { throw "app exited with $($proc.ExitCode) before the ready file" }
+            if ((Get-Date) -gt $deadline) { throw 'ready file did not appear in 60 s' }
+            Start-Sleep -Milliseconds 250
+          }
+          Start-Sleep -Seconds 1   # one settled frame after the ready file
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save((Join-Path $PWD "shots/$state.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose(); $bmp.Dispose()
+        } finally {
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+        }
+      }
+  - name: Check screenshots (Windows)
+    shell: pwsh
+    working-directory: cross
+    run: |
+      python scripts/check-shot.py shots/expanded.png --state expanded
+      if ($LASTEXITCODE -ne 0) { exit 1 }
+      python scripts/check-shot.py shots/collapsed.png --state collapsed
+      if ($LASTEXITCODE -ne 0) { exit 1 }
+  - uses: actions/upload-artifact@v4
+    if: always()
+    with:
+      name: screenshot-windows
+      path: cross/shots/*.png
+      if-no-files-found: error
+
+# ------------------------------------------------------------------ ubuntu-latest
+linux_steps:
+  - name: Screenshot deps (Linux)
+    run: sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick x11-xserver-utils
+  - name: Screenshot (Linux)
+    working-directory: cross
+    run: |
+      set -euo pipefail
+      APP="$PWD/src-tauri/target/release/gh-notch"
+      mkdir -p shots
+      cat > shots/session.sh <<'SESSION'
+      #!/usr/bin/env bash
+      # Runs inside xvfb-run: one WM, a solid light root, the app, then the capture.
+      set -euo pipefail
+      state="$1"; app="$2"
+      ready="$PWD/shots/ready-$state"
+      rm -f "$ready"
+      openbox &
+      wm=$!
+      xsetroot -solid '#5b8fc7'
+      "$app" --hold "$state" --fake-data --ready-file "$ready" &
+      pid=$!
+      cleanup() { kill "$pid" "$wm" 2>/dev/null || true; }
+      trap cleanup EXIT
+      for _ in $(seq 1 240); do
+        [ -e "$ready" ] && break
+        kill -0 "$pid" 2>/dev/null || { echo "app exited before the ready file"; exit 1; }
+        sleep 0.25
+      done
+      [ -e "$ready" ] || { echo "ready file did not appear in 60 s"; exit 1; }
+      sleep 1
+      import -window root "shots/$state.png"
+      SESSION
+      chmod +x shots/session.sh
+      for state in expanded collapsed; do
+        timeout 120 xvfb-run -a -s '-screen 0 1920x1080x24' shots/session.sh "$state" "$APP"
+      done
+  - name: Check screenshots (Linux)
+    working-directory: cross
+    run: |
+      set -euo pipefail
+      python3 -I scripts/check-shot.py shots/expanded.png --state expanded
+      python3 -I scripts/check-shot.py shots/collapsed.png --state collapsed
+  - uses: actions/upload-artifact@v4
+    if: always()
+    with:
+      name: screenshot-linux
+      path: cross/shots/*.png
+      if-no-files-found: error
