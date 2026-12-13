@@ -86,8 +86,11 @@ A Homebrew cask ships in [`Casks/gh-notch.rb`](Casks/gh-notch.rb). Once the firs
 
 ```bash
 brew tap aymandakirgh/tap https://github.com/aymandakirgh/homebrewtap
+brew trust --cask aymandakirgh/tap/gh-notch
 brew install --cask gh-notch
 ```
+
+Recent Homebrew versions ignore casks from third-party taps until you trust them, which is what the middle line does. It trusts this one cask, not the whole tap.
 
 (Until a signed build is available in the official homebrew-cask, the tap is the supported path.)
 
