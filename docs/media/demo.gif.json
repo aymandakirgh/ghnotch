@@ -1,11 +1,12 @@
 {
  "model": "gh-notch --demo-reel (self-rendered, ffmpeg)",
- "prompt": "tools/render-reel.sh",
+ "prompt": "tools/render-reel.sh (--demo-reel --record build/reel --time-scale 0.15)",
  "refs": [],
  "params": {
-  "fps": 30,
-  "source": "build/reel"
+  "fps": 24,
+  "width": 720,
+  "timeScale": 0.15
  },
- "created": "2026-12-13T18:35:13.813773+01:00",
+ "created": "2026-12-13T18:52:32.415944+01:00",
  "issue": "GRO-508"
 }
