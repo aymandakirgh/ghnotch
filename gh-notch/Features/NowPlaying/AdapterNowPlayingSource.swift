@@ -31,7 +31,9 @@ final class AdapterNowPlayingSource: NowPlayingControllableSource {
     /// `get` exiting 0 is the probe. `test` is not used here: it starts a fake
     /// playing client that can show up as now playing.
     func probe() async -> Bool {
-        await transport.run(["get"], timeout: Self.probeTimeout) == 0
+        // First thing on every store start: a previous run may have been killed outright.
+        transport.sweepStale()
+        return await transport.run(["get"], timeout: Self.probeTimeout) == 0
     }
 
     var updates: AsyncStream<NowPlayingState> {

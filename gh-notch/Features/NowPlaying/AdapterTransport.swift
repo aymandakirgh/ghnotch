@@ -74,6 +74,12 @@ protocol AdapterTransport {
     func run(_ arguments: [String], timeout: TimeInterval) async -> Int32?
     /// Launch `stream` and report its output. Cancelling the consumer terminates it.
     func stream(_ arguments: [String]) -> AsyncStream<AdapterStreamEvent>
+    /// End adapter processes a previous run left behind (SIGKILL, crash).
+    func sweepStale()
+}
+
+extension AdapterTransport {
+    func sweepStale() {}
 }
 
 /// `/usr/bin/perl <script> <framework> <args...>`. perl is an Apple platform binary,
@@ -82,6 +88,11 @@ struct ProcessAdapterTransport: AdapterTransport {
     static let perl = URL(fileURLWithPath: "/usr/bin/perl")
 
     let paths: AdapterPaths
+    var pidFile: URL = AdapterWatchdog.defaultPidFile()
+
+    func sweepStale() {
+        AdapterWatchdog.sweepStale(pidFile: pidFile, adapterScriptPath: paths.script.path)
+    }
 
     private func makeProcess(_ arguments: [String]) -> Process {
         let process = Process()
@@ -89,6 +100,21 @@ struct ProcessAdapterTransport: AdapterTransport {
         process.arguments = [paths.script.path, paths.framework.path] + arguments
         process.standardInput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
+        return process
+    }
+
+    /// The long-lived stream runs under the watchdog so it cannot outlive the app.
+    private func makeWatchedProcess(_ arguments: [String]) -> Process {
+        let process = makeProcess(arguments)
+        try? FileManager.default.createDirectory(
+            at: pidFile.deletingLastPathComponent(), withIntermediateDirectories: true
+        )
+        process.executableURL = AdapterWatchdog.shell
+        process.arguments = AdapterWatchdog.arguments(
+            appPID: ProcessInfo.processInfo.processIdentifier,
+            pidFile: pidFile,
+            perlArguments: [paths.script.path, paths.framework.path] + arguments
+        )
         return process
     }
 
@@ -118,7 +144,7 @@ struct ProcessAdapterTransport: AdapterTransport {
 
     func stream(_ arguments: [String]) -> AsyncStream<AdapterStreamEvent> {
         AsyncStream { continuation in
-            let process = makeProcess(arguments)
+            let process = makeWatchedProcess(arguments)
             let pipe = Pipe()
             process.standardOutput = pipe
             pipe.fileHandleForReading.readabilityHandler = { handle in
