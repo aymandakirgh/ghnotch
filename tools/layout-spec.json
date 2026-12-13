@@ -1,0 +1,95 @@
+{
+  "comment": "Which probes each step must show, and which tokens the rules use. Token values are read from gh-notch/Notch/NotchSpacing.swift (the one source); a name missing there fails the gate. settledAfter: steps whose content is still arriving at 1.5 s (the island lags the streamed text; the card's widen spring leaves the column 0.35 % small at 1.6 s), measured from this many ms instead.",
+  "tokenNames": [
+    "panelSide",
+    "panelBottom",
+    "section",
+    "header",
+    "islandInset",
+    "flankGap",
+    "group"
+  ],
+  "settledMs": 1400,
+  "settledAt700": [
+    "hover_in"
+  ],
+  "skipSteps": [
+    "press",
+    "release",
+    "pointer_in"
+  ],
+  "required": {
+    "open": [
+      "panel.column",
+      "cmd.field",
+      "status.clock",
+      "status.date",
+      "status.batteryText",
+      "status.gear",
+      "divider.0",
+      "cal.header",
+      "shelf.header",
+      "shelf.box"
+    ],
+    "np_open": [
+      "panel.column",
+      "np.title",
+      "np.art",
+      "np.bar",
+      "status.clock",
+      "status.date",
+      "status.batteryText",
+      "status.gear",
+      "divider.0"
+    ],
+    "hover_in": [
+      "flank.time",
+      "flank.battery",
+      "wing.glyph"
+    ],
+    "retract": [
+      "flank.time",
+      "flank.battery"
+    ],
+    "np_start": [
+      "flank.time",
+      "flank.battery",
+      "wing.leading",
+      "wing.trailing"
+    ],
+    "np_pause": [
+      "flank.time",
+      "flank.battery",
+      "wing.leading",
+      "wing.trailing"
+    ],
+    "np_track": [
+      "flank.time",
+      "flank.battery",
+      "peek.art",
+      "peek.title",
+      "peek.subtitle"
+    ],
+    "ai_streaming": [
+      "cmd.fieldIcon",
+      "cmd.fieldText",
+      "cmd.badge",
+      "cmd.answer",
+      "status.date"
+    ],
+    "ai_orb": [
+      "flank.time",
+      "flank.battery",
+      "wing.trailing"
+    ],
+    "ai_peek": [
+      "peek.art",
+      "peek.title",
+      "peek.subtitle"
+    ]
+  },
+  "settledAfter": {
+    "ai_streaming": 1800,
+    "np_open": 2400
+  }
+}

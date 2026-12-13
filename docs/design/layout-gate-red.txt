@@ -1,0 +1,145 @@
+LAYOUT GATE, RED ON THE CURRENT BUILD (v0.6-polish, M7a, no token or visual value changed)
+
+Command: tools/layout-gate.sh   (build, tools/snapshot.sh, python3 -I tools/layout-check.py build/snapshots)
+Exit code: 1, as intended. The checker reproduces the numbers of docs/design/spacing-audit.md section 2:
+L1 np_open 10.0 / 9.5 (row 1), L2 19.4 (audit 19.5, row 3), L3 +1.5 (row 3), L4 14.5 / 18.5 / 17.5 (row 4),
+L7 gaps 11..11.5 and hover_in without flanks (rows 7 and 12), L8 wing and peek insets 14..16.5 and 17 / 9 (rows 8, 9),
+L9 badge -11.5 and text -16 (row 5; audit 10.5 and 14).
+
+What it covers (spec defect rows): 1, 3, 4, 5 (columns only), 7 (flanks missing), 8, 9, 10 (only the last
+control row to the divider), 12.
+What it does not cover, and why:
+- Row 2 (24 h clock format): a string, not a geometry. Belongs in NotchSpacingTests / a ClockModel test.
+- Row 5, actions stack (copy above stop): no rule yet; cmd.actions is probed, the horizontal-pair rule comes with its fix.
+- Row 6 (1 px glyph remnant under the field): L5 has the thin-row test on cmd.answer, but it found nothing in the
+  held ai_streaming frames (0 failures, 121 measurements). The remnant depends on the scroll position at capture;
+  the rule is in place but this build does not prove it red. Do not count row 6 as covered.
+- Row 7, placeholder glyph position: the generic peek has no probe for its glyph.
+- Row 10, art / bar / label spacing: np.art, np.bar are probed but there is no rule over them yet.
+- Row 11 (12 h overflow), 13 (notchless band), 14 (small things), 15 (accepted): need locale or fake-display
+  variants (M8) or are not geometry.
+- spec 6.5 lists "SHELF to box 8.5"; the checker measures 9.4 from the baseline (minY + font ascender) and fails it
+  against header = 8. The two numbers differ by the font leading (1 pt for 11 pt text); the fix slice should settle which
+  one is the baseline before the token goes in.
+- Sampling: steps in tools/layout-spec.json "skipSteps" (press, release, pointer_in) are scaled by the pointer
+  springs while probes are not; plain steps are mid-spring at 0.7 s, so only held captures (>= 1.4 s) and hover_in
+  (plain, listed in settledAt700; its defect is the absent flanks) are measured.
+- Tokens come from tools/layout-spec.json because gh-notch/Notch/NotchSpacing.swift does not exist yet; the checker
+  switches to the Swift file the moment it exists.
+
+================================ gate output ================================
+layout gate: tokens from tools/layout-spec.json (NotchSpacing.swift does not exist yet)
+sidecars found: 189, settled and not skipped: 32
+R required probes: inspected 27 snapshots, 117 measurements, 2 failures
+  FAIL R hover_in/001_hover_in_714: flank.time absent (not in the sidecar, the view is not drawn) (x8)
+  FAIL R hover_in/001_hover_in_714: flank.battery absent (not in the sidecar, the view is not drawn) (x8)
+L1 inset symmetry: inspected 10 snapshots, 110 measurements, 3 failures
+  FAIL L1 np_open/021_np_open_1641: content inset left 9.8 pt, right 10.0 pt, want 16.0
+  FAIL L1 np_open/022_np_open_3149: content inset left 10.0 pt, right 9.5 pt, want 16.0
+  FAIL L1 open/007_open_1516: content inset left 22.9 pt, right 22.9 pt, want 16.0
+L2 bottom: inspected 10 snapshots, 10 measurements, 5 failures
+  FAIL L2 ai_streaming/005_ai_streaming_1506: date baseline 19.4 pt above the island bottom, want 24.0 (x2)
+  FAIL L2 ai_streaming/007_ai_streaming_3016: date baseline 18.9 pt above the island bottom, want 24.0
+  FAIL L2 ai_thinking/004_ai_thinking_1526: date baseline 19.4 pt above the island bottom, want 24.0 (x3)
+  FAIL L2 np_open/021_np_open_1641: date baseline 19.4 pt above the island bottom, want 24.0 (x2)
+  FAIL L2 open/007_open_1516: date baseline 19.4 pt above the island bottom, want 24.0 (x2)
+L3 baselines: inspected 10 snapshots, 20 measurements, 4 failures
+  FAIL L3 ai_streaming/005_ai_streaming_1506: battery % baseline +1.5 pt from the clock baseline, want 0 within 0.5 (x3)
+  FAIL L3 ai_thinking/004_ai_thinking_1526: battery % baseline +1.5 pt from the clock baseline, want 0 within 0.5 (x3)
+  FAIL L3 np_open/021_np_open_1641: battery % baseline +1.5 pt from the clock baseline, want 0 within 0.5 (x2)
+  FAIL L3 open/007_open_1516: battery % baseline +1.5 pt from the clock baseline, want 0 within 0.5 (x2)
+L4 rhythm: inspected 10 snapshots, 84 measurements, 24 failures
+  FAIL L4 ai_streaming/005_ai_streaming_1506: divider.0 to first ink (cal.header) 14.5 pt, want 12.0 (x3)
+  FAIL L4 ai_streaming/005_ai_streaming_1506: divider.1 to first ink (shelf.header) 14.5 pt, want 12.0 (x3)
+  FAIL L4 ai_streaming/005_ai_streaming_1506: divider.2 to first ink (status.clock) 18.5 pt, want 12.0 (x3)
+  FAIL L4 ai_streaming/005_ai_streaming_1506: cal.header baseline to first content (cal.hint) 12.4 pt, want 8.0 (x3)
+  FAIL L4 ai_streaming/005_ai_streaming_1506: shelf.header baseline to first content (shelf.box) 9.4 pt, want 8.0 (x3)
+  FAIL L4 ai_streaming/006_ai_streaming_1930: last baseline or box (cmd.answer) to divider.0 14.5 pt, want 12.0
+  FAIL L4 ai_thinking/004_ai_thinking_1526: divider.0 to first ink (cal.header) 14.5 pt, want 12.0 (x3)
+  FAIL L4 ai_thinking/004_ai_thinking_1526: divider.1 to first ink (shelf.header) 14.5 pt, want 12.0 (x3)
+  FAIL L4 ai_thinking/004_ai_thinking_1526: divider.2 to first ink (status.clock) 18.5 pt, want 12.0 (x3)
+  FAIL L4 ai_thinking/004_ai_thinking_1526: cal.header baseline to first content (cal.hint) 12.4 pt, want 8.0 (x3)
+  FAIL L4 ai_thinking/004_ai_thinking_1526: shelf.header baseline to first content (shelf.box) 9.4 pt, want 8.0 (x3)
+  FAIL L4 np_open/021_np_open_1641: divider.1 to first ink (cal.header) 14.5 pt, want 12.0 (x2)
+  FAIL L4 np_open/021_np_open_1641: last baseline or box (np.controls) to divider.1 17.5 pt, want 12.0 (x2)
+  FAIL L4 np_open/021_np_open_1641: divider.2 to first ink (shelf.header) 14.5 pt, want 12.0 (x2)
+  FAIL L4 np_open/021_np_open_1641: divider.3 to first ink (status.clock) 18.5 pt, want 12.0 (x2)
+  FAIL L4 np_open/021_np_open_1641: cal.header baseline to first content (cal.hint) 12.4 pt, want 8.0 (x2)
+  FAIL L4 np_open/021_np_open_1641: shelf.header baseline to first content (shelf.box) 9.4 pt, want 8.0 (x2)
+  FAIL L4 open/007_open_1516: divider.0 to first ink (cal.header) 15.0 pt, want 12.0
+  FAIL L4 open/007_open_1516: divider.1 to first ink (shelf.header) 15.0 pt, want 12.0
+  FAIL L4 open/007_open_1516: divider.2 to first ink (status.clock) 18.5 pt, want 12.0 (x2)
+  FAIL L4 open/007_open_1516: cal.header baseline to first content (cal.hint) 12.4 pt, want 8.0 (x2)
+  FAIL L4 open/007_open_1516: shelf.header baseline to first content (shelf.box) 9.4 pt, want 8.0 (x2)
+  FAIL L4 open/008_open_3025: divider.0 to first ink (cal.header) 14.5 pt, want 12.0
+  FAIL L4 open/008_open_3025: divider.1 to first ink (shelf.header) 14.5 pt, want 12.0
+L5 clipping: inspected 17 snapshots, 121 measurements, 0 failures
+L6 overlap: inspected 24 snapshots, 591 measurements, 0 failures
+L7 flanks: inspected 20 snapshots, 58 measurements, 19 failures
+  FAIL L7 hover_in/001_hover_in_714: flank.time absent: no time or battery beside the island (x8)
+  FAIL L7 hover_in/001_hover_in_714: flank.battery absent: no time or battery beside the island (x8)
+  FAIL L7 ai_orb/007_ai_orb_1516: left ink gap to the island 11.5 pt, want 12.0..13.0 (x3)
+  FAIL L7 ai_orb/007_ai_orb_1516: right ink gap to the island 11.5 pt, want 12.0..13.0 (x3)
+  FAIL L7 ai_orb/007_ai_orb_1516: time caps centre 17.5 pt, band centre 16.8 pt (x3)
+  FAIL L7 ai_peek/008_ai_peek_1525: left ink gap to the island 11.0 pt, want 12.0..13.0 (x3)
+  FAIL L7 ai_peek/008_ai_peek_1525: right ink gap to the island 11.5 pt, want 12.0..13.0 (x3)
+  FAIL L7 ai_peek/008_ai_peek_1525: time caps centre 17.5 pt, band centre 16.8 pt (x3)
+  FAIL L7 np_pause/023_np_pause_1566: left ink gap to the island 11.5 pt, want 12.0..13.0 (x2)
+  FAIL L7 np_pause/023_np_pause_1566: right ink gap to the island 11.5 pt, want 12.0..13.0 (x2)
+  FAIL L7 np_pause/023_np_pause_1566: time caps centre 17.5 pt, band centre 16.8 pt (x2)
+  FAIL L7 np_start/018_np_start_1506: left ink gap to the island 11.5 pt, want 12.0..13.0 (x2)
+  FAIL L7 np_start/018_np_start_1506: right ink gap to the island 11.5 pt, want 12.0..13.0 (x2)
+  FAIL L7 np_start/018_np_start_1506: time caps centre 17.5 pt, band centre 16.8 pt (x2)
+  FAIL L7 np_track/019_np_track_1503: time caps centre 17.5 pt, band centre 16.8 pt (x2)
+  FAIL L7 retract/017_retract_1525: left ink gap to the island 13.5 pt, want 12.0..13.0 (x2)
+  FAIL L7 retract/017_retract_1525: right ink gap to the island 11.5 pt, want 12.0..13.0 (x2)
+  FAIL L7 retract/017_retract_1525: ink gaps differ: left 13.5 pt, right 11.5 pt (x2)
+  FAIL L7 retract/017_retract_1525: time caps centre 17.5 pt, band centre 16.8 pt (x2)
+L8 small islands: inspected 12 snapshots, 31 measurements, 8 failures
+  FAIL L8 ai_orb/007_ai_orb_1516: wing.trailing right inset 15.5 pt, want 12.0 (x2)
+  FAIL L8 ai_orb/008_ai_orb_1926: wing.trailing right inset 15.0 pt, want 12.0
+  FAIL L8 ai_peek/008_ai_peek_1525: peek.art left inset 16.0 pt, want 12.0 (x3)
+  FAIL L8 ai_peek/008_ai_peek_1525: peek.art bottom inset 9.0 pt, want 12.0 (x3)
+  FAIL L8 np_pause/023_np_pause_1566: wing.trailing right inset 14.0 pt, want 12.0 (x2)
+  FAIL L8 np_start/018_np_start_1506: wing.trailing right inset 14.0 pt, want 12.0 (x2)
+  FAIL L8 np_track/019_np_track_1503: peek.art left inset 16.0 pt, want 12.0 (x2)
+  FAIL L8 np_track/019_np_track_1503: peek.art bottom inset 9.0 pt, want 12.0 (x2)
+L9 columns: inspected 3 snapshots, 6 measurements, 2 failures
+  FAIL L9 ai_streaming/005_ai_streaming_1506: badge centre -11.5 pt from the field icon centre, want within 1 (x3)
+  FAIL L9 ai_streaming/005_ai_streaming_1506: answer text starts -16.0 pt from the field text, want within 1 (x3)
+FAIL: R, L1, L2, L3, L4, L7, L8, L9
+
+================ checker passing (tools/layout-check-selftest.sh, synthetic sidecars) ================
+The same checker, on hand-built snapshots whose layout satisfies every rule, exits 0 with each rule inspecting
+something; then fails each of L1, L2, L7, R(invisible probe) and the empty directory when one thing is broken.
+layout gate: tokens from tools/layout-spec.json (NotchSpacing.swift does not exist yet)
+sidecars found: 5, settled and not skipped: 5
+R required probes: inspected 5 snapshots, 26 measurements, 0 failures
+L1 inset symmetry: inspected 2 snapshots, 20 measurements, 0 failures
+L2 bottom: inspected 2 snapshots, 2 measurements, 0 failures
+L3 baselines: inspected 2 snapshots, 4 measurements, 0 failures
+L4 rhythm: inspected 2 snapshots, 16 measurements, 0 failures
+L5 clipping: inspected 3 snapshots, 21 measurements, 0 failures
+L6 overlap: inspected 5 snapshots, 86 measurements, 0 failures
+L7 flanks: inspected 3 snapshots, 9 measurements, 0 failures
+L8 small islands: inspected 2 snapshots, 6 measurements, 0 failures
+L9 columns: inspected 1 snapshots, 2 measurements, 0 failures
+layout gate OK
+ok   the correct layout exits 0
+ok   R passes and inspected something: R required probes: inspected 5 snapshots, 26 measurements, 0 failures
+ok   L1 passes and inspected something: L1 inset symmetry: inspected 2 snapshots, 20 measurements, 0 failures
+ok   L2 passes and inspected something: L2 bottom: inspected 2 snapshots, 2 measurements, 0 failures
+ok   L3 passes and inspected something: L3 baselines: inspected 2 snapshots, 4 measurements, 0 failures
+ok   L4 passes and inspected something: L4 rhythm: inspected 2 snapshots, 16 measurements, 0 failures
+ok   L5 passes and inspected something: L5 clipping: inspected 3 snapshots, 21 measurements, 0 failures
+ok   L6 passes and inspected something: L6 overlap: inspected 5 snapshots, 86 measurements, 0 failures
+ok   L7 passes and inspected something: L7 flanks: inspected 3 snapshots, 9 measurements, 0 failures
+ok   L8 passes and inspected something: L8 small islands: inspected 2 snapshots, 6 measurements, 0 failures
+ok   L9 passes and inspected something: L9 columns: inspected 1 snapshots, 2 measurements, 0 failures
+ok   column shifted 4 px fails L1
+ok   island 4 pt taller fails L2
+ok   left flank 4 pt further out fails L7
+ok   an erased probe is reported invisible and fails R
+ok   an invisible probe is not measured as a defect by the rule that uses it
+ok   an empty directory exits 1 with 'inspected 0'
+selftest: passed

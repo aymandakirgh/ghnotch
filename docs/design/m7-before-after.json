@@ -1,0 +1,8 @@
+{
+  "model": "claude-opus-5-5 (M7b run), Pillow",
+  "prompt": "Stack the same held states side by side: before = build at b4eea1d (v0.6 gate red), after = build at 1199a4c; crops centred on the island, 0.55x. Source: tools/snapshot.sh held captures.",
+  "refs": ["build/snapshots/held/*", "docs/design/layout-gate-red.txt"],
+  "params": {"scale": 0.55, "states": ["hover_in", "np_start", "np_track", "ai_peek", "np_open", "ai_streaming", "open"]},
+  "created": "2026-12-14T00:25:00+01:00",
+  "issue": "GRO-508"
+}

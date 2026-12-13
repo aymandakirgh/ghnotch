@@ -51,7 +51,7 @@ struct ThinkingLabel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let title = "Thinking"
-    private static let font = Font.system(size: 12)
+    private static let font = NotchType.Role.callout.font
     private static let bandFraction: CGFloat = 0.5
 
     var body: some View {

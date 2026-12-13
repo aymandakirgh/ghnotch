@@ -56,11 +56,15 @@ enum NowPlayingLogic {
         return interpolatedElapsed(state, sinceCapture: sinceCapture) / state.duration
     }
 
+    /// The longest duration a label shows, `99:59:59`: a bogus duration from a player (1e19
+    /// has been seen) must not reach `Int(_:)`, which traps outside its range.
+    static let maxLabelSeconds: TimeInterval = 99 * 3600 + 59 * 60 + 59
+
     /// `m:ss` (or `h:mm:ss` past an hour) for seeker labels. Negative and
-    /// non-finite inputs render as `0:00`.
+    /// non-finite inputs render as `0:00`, huge ones as `99:59:59`.
     static func timeLabel(_ seconds: TimeInterval) -> String {
         guard seconds.isFinite, seconds > 0 else { return "0:00" }
-        let total = Int(seconds.rounded(.down))
+        let total = Int(min(seconds, maxLabelSeconds).rounded(.down))
         let s = total % 60
         let m = (total / 60) % 60
         let h = total / 3600

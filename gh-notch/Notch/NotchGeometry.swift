@@ -26,8 +26,8 @@ struct NotchGeometry: Equatable {
     /// drawn pill (docs/PARITY-ROADMAP.md §2.5).
     static let fallbackWidth: CGFloat = 185
 
-    /// Default collapsed height when `safeAreaInsets.top` is zero (non-notched).
-    static let fallbackHeight: CGFloat = 32
+    /// Menu bar height when neither a notch nor the screen reports one (a notchless menu bar is 24 pt).
+    static let fallbackHeight: CGFloat = 24
 
     /// Memberwise initializer. Used by the screen-driven factory below and by
     /// tests, which cannot run the screen sampler headlessly.
@@ -73,7 +73,9 @@ struct NotchGeometry: Equatable {
         let notched = topInset > 0
         self.hasNotch = notched
 
-        let height = notched ? topInset : NotchGeometry.fallbackHeight
+        // Notchless: the menu bar is the strip the visible frame leaves at the top.
+        let menuBar = screen.frame.maxY - screen.visibleFrame.maxY
+        let height = notched ? topInset : (menuBar > 0 ? menuBar : NotchGeometry.fallbackHeight)
         self.notchHeight = height
 
         let width: CGFloat

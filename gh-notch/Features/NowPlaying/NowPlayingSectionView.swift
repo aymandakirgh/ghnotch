@@ -9,26 +9,24 @@ struct NowPlayingSectionView: View {
 
     var body: some View {
         let accent = store.accent ?? .white
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 14) {
+        VStack(alignment: .leading, spacing: NotchSpacing.group - Self.barInset) {
+            HStack(alignment: .center, spacing: NotchSpacing.group) {
                 artwork(accent: accent)
-                VStack(alignment: .leading, spacing: 3) {
-                    MarqueeText(
-                        text: store.state.title ?? "",
-                        font: .system(size: 14, weight: .semibold),
-                        color: NotchPalette.textPrimary
-                    )
-                    MarqueeText(
-                        text: store.state.artist ?? "",
-                        font: .system(size: 12),
-                        color: NotchPalette.textSecondary
-                    )
+                VStack(alignment: .leading, spacing: NotchSpacing.line) {
+                    MarqueeText(text: store.state.title ?? "", role: .title, color: NotchPalette.textPrimary)
+                        .layoutProbe("np.title", kind: .box)
+                    MarqueeText(text: store.state.artist ?? "", role: .callout, color: NotchPalette.textSecondary)
+                        .layoutProbe("np.artist", kind: .box)
                     sourceApp
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
-            NowPlayingScrubber(store: store, tint: accent.color)
-            NowPlayingControls(store: store)
+            VStack(alignment: .leading, spacing: NotchSpacing.s) {
+                NowPlayingScrubber(store: store, tint: accent.color)
+                    .layoutProbe("np.bar", kind: .box)
+                NowPlayingControls(store: store)
+                    .layoutProbe("np.controls", kind: .box)
+            }
         }
     }
 
@@ -43,6 +41,7 @@ struct NowPlayingSectionView: View {
             ArtworkTile(image: store.artwork, size: Self.artSize)
         }
         .frame(width: Self.artSize, height: Self.artSize)
+        .layoutProbe("np.art", kind: .box)
         .id(store.state.trackIdentity)
         .transition(.opacity)
         .animation(NotchMotion.animation(for: .contentIn, reduceMotion: reduceMotion), value: store.state.trackIdentity)
@@ -52,22 +51,26 @@ struct NowPlayingSectionView: View {
     private var sourceApp: some View {
         let bundleID = store.state.bundleID
         if let icon = NowPlayingSourceApp.icon(forBundleID: bundleID) {
-            HStack(spacing: 5) {
+            HStack(spacing: NotchSpacing.xs) {
                 Image(nsImage: icon)
                     .resizable()
-                    .frame(width: 14, height: 14)
+                    .frame(width: Self.sourceIcon, height: Self.sourceIcon)
                 if let name = NowPlayingSourceApp.name(forBundleID: bundleID) {
                     Text(name)
-                        .font(.system(size: 10))
+                        .notchType(.micro)
                         .foregroundStyle(NotchPalette.textTertiary)
                         .lineLimit(1)
                 }
             }
-            .padding(.top, 2)
+            .padding(.top, NotchSpacing.xs - NotchSpacing.line)
         }
     }
 
-    static let artSize: CGFloat = 68
+    static let artSize: CGFloat = 64
+    static let sourceIcon: CGFloat = 14
+    /// Space between the scrubber's bar and the top of its hit frame, which the stack above
+    /// takes off its gap so the art row sits `group` from the bar itself.
+    static let barInset: CGFloat = (NowPlayingScrubber.hitHeight - NowPlayingScrubber.barHeight) / 2
 }
 
 /// Progress bar with elapsed and remaining time in monospaced digits. Position is
@@ -87,16 +90,18 @@ struct NowPlayingScrubber: View {
             let date = MotionClock.date(context.date)
             let fraction = dragFraction ?? store.progress(at: date)
             let elapsed = dragFraction.map { $0 * duration } ?? store.elapsed(at: date)
-            VStack(spacing: 5) {
+            // The bar is centred in its hit frame and the labels sit directly below it, so the
+            // bar is `barInset` (5 pt) from the label capitals.
+            VStack(spacing: 0) {
                 track(fraction: fraction, duration: duration)
                 HStack {
                     Text(NowPlayingLogic.timeLabel(elapsed))
                     Spacer()
                     Text(duration > 0 ? "-" + NowPlayingLogic.timeLabel(duration - elapsed) : "")
                 }
-                .font(.system(size: 10, weight: .regular, design: .rounded))
-                .monospacedDigit()
+                .notchType(.micro)
                 .foregroundStyle(NotchPalette.textSecondary)
+                .textBoxTrim(.micro, top: true, bottom: true)
             }
         }
     }
@@ -110,15 +115,19 @@ struct NowPlayingScrubber: View {
                     .fill(tint)
                     .frame(width: max(0, width * min(1, max(0, fraction))))
             }
-            .frame(height: hovering || dragFraction != nil ? 6 : 4)
+            .frame(height: hovering || dragFraction != nil ? Self.barHoverHeight : Self.barHeight)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(duration > 0 ? scrub(width: width) : nil)
             .onHover { hovering = $0 }
             .animation(NotchMotion.micro, value: hovering)
         }
-        .frame(height: 14)
+        .frame(height: Self.hitHeight)
     }
+
+    static let barHeight: CGFloat = 4
+    static let barHoverHeight: CGFloat = 6
+    static let hitHeight: CGFloat = 14
 
     private func scrub(width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 0)
@@ -145,13 +154,17 @@ struct NowPlayingControls: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 30) {
-            button("backward.fill", size: 15, label: "Previous") { store.previous() }
-            button(store.state.isPlaying ? "pause.fill" : "play.fill", size: 22, label: "Play or pause") {
+        HStack(spacing: NotchSpacing.xl) {
+            button("backward.fill", size: NotchType.Symbol.prominent, label: "Previous") { store.previous() }
+            button(
+                store.state.isPlaying ? "pause.fill" : "play.fill",
+                size: NotchType.Symbol.primary,
+                label: "Play or pause"
+            ) {
                 store.togglePlayPause()
             }
             .animation(NotchMotion.animation(for: .contentIn, reduceMotion: reduceMotion), value: store.state.isPlaying)
-            button("forward.fill", size: 15, label: "Next") { store.next() }
+            button("forward.fill", size: NotchType.Symbol.prominent, label: "Next") { store.next() }
         }
         .frame(maxWidth: .infinity)
         .disabled(!store.isAvailable)
@@ -163,12 +176,17 @@ struct NowPlayingControls: View {
                 .font(.system(size: size, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(NotchPalette.textPrimary)
-                .frame(width: 36, height: 30)
+                .frame(width: Self.hitWidth, height: Self.hitHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressSpringButtonStyle())
         .accessibilityLabel(label)
     }
+}
+
+extension NowPlayingControls {
+    static let hitWidth: CGFloat = 44
+    static let hitHeight: CGFloat = 24
 }
 
 /// Scales down on press and springs back on the press role.

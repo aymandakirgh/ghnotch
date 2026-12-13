@@ -26,6 +26,7 @@ struct NotchView: View {
     @State private var fillVisible = true
     @State private var fillTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
     private let settings = AppSettingsStore.shared
 
     var body: some View {
@@ -91,23 +92,20 @@ struct NotchView: View {
         return HStack(spacing: 0) {
             // Left of the notch: the next event (when granted) + time, hugging the
             // camera. Only this group carries a hit shape — the empty flank stays
-            // click-through so menu-bar items beside the notch keep working.
-            HStack(spacing: 8) {
-                if calendar.permission == .granted, let next = calendar.nextEvent {
-                    CalendarChip(event: next, now: clock.now)
-                }
-                Text(clock.timeText)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(NotchPalette.textPrimary)
+            // click-through so menu-bar items beside the notch keep working. The chip drops
+            // first when the time needs the room (12 hour clocks); the time never truncates.
+            ViewThatFits(in: .horizontal) {
+                leftGroup(withChip: true)
+                leftGroup(withChip: false)
             }
             .contentShape(Rectangle())
             .onTapGesture { viewModel.handle(.tap) }
-            .padding(.trailing, collapsedGap + shift)
+            .padding(.trailing, NotchSpacing.flankGap + shift)
             .frame(width: viewModel.sideWidth + shift, alignment: .trailing)
+            .frame(height: viewModel.collapsedNotchHeight, alignment: .top)
 
             // The notch itself — dwell-hover (or click) to open. The shell draws the
-            // island extension (unless blendCollapsed); this region only takes input. Under
+            // island extension; this region only takes input. Under
             // an island the island's own view owns hover and taps, so this one steps aside.
             Color.clear
                 .frame(width: viewModel.collapsedNotchWidth)
@@ -118,12 +116,40 @@ struct NotchView: View {
 
             // Right of the notch: battery, hugging the camera.
             collapsedBattery
+                .layoutProbe("flank.battery", kind: .symbol)
                 .contentShape(Rectangle())
                 .onTapGesture { viewModel.handle(.tap) }
-                .padding(.leading, collapsedGap + shift)
+                .padding(.leading, NotchSpacing.flankGap + shift)
                 .frame(width: viewModel.sideWidth + shift, alignment: .leading)
+                .frame(height: viewModel.collapsedNotchHeight, alignment: .top)
         }
         .frame(height: viewModel.collapsedNotchHeight)
+    }
+
+    private func leftGroup(withChip: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: NotchSpacing.inline) {
+            if withChip, calendar.permission == .granted, let next = calendar.nextEvent {
+                CalendarChip(event: next, now: clock.now)
+            }
+            Text(clock.timeText)
+                .notchType(.menuBar)
+                .foregroundStyle(NotchPalette.textPrimary)
+                .lineLimit(1)
+                .layoutProbe("flank.time", role: .menuBar)
+        }
+        .fixedSize()
+        .padding(.top, flankTopPadding)
+    }
+
+    /// Where the capitals of the collapsed time sit: centred on the menu bar band, so the
+    /// line box is placed by its baseline (`(band + cap height) / 2`, rounded to a pixel)
+    /// and not by `.center`, which centres the line box and drops the caps.
+    private var flankTopPadding: CGFloat {
+        let role = NotchType.Role.menuBar
+        let band = viewModel.collapsedNotchHeight
+        let step = 1 / max(1, displayScale)
+        let baseline = (((band + role.capHeight) / 2) / step).rounded() * step
+        return max(0, baseline - role.ascender)
     }
 
     /// Hover on the notch (or the music island) opens the panel after the dwell delay.
@@ -139,20 +165,19 @@ struct NotchView: View {
         }
     }
 
-    /// Gap between the time/battery and the notch edge.
-    private let collapsedGap: CGFloat = 10
-
     private var collapsedBattery: some View {
-        HStack(spacing: 5) {
+        HStack(alignment: .firstTextBaseline, spacing: NotchSpacing.xs) {
             Image(systemName: collapsedBatterySymbol)
-                .font(.system(size: 13))
+                .font(.system(size: NotchType.Symbol.regular))
                 .foregroundStyle(collapsedBatteryTint)
                 .symbolRenderingMode(.hierarchical)
+                .centredOnCaps(.menuBar)
             Text("\(battery.snapshot.percent)%")
-                .font(.system(size: 13, weight: .medium, design: .rounded))
-                .monospacedDigit()
+                .notchType(.menuBar)
                 .foregroundStyle(NotchPalette.textPrimary)
         }
+        .fixedSize()
+        .padding(.top, flankTopPadding)
     }
 
     private var collapsedBatterySymbol: String {
@@ -224,15 +249,19 @@ struct NotchView: View {
     private var expandedSurface: some View {
         // The Now Playing section only exists while there is a track to show.
         let sections = settings.visibleSections.filter { $0 != .nowPlaying || nowPlaying.state.hasTrack }
-        return VStack(alignment: .leading, spacing: 12) {
-            ForEach(sections) { section in
+        return VStack(alignment: .leading, spacing: NotchSpacing.section) {
+            ForEach(Array(sections.enumerated()), id: \.element) { index, section in
                 sectionBody(section)
                 if section != sections.last {
-                    Divider().overlay(NotchPalette.hairline)
+                    Divider().overlay(NotchPalette.hairline).layoutProbe("divider.\(index)", kind: .box)
                 }
             }
         }
-        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .layoutProbe("panel.column", kind: .box)
+        .padding(.horizontal, NotchSpacing.panelSide)
+        .padding(.top, NotchSpacing.panelTop)
+        .padding(.bottom, NotchSpacing.panelBottom)
         .animation(NotchMotion.animation(for: .widen, reduceMotion: reduceMotion), value: nowPlaying.state.hasTrack)
         .onExitCommand {
             // Esc stops an answer in flight first; only a second Esc closes the panel.
@@ -267,17 +296,19 @@ struct NotchView: View {
     }
 
     private var statusRow: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: NotchSpacing.group) {
             ClockView(model: clock)
-            Spacer(minLength: 8)
+            Spacer(minLength: NotchSpacing.s)
             BatteryView(monitor: battery)
             SettingsLink {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: NotchType.Symbol.regular, weight: .medium))
                     .foregroundStyle(gearHover ? NotchPalette.textPrimary : NotchPalette.textSecondary)
                     .scaleEffect(gearHover ? 1.1 : 1.0)
+                    .layoutProbe("status.gear", kind: .symbol)
             }
             .buttonStyle(.plain)
+            .centredOnCaps(.menuBar)
             .onHover { gearHover = $0 }
             .animation(NotchMotion.micro, value: gearHover)
             .help("Settings")

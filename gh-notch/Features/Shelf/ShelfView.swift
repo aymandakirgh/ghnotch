@@ -9,24 +9,31 @@ struct ShelfView: View {
     @Bindable var store: ShelfStore
     @State private var isDropTargeted = false
 
+    private static let boxHeight: CGFloat = 56
+    private static let chipWidth: CGFloat = 178
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
+        VStack(alignment: .leading, spacing: NotchSpacing.header) {
+            HStack(alignment: .firstTextBaseline) {
                 Text("Shelf")
-                    .font(.system(size: 11, weight: .semibold))
+                    .notchType(.label)
                     .textCase(.uppercase)
+                    .tracking(NotchType.headerTracking)
                     .foregroundStyle(NotchPalette.textSecondary)
+                    .layoutProbe("shelf.header", role: .label)
                 Spacer()
                 if !store.isEmpty {
                     Button { store.clear() } label: {
                         Image(systemName: "trash")
-                            .font(.system(size: 11))
+                            .font(.system(size: NotchType.Symbol.small))
                             .foregroundStyle(NotchPalette.textSecondary)
                     }
+                    .centredOnCaps(.label)
                     .buttonStyle(.plain)
                     .help("Clear shelf")
                 }
             }
+            .textBoxTrim(.label, top: true, bottom: true)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -53,11 +60,12 @@ struct ShelfView: View {
             emptyState
         } else {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: NotchSpacing.inline) {
                     ForEach(store.items) { chip($0) }
                 }
             }
-            .frame(height: 56)
+            .frame(height: Self.boxHeight)
+            .layoutProbe("shelf.box", kind: .box)
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(Color.accentColor, lineWidth: isDropTargeted ? 2 : 0)
@@ -66,14 +74,14 @@ struct ShelfView: View {
     }
 
     private var emptyState: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: NotchSpacing.inline) {
             Image(systemName: "tray.and.arrow.down")
             Text(isDropTargeted ? "Release to add" : "Drop files here")
         }
-        .font(.system(size: 12))
+        .notchType(.callout)
         .foregroundStyle(isDropTargeted ? Color.accentColor : NotchPalette.textSecondary)
         .frame(maxWidth: .infinity)
-        .frame(height: 56)
+        .frame(height: Self.boxHeight)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(
@@ -81,6 +89,7 @@ struct ShelfView: View {
                     style: StrokeStyle(lineWidth: isDropTargeted ? 2 : 1, dash: [4])
                 )
         )
+        .layoutProbe("shelf.box", kind: .box)
     }
 
     private func chip(_ item: ShelfItem) -> some View {
@@ -88,20 +97,19 @@ struct ShelfView: View {
             isDirectory: item.isDirectory,
             fileExtension: (item.displayName as NSString).pathExtension
         )
-        return HStack(spacing: 6) {
+        return HStack(spacing: NotchSpacing.inline) {
             Image(systemName: category.symbolName)
-                .font(.system(size: 16))
+                .font(.system(size: NotchType.Symbol.prominent))
                 .foregroundStyle(NotchPalette.textSecondary)
-                .frame(width: 20)
-            VStack(alignment: .leading, spacing: 1) {
+                .frame(width: NotchSpacing.iconColumn + NotchSpacing.xs)
+            VStack(alignment: .leading, spacing: NotchSpacing.xxs) {
                 Text(item.displayName)
-                    .font(.system(size: 11, weight: .medium))
+                    .notchType(.caption)
                     .foregroundStyle(NotchPalette.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Text(item.isDirectory ? category.label : FileMetadata.humanSize(item.byteSize))
-                    .font(.system(size: 9))
-                    .monospacedDigit()
+                    .notchType(.micro)
                     .foregroundStyle(NotchPalette.textTertiary)
             }
             Spacer(minLength: 0)
@@ -110,15 +118,15 @@ struct ShelfView: View {
                 .help("Share / AirDrop")
             Button { store.remove(item) } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 11))
+                    .font(.system(size: NotchType.Symbol.small))
                     .foregroundStyle(NotchPalette.textTertiary)
             }
             .buttonStyle(.plain)
             .help("Remove from shelf")
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .frame(width: 178)
+        .padding(.horizontal, NotchSpacing.s)
+        .padding(.vertical, NotchSpacing.xs)
+        .frame(width: Self.chipWidth)
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(NotchPalette.fillSubtle))
         // Drag a shelf item back out to Finder or another app (copies the staged file).
         // Pin the panel open for the drag; skip if the staged copy has vanished.

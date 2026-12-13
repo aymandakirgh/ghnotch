@@ -30,18 +30,19 @@ struct NotchLayout: Equatable {
         var activityWingWidth: CGFloat = 56
         /// Wing width of a peek: art on one side, a two-line title on the other.
         var peekWingWidth: CGFloat = 108
-        /// Track-change peek: a content row below the notch band, height of that row.
-        var peekRowHeight: CGFloat = 46
+        /// Track-change peek: a content row below the notch band, height of that row: `s` above the
+        /// art tile, the tile, `islandInset` below it.
+        var peekRowHeight: CGFloat = NotchSpacing.s + 28 + NotchSpacing.islandInset
         /// Narrowest peek island: the notch plus this much on each side.
         var peekMinWing: CGFloat = 24
         /// Widest peek island; long titles scroll as a marquee instead of growing it.
         var peekMaxWidth: CGFloat = 300
         /// Horizontal inset of the peek row's content.
-        var peekInset: CGFloat = 16
+        var peekInset: CGFloat = NotchSpacing.islandInset
         /// Side of the art tile in the peek row.
         var peekArtSize: CGFloat = 28
         /// Space between the art tile and the title column.
-        var peekArtGap: CGFloat = 10
+        var peekArtGap: CGFloat = NotchSpacing.inline
         /// How far a transient island dips below the notch bottom edge.
         var transientExtraHeight: CGFloat = 8
 
@@ -79,9 +80,8 @@ struct NotchLayout: Equatable {
 
     /// How far the time and battery flanks sit outward from their collapsed place, so they
     /// stay clear of the island's wings while music (or an answer) is the resting state.
-    /// `0` collapsed, the wing width on an activity or a row-layout peek (the islands that
-    /// keep the menu-bar band free beside the notch), `nil` where the flanks are hidden
-    /// (hud, expanded).
+    /// `0` collapsed, the wing width on every small island (activity, peek, hud: time and
+    /// battery stay readable beside them), `nil` where the flanks are hidden (expanded).
     func flankShift(
         for state: NotchState,
         override: CGFloat? = nil,
@@ -90,11 +90,9 @@ struct NotchLayout: Equatable {
         switch state {
         case .collapsed:
             return 0
-        case .activity:
+        case .activity, .peek, .hud:
             return wingExtent(for: state, override: override, peekTextWidth: peekTextWidth)
-        case .peek(let content) where content.usesRowLayout:
-            return wingExtent(for: state, override: override, peekTextWidth: peekTextWidth)
-        case .peek, .hud, .expanded:
+        case .expanded:
             return nil
         }
     }
@@ -103,7 +101,7 @@ struct NotchLayout: Equatable {
     func widestFlankShift(override: CGFloat? = nil) -> CGFloat {
         let peekWidth = min(metrics.peekMaxWidth, expandedPanelWidth(override: override))
         let peek = (peekWidth - notchWidth(override: override)) / 2
-        return max(metrics.activityWingWidth, peek, 0)
+        return max(metrics.activityWingWidth, metrics.peekWingWidth, metrics.transientWingWidth, peek, 0)
     }
 
     /// Width of the flank strip (flank + notch + flank) once each flank moved out by `shift`.

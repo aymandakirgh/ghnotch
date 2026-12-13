@@ -38,6 +38,11 @@ struct StreamingAnswerView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
         .frame(height: min(contentHeight, Self.maxHeight))
+        .mask(topFade)
+        .layoutProbe("cmd.answer", kind: .window, font: AIAnswerText.role.probeFont)
+        // The first line's baseline, so the badge and the action buttons beside the answer
+        // share it (a scroll view has none of its own).
+        .alignmentGuide(.firstTextBaseline) { _ in AIAnswerText.role.ascender }
         .defaultScrollAnchor(.bottom)
         .scrollIndicators(.never)
         // Re-evaluate once the last chunk's window is over, so its layer hands over to the base text.
@@ -48,9 +53,20 @@ struct StreamingAnswerView: View {
         }
     }
 
+    /// A line scrolled half out of the window would show as a thin row of glyph remnants under
+    /// the field; once the answer outgrows the window its top edge fades instead.
+    private var topFade: some View {
+        let fade = contentHeight > Self.maxHeight ? NotchSpacing.s : 0
+        return VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                .frame(height: fade)
+            Rectangle().fill(.black)
+        }
+    }
+
     private func layer(_ text: AttributedString) -> some View {
         Text(text)
-            .font(AIAnswerText.font)
+            .notchType(AIAnswerText.role)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .topLeading)
     }
@@ -63,7 +79,7 @@ private struct FreshChunkLayer: View {
 
     var body: some View {
         Text(text)
-            .font(AIAnswerText.font)
+            .notchType(AIAnswerText.role)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .modifier(ChunkReveal(progress: arrived ? 1 : 0))
