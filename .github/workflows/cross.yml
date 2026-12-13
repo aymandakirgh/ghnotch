@@ -114,6 +114,10 @@ jobs:
           Add-Type -Namespace W -Name Wall -MemberDefinition '[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool SystemParametersInfo(int a,int b,string c,int d);'
           Set-ItemProperty 'HKCU:\Control Panel\Colors' Background '91 143 199'
           [W.Wall]::SystemParametersInfo(20, 0, '', 3) | Out-Null   # SPI_SETDESKWALLPAPER: none, solid colour
+          # The runner desktop is dark and busy (a terminal window), so cover it with a solid light
+          # window first. The island is topmost and sits above it; the taskbar stays visible.
+          $backdrop = Start-Process pwsh -PassThru -ArgumentList '-NoProfile', '-Command', "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; `$f = New-Object System.Windows.Forms.Form; `$f.FormBorderStyle = 'None'; `$f.StartPosition = 'Manual'; `$f.Bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; `$f.BackColor = [System.Drawing.Color]::FromArgb(91,143,199); `$f.ShowInTaskbar = `$false; [System.Windows.Forms.Application]::Run(`$f)"
+          Start-Sleep -Seconds 3
           foreach ($state in 'expanded', 'collapsed') {
             $ready = Join-Path $PWD "shots/ready-$state"
             Remove-Item $ready -ErrorAction SilentlyContinue
@@ -136,6 +140,7 @@ jobs:
               Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
             }
           }
+          Stop-Process -Id $backdrop.Id -Force -ErrorAction SilentlyContinue
       - name: Check screenshots (Windows)
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         shell: pwsh
@@ -153,7 +158,7 @@ jobs:
           if-no-files-found: error
       - name: Screenshot deps (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
-        run: sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick x11-xserver-utils
+        run: sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick x11-xserver-utils xcompmgr
       - name: Screenshot (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         working-directory: cross
@@ -170,10 +175,13 @@ jobs:
           rm -f "$ready"
           openbox &
           wm=$!
+          # A compositor, as on a real desktop: without it the transparent island window is opaque black.
+          xcompmgr &
+          comp=$!
           xsetroot -solid '#5b8fc7'
           "$app" --hold "$state" --fake-data --ready-file "$ready" &
           pid=$!
-          cleanup() { kill "$pid" "$wm" 2>/dev/null || true; }
+          cleanup() { kill "$pid" "$wm" "$comp" 2>/dev/null || true; }
           trap cleanup EXIT
           for _ in $(seq 1 240); do
             [ -e "$ready" ] && break
@@ -182,7 +190,7 @@ jobs:
           done
           [ -e "$ready" ] || { echo "ready file did not appear in 60 s"; exit 1; }
           sleep 1
-          import -window root "shots/$state.png"
+          import -window root -depth 8 "PNG24:shots/$state.png"
           SESSION
           chmod +x shots/session.sh
           for state in expanded collapsed; do
