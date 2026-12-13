@@ -15,11 +15,14 @@ final class SettingsStore {
 
     var endpoint: AIEndpoint
     var apiKey: String
+    /// Whether typed commands are remembered across launches (default on).
+    var persistHistory: Bool
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let secrets: SecretStoring
 
     private static let endpointKey = "ai.endpoint"
+    private static let persistHistoryKey = "ai.persistHistory"
 
     init(defaults: UserDefaults = .standard, secrets: SecretStoring = KeychainSecretStore()) {
         self.defaults = defaults
@@ -32,6 +35,7 @@ final class SettingsStore {
             self.endpoint = .empty
         }
         self.apiKey = secrets.apiKey
+        self.persistHistory = defaults.object(forKey: SettingsStore.persistHistoryKey) as? Bool ?? true
     }
 
     /// Persist the current endpoint config and API key.
@@ -40,6 +44,12 @@ final class SettingsStore {
             defaults.set(data, forKey: SettingsStore.endpointKey)
         }
         secrets.apiKey = apiKey
+        defaults.set(persistHistory, forKey: SettingsStore.persistHistoryKey)
+    }
+
+    /// History store bound to this store's defaults and `persistHistory`.
+    func makeHistoryStore() -> CommandHistoryStore {
+        CommandHistoryStore(defaults: defaults, persist: persistHistory)
     }
 
     /// Whether the command bar can dispatch remote queries.

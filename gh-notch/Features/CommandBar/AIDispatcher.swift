@@ -3,6 +3,25 @@ import Foundation
 /// Sends a free-form prompt to a configured AI backend and returns the reply.
 protocol AIDispatching {
     func complete(prompt: String) async throws -> String
+    /// Incremental reply. Cancelling the consuming task cancels the request.
+    func stream(prompt: String) -> AsyncThrowingStream<String, Error>
+}
+
+extension AIDispatching {
+    /// Fallback for dispatchers without streaming: one chunk with the full reply.
+    func stream(prompt: String) -> AsyncThrowingStream<String, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    continuation.yield(try await complete(prompt: prompt))
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
 }
 
 /// Errors surfaced to the user when remote dispatch fails.
@@ -12,6 +31,7 @@ enum AIDispatchError: LocalizedError, Equatable {
     case http(Int)
     case emptyResponse
     case decoding
+    case stream(String)
 
     var errorDescription: String? {
         switch self {
@@ -20,6 +40,7 @@ enum AIDispatchError: LocalizedError, Equatable {
         case .http(let code): return "The server returned HTTP \(code)."
         case .emptyResponse: return "The model returned an empty response."
         case .decoding: return "Could not read the model's response."
+        case .stream(let message): return message
         }
     }
 }
@@ -41,23 +62,106 @@ struct OpenAICompatibleDispatcher: AIDispatching {
     }
 
     func complete(prompt: String) async throws -> String {
+        let request = try makeRequest(prompt: prompt, stream: false)
+        let (data, response) = try await session.data(for: request)
+
+        guard let http = response as? HTTPURLResponse else { throw AIDispatchError.emptyResponse }
+        guard (200..<300).contains(http.statusCode) else { throw AIDispatchError.http(http.statusCode) }
+        return try Self.decodeFullReply(data)
+    }
+
+    /// Streams the reply via SSE. A server that answers `application/json`
+    /// instead (no streaming support) is decoded whole and yielded once.
+    func stream(prompt: String) -> AsyncThrowingStream<String, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    try await runStream(prompt: prompt, continuation: continuation)
+                    continuation.finish()
+                } catch is CancellationError {
+                    continuation.finish()
+                } catch let error as URLError where error.code == .cancelled {
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private func runStream(
+        prompt: String,
+        continuation: AsyncThrowingStream<String, Error>.Continuation
+    ) async throws {
+        let request = try makeRequest(prompt: prompt, stream: true)
+        let (bytes, response) = try await session.bytes(for: request)
+
+        guard let http = response as? HTTPURLResponse else { throw AIDispatchError.emptyResponse }
+        guard (200..<300).contains(http.statusCode) else { throw AIDispatchError.http(http.statusCode) }
+
+        let contentType = (http.value(forHTTPHeaderField: "Content-Type") ?? "").lowercased()
+        guard contentType.contains("text/event-stream") else {
+            var data = Data()
+            for try await byte in bytes { data.append(byte) }
+            continuation.yield(try Self.decodeFullReply(data))
+            return
+        }
+
+        var parser = SSEParser()
+        var line = Data()
+        var yielded = false
+        // Returns true once the stream is finished (done or error handled).
+        func handle(_ events: [SSEEvent]) throws -> Bool {
+            for event in events {
+                switch ChatStreamDecoder.decode(event) {
+                case .delta(let text):
+                    yielded = true
+                    continuation.yield(text)
+                case .done:
+                    return true
+                case .error(let message):
+                    throw AIDispatchError.stream(message)
+                case nil:
+                    break
+                }
+            }
+            return false
+        }
+        for try await byte in bytes {
+            line.append(byte)
+            guard byte == 0x0A else { continue }
+            if try handle(parser.feed(line)) {
+                if !yielded { throw AIDispatchError.emptyResponse }
+                return
+            }
+            line.removeAll(keepingCapacity: true)
+        }
+        _ = try handle(parser.feed(line) + parser.finish())
+        if !yielded { throw AIDispatchError.emptyResponse }
+    }
+
+    private func makeRequest(prompt: String, stream: Bool) throws -> URLRequest {
         guard endpoint.isConfigured else { throw AIDispatchError.notConfigured }
         guard let url = endpoint.chatCompletionsURL else { throw AIDispatchError.invalidURL }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if stream { request.setValue("text/event-stream", forHTTPHeaderField: "Accept") }
         if !apiKey.isEmpty {
             request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         }
-        let body = RequestBody(model: endpoint.model, messages: [.init(role: "user", content: prompt)])
+        let body = RequestBody(
+            model: endpoint.model,
+            messages: [.init(role: "user", content: prompt)],
+            stream: stream ? true : nil
+        )
         request.httpBody = try JSONEncoder().encode(body)
+        return request
+    }
 
-        let (data, response) = try await session.data(for: request)
-
-        guard let http = response as? HTTPURLResponse else { throw AIDispatchError.emptyResponse }
-        guard (200..<300).contains(http.statusCode) else { throw AIDispatchError.http(http.statusCode) }
-
+    private static func decodeFullReply(_ data: Data) throws -> String {
         guard let decoded = try? JSONDecoder().decode(ResponseBody.self, from: data) else {
             throw AIDispatchError.decoding
         }
@@ -71,6 +175,8 @@ struct OpenAICompatibleDispatcher: AIDispatching {
     private struct RequestBody: Encodable {
         let model: String
         let messages: [Message]
+        /// Omitted (nil) for the non-streaming request, so its body is unchanged.
+        let stream: Bool?
     }
 
     private struct Message: Codable {
