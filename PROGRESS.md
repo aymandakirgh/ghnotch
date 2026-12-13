@@ -65,3 +65,51 @@ re-derives the plan from the original prompt.
 
 - **gh token lacks `workflow` scope** (push of release.yml rejected). Ayman runs: `gh auth refresh -h github.com -s workflow`, then push branch `v0.5-release-dispatch` content (cherry-pick its last commit's release.yml hunk onto v0.5-kinetic). Not blocking M2-M4.
 - **Screen Recording permission** for the terminal is off (screencapture returns wallpaper only). Needed for M5 demo video only. Ayman enables it in System Settings > Privacy & Security > Screen & System Audio Recording.
+
+---
+
+# v0.6 "Everywhere" (overnight run started 2026-12-13 22:53, GRO-508 follow-up)
+
+Ayman's ask (2026-12-13 night): improve everything, above all spacing and text placement; make it right for
+every variant on Mac; build Windows and Linux versions too; run unattended all night.
+
+**Resume here:** M6
+
+## Ground rules for the night
+- Branches: `v0.5-kinetic` stays as reviewed (only CI, the release-dispatch commit, docs). Mac polish on
+  `v0.6-polish` (worktree `../gh-notch-polish`, owns PROGRESS.md). Windows and Linux on `v0.6-cross`
+  (worktree `../gh-notch-cross`, everything under `cross/` plus its CI workflow). Polish merges into cross
+  with `git merge` when the spacing tokens land. Never force-push, never `git add -A`.
+- Waits for Ayman: merging to main, any tag or release, signing or anything that costs money, making
+  anything public beyond the repo as it is.
+- Only the polish track launches the Mac app (one `gh-notch.dev` at a time).
+- Stack for Windows and Linux: Tauri 2 (Rust + TypeScript). Small installers, transparent always-on-top
+  windows, OS media APIs reachable from Rust (Windows GSMTC, Linux MPRIS). Design tokens are generated
+  from the Swift sources so all three platforms share one set of numbers.
+
+## Milestones
+- [ ] **M6 — Close v0.5.** CI green on the v0.5 head with the release-dispatch commit pushed; M5 ticked.
+  - Acceptance: `cd ../gh-notch && tools/ci-green.sh`
+- [ ] **M7 — Spacing and type system (Mac).** `NotchSpacing` and `NotchType` tokens (4 pt grid, insets,
+  section rhythm, baselines); every view uses them; the defects in the design audit fixed; a layout gate
+  that measures insets, symmetry and baselines on the held snapshots.
+  - Acceptance: `tools/typecheck.sh && tools/typecheck-tests.sh && tools/motion-gate.sh && tools/visual-gate.sh && tools/layout-gate.sh`
+- [ ] **M8 — Every Mac variant.** Snapshot matrix over notch sizes (14 in, 16 in, notchless, external),
+  locales and clocks (en_US 12 h, it_IT, de_DE, ja_JP), long titles, low battery, Reduce Motion, Increase
+  Contrast; nothing clipped, overlapping or off-grid.
+  - Acceptance: `tools/variant-gate.sh`
+- [ ] **M9 — Windows and Linux core.** `cross/` Tauri app: top-centre island, collapsed clock and battery,
+  hover and click to expand on the same springs, DPI and multi-monitor aware, Reduce Motion honoured.
+  - Acceptance: `cd ../gh-notch-cross/cross && pnpm test && cargo test --manifest-path src-tauri/Cargo.toml`
+- [ ] **M10 — Windows and Linux features.** AI bar (local commands from shared fixtures, SSE streaming,
+  history with the Mac privacy rules, key in the OS keyring), Now Playing (GSMTC, MPRIS), battery.
+  - Acceptance: same as M9, plus the shared command fixtures pass on Swift and TypeScript.
+- [ ] **M11 — Cross CI, installers, visual proof.** Workflow on windows-latest and ubuntu-latest: tests,
+  NSIS/MSI and AppImage/deb as artifacts, a screenshot of the running app from each runner; Playwright
+  DPI matrix (1x, 1.25x, 1.5x, 2x, light and dark) on this Mac.
+  - Acceptance: cross workflow green on the pushed head, artifacts present.
+- [ ] **M12 — Docs, review, morning report.** README platforms section, DEVELOPMENT for cross, fresh
+  critic review of both branches, a short report for Ayman, `dod-log`.
+
+## Blockers
+(none yet)
