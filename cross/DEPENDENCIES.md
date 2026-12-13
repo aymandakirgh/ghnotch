@@ -8,6 +8,7 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 |---|---|---|
 | tauri | =2.13.1 | Apache-2.0 OR MIT |
 | tauri-build | =2.8.1 | Apache-2.0 OR MIT |
+| starship-battery (ghn-core) | 0.12.0 | ISC |
 | serde, serde_json | 1 | MIT OR Apache-2.0 |
 | react, react-dom | 19.3.1 | MIT |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT |
