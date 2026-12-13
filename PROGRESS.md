@@ -1,7 +1,7 @@
 # PROGRESS — gh-notch v0.5 "Kinetic" (GRO-508)
 
-**Resume here:** M2
-**Updated:** 2026-12-13 16:27
+**Resume here:** M3
+**Updated:** 2026-12-13 16:55
 **Branch:** `v0.5-kinetic` (draft PR to `main` once M1 lands; CI runs on PRs)
 
 Source of truth for this build. A fresh session reads THIS FILE and continues
@@ -41,7 +41,7 @@ re-derives the plan from the original prompt.
   - Verify: same as acceptance
   - Notes: DONE locally, verified by the orchestrator (selftest: 57 shape frames, all events). SDK pinned to MacOSX26.5 by `tools/lib/sdk.sh` (27.x makes `@State` a macro needing Xcode). swiftlint needs `TOOLCHAIN_DIR=/Library/Developer/CommandLineTools`. The `release.yml` workflow_dispatch change sits on local branch `v0.5-release-dispatch` until the gh token has the `workflow` scope. Baseline of the OLD morph: close/hover/widen/retract have zero tween frames (pop), open moves height only with ~0 % overshoot. Draft PR #9.
 
-- [ ] **M2 — Motion engine (continuous-corner shape, role springs, staged content)**
+- [x] **M2 — Motion engine (continuous-corner shape, role springs, staged content)**
   - Acceptance: `tools/typecheck.sh && tools/typecheck-tests.sh && tools/motion-check.sh && tools/motion-gate.sh && tools/ci-green.sh`
   - Verify: same as acceptance. motion-check proves the spring constants analytically; motion-gate measures the running build from the DEBUG motion log (screen recording waits on the permission blocker)
   - Notes: DONE. Gate PASS on the running build: open 5.7-5.8 % / 351-426 ms, close 0 % / 216-233 ms, widen 0.1 % / 225-234 ms, retract 5.8 % / 427-434 ms, hover scale 14 % pulse, press 3.6 %, content in 50-60 ms behind the shell. Frame intervals steady 16.7 ms (60 Hz panel, max 17.2 ms, no drops). CI green a62a883 (451 tests). Hover shadow fade has no log channel (fixed easeOut).
