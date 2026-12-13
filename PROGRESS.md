@@ -1,7 +1,7 @@
 # PROGRESS — gh-notch v0.5 "Kinetic" (GRO-508)
 
-**Resume here:** M1 (not started)
-**Updated:** 2026-12-13 16:20
+**Resume here:** M2
+**Updated:** 2026-12-13 16:27
 **Branch:** `v0.5-kinetic` (draft PR to `main` once M1 lands; CI runs on PRs)
 
 Source of truth for this build. A fresh session reads THIS FILE and continues
@@ -36,10 +36,10 @@ re-derives the plan from the original prompt.
 
 ## Milestones
 
-- [ ] **M1 — Local build + capture harness + manual DMG workflow**
+- [x] **M1 — Local build + capture harness + manual DMG workflow**
   - Acceptance: `tools/typecheck.sh && tools/build-local.sh && test -x build/gh-notch.app/Contents/MacOS/gh-notch && tools/motion-log-selftest.sh`
   - Verify: same as acceptance
-  - Notes: `release.yml` gains `workflow_dispatch` + `actions/upload-artifact` of the DMG. App gains a DEBUG-only motion log (env `GHNOTCH_MOTION_LOG=<path>` writes per-frame animatable values as JSONL) and a `--demo` launch arg that cycles states on a timer.
+  - Notes: DONE locally, verified by the orchestrator (selftest: 57 shape frames, all events). SDK pinned to MacOSX26.5 by `tools/lib/sdk.sh` (27.x makes `@State` a macro needing Xcode). swiftlint needs `TOOLCHAIN_DIR=/Library/Developer/CommandLineTools`. The `release.yml` workflow_dispatch change sits on local branch `v0.5-release-dispatch` until the gh token has the `workflow` scope. Baseline of the OLD morph: close/hover/widen/retract have zero tween frames (pop), open moves height only with ~0 % overshoot. Draft PR #9.
 
 - [ ] **M2 — Motion engine (continuous-corner shape, role springs, staged content)**
   - Acceptance: `tools/typecheck.sh && swift tools/motion-check.swift && tools/motion-gate.sh && tools/ci-green.sh`
@@ -63,4 +63,5 @@ re-derives the plan from the original prompt.
 
 ## Blockers
 
-_none_
+- **gh token lacks `workflow` scope** (push of release.yml rejected). Ayman runs: `gh auth refresh -h github.com -s workflow`, then push branch `v0.5-release-dispatch` content (cherry-pick its last commit's release.yml hunk onto v0.5-kinetic). Not blocking M2-M4.
+- **Screen Recording permission** for the terminal is off (screencapture returns wallpaper only). Needed for M5 demo video only. Ayman enables it in System Settings > Privacy & Security > Screen & System Audio Recording.
