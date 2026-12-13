@@ -17,6 +17,7 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 | @vitejs/plugin-react | 6.3.1 | MIT |
 | typescript | 7.0.2 | Apache-2.0 |
 | @playwright/test | 1.66.0 | Apache-2.0 |
+| windows (ghn-windows, Windows target only) | 0.62 | MIT OR Apache-2.0 |
 | @types/node, @types/react, @types/react-dom | 26.6.12, 19.3.3, 19.3.0 | MIT |
 
 ## Full Rust graph (`cargo metadata --all-features`)
