@@ -166,7 +166,7 @@ struct AISettingsView: View {
 // MARK: - Features
 
 struct FeaturesSettingsView: View {
-    private var settings = AppSettingsStore.shared
+    @Bindable private var settings = AppSettingsStore.shared
 
     var body: some View {
         Form {
@@ -182,6 +182,17 @@ struct FeaturesSettingsView: View {
                     .disabled(section.isAlwaysOn)
                 }
                 Text("Clock & Battery stays on — it hosts the Settings gear.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Now Playing") {
+                Toggle(
+                    "Use Spotify scripting when the system source is unavailable",
+                    isOn: $settings.useSpotifyScripting
+                )
+                    .disabled(!settings.isNowPlayingEnabled)
+                Text("Off by default. Turning it on makes macOS ask once to let gh-notch control Spotify.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

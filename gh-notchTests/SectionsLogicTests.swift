@@ -6,18 +6,18 @@ final class SectionsLogicTests: XCTestCase {
     func testAllSectionsVisibleByDefaultInRegistryOrder() {
         XCTAssertEqual(
             SectionsLogic.visibleSections(disabled: []),
-            [.commandBar, .calendar, .shelf, .statusRow]
+            [.commandBar, .nowPlaying, .calendar, .shelf, .statusRow]
         )
     }
 
     func testDisabledSectionsAreFilteredOutKeepingOrder() {
         XCTAssertEqual(
             SectionsLogic.visibleSections(disabled: [.calendar]),
-            [.commandBar, .shelf, .statusRow]
+            [.commandBar, .nowPlaying, .shelf, .statusRow]
         )
         XCTAssertEqual(
             SectionsLogic.visibleSections(disabled: [.commandBar, .shelf]),
-            [.calendar, .statusRow]
+            [.nowPlaying, .calendar, .statusRow]
         )
     }
 
@@ -55,7 +55,7 @@ final class AppSettingsStoreTests: XCTestCase {
         let (store, defaults) = makeStore(suite: suite)
 
         store.setSection(.calendar, enabled: false)
-        XCTAssertEqual(store.visibleSections, [.commandBar, .shelf, .statusRow])
+        XCTAssertEqual(store.visibleSections, [.commandBar, .nowPlaying, .shelf, .statusRow])
 
         let reloaded = AppSettingsStore(defaults: defaults)
         XCTAssertEqual(reloaded.disabledSections, [.calendar])

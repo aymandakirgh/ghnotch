@@ -6,9 +6,9 @@ import SwiftUI
 /// tearing everything down and rebuilding on display changes — the
 /// ghost-window-proof approach (docs/PARITY-ROADMAP.md §2.5).
 ///
-/// System-wide feature models (battery, clock, calendar, shelf) live HERE, not
-/// per panel: the shelf's disk index must have a single writer, and duplicated
-/// monitors would mean duplicated timers per display.
+/// System-wide feature models (battery, clock, calendar, shelf, now playing) live HERE,
+/// not per panel: the shelf's disk index must have a single writer, and duplicated
+/// monitors would mean duplicated timers (or adapter processes) per display.
 @MainActor
 final class PanelManager {
 
@@ -16,23 +16,95 @@ final class PanelManager {
     let clock = ClockModel()
     let calendar = CalendarModel()
     let shelf = ShelfStore()
+    /// Created once; started and stopped by the Now Playing toggle and on quit.
+    let nowPlaying: NowPlayingStore
 
     private let settings: AppSettingsStore
+    private let nowPlayingForced: Bool
+    private var nowPlayingCoordinator: NowPlayingActivityCoordinator?
+    private var nowPlayingTask: Task<Void, Never>?
+    private var nowPlayingRunning = false
+    private var nowPlayingSpotify = false
     private var panels: [NotchPanel] = []
     private var viewModels: [NotchViewModel] = []
     private var monitors: [GestureMonitor] = []
     private var rebuildTask: Task<Void, Never>?
 
-    init(settings: AppSettingsStore = .shared) {
+    /// `nowPlayingSources` replaces the real backends (the DEBUG demo passes a scripted
+    /// fake) and also keeps the feature on regardless of the setting.
+    init(
+        settings: AppSettingsStore = .shared,
+        nowPlayingSources: [NowPlayingBackend: any NowPlayingControllableSource]? = nil
+    ) {
         self.settings = settings
+        self.nowPlayingForced = nowPlayingSources != nil
+        self.nowPlaying = NowPlayingStore(sources: nowPlayingSources ?? Self.realNowPlayingSources())
     }
 
     func start() {
         battery.start()
         clock.start()
         calendar.start()
+        let coordinator = NowPlayingActivityCoordinator(store: nowPlaying) { [weak self] in
+            self?.viewModels ?? []
+        }
+        nowPlayingCoordinator = coordinator
+        coordinator.start()
         rebuild()
         observeSettings()
+        applyNowPlayingSetting()
+        observeNowPlayingSettings()
+    }
+
+    /// The adapter (when the build bundled it) first, Spotify scripting as the fallback.
+    /// The fallback's `probe()` reports the setting and touches nothing until it is on.
+    private static func realNowPlayingSources() -> [NowPlayingBackend: any NowPlayingControllableSource] {
+        var sources: [NowPlayingBackend: any NowPlayingControllableSource] = [:]
+        if let paths = AdapterPaths.bundled() {
+            sources[.adapter] = AdapterNowPlayingSource(transport: ProcessAdapterTransport(paths: paths))
+        }
+        sources[.appleScript] = SpotifyScriptNowPlayingSource(
+            runner: NSAppleScriptRunner(),
+            artwork: URLSessionArtworkFetcher(),
+            isEnabled: { UserDefaults.standard.bool(forKey: AppSettingsStore.spotifyScriptingKey) }
+        )
+        return sources
+    }
+
+    /// Start the store when the feature is on, stop it when it is off. Turning the Spotify
+    /// fallback on or off restarts a running store so the chain is probed again.
+    private func applyNowPlayingSetting() {
+        let enabled = nowPlayingForced || settings.isNowPlayingEnabled
+        let spotify = settings.useSpotifyScripting
+        defer { nowPlayingSpotify = spotify }
+        if enabled {
+            guard !nowPlayingRunning || spotify != nowPlayingSpotify else { return }
+            nowPlayingRunning = true
+            nowPlayingTask?.cancel()
+            nowPlayingTask = Task { [nowPlaying] in await nowPlaying.start() }
+        } else if nowPlayingRunning {
+            stopNowPlaying()
+        }
+    }
+
+    private func stopNowPlaying() {
+        nowPlayingRunning = false
+        nowPlayingTask?.cancel()
+        nowPlayingTask = nil
+        nowPlaying.stop()
+    }
+
+    private func observeNowPlayingSettings() {
+        withObservationTracking {
+            _ = settings.disabledSections
+            _ = settings.useSpotifyScripting
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.applyNowPlayingSetting()
+                self.observeNowPlayingSettings()
+            }
+        }
     }
 
     /// Debounced rebuild — `didChangeScreenParametersNotification` fires in
@@ -64,7 +136,8 @@ final class PanelManager {
                 battery: battery,
                 clock: clock,
                 calendar: calendar,
-                shelf: shelf
+                shelf: shelf,
+                nowPlaying: nowPlaying
             ))
             viewModel.update(geometry: .sample(screen), screenFrame: screen.frame)
             panel.orderFrontRegardless()
@@ -76,6 +149,8 @@ final class PanelManager {
             viewModels.append(viewModel)
             monitors.append(monitor)
         }
+        // New panels start collapsed; put them back on the music that is already playing.
+        nowPlayingCoordinator?.resync()
     }
 
     #if DEBUG
@@ -89,6 +164,11 @@ final class PanelManager {
         battery.stop()
         clock.stop()
         calendar.stop()
+        nowPlayingCoordinator?.stop()
+        nowPlayingCoordinator = nil
+        stopNowPlaying()
+        // Cancelling ends the adapter asynchronously; quitting must not wait for that.
+        AdapterProcessRegistry.shared.terminateAll()
     }
 
     private func teardownPanels() {

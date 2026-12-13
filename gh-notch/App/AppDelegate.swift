@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var panelManager: PanelManager?
     private var screenObserver: NSObjectProtocol?
+    private var terminationSignals: [DispatchSourceSignal] = []
     #if DEBUG
     private var demoDriver: DemoDriver?
     #endif
@@ -22,15 +23,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // behavior is correct even if the plist is overridden at runtime.
         NSApp.setActivationPolicy(.accessory)
 
+        #if DEBUG
+        // The demo plays a scripted track; it never starts the real adapter.
+        let demoMusic = DemoDriver.isRequested ? DemoNowPlayingSource() : nil
+        let manager = PanelManager(nowPlayingSources: demoMusic.map { [.adapter: $0] })
+        #else
         let manager = PanelManager()
+        #endif
         manager.start()
         panelManager = manager
 
         observeScreenChanges()
+        quitCleanlyOnTermination()
 
         #if DEBUG
-        if DemoDriver.isRequested, let viewModel = manager.debugViewModels.first {
-            let driver = DemoDriver(viewModel: viewModel)
+        if let demoMusic, let viewModel = manager.debugViewModels.first {
+            let driver = DemoDriver(viewModel: viewModel, nowPlaying: demoMusic)
             driver.start()
             demoDriver = driver
         }
@@ -47,6 +55,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NotificationCenter.default.removeObserver(screenObserver)
         }
         screenObserver = nil
+    }
+
+    /// A plain SIGTERM or SIGINT would end the process without `applicationWillTerminate`,
+    /// leaving the now-playing adapter behind. Route both through a normal quit.
+    private func quitCleanlyOnTermination() {
+        for signalNumber in [SIGTERM, SIGINT] {
+            signal(signalNumber, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: signalNumber, queue: .main)
+            source.setEventHandler { NSApp.terminate(nil) }
+            source.resume()
+            terminationSignals.append(source)
+        }
     }
 
     /// Rebuild panels when displays are connected/disconnected or resolution

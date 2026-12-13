@@ -16,6 +16,7 @@ struct NotchView: View {
     let clock: ClockModel
     let calendar: CalendarModel
     let shelf: ShelfStore
+    let nowPlaying: NowPlayingStore
     @State private var commandBar = CommandBarViewModel()
 
     @State private var gearHover = false
@@ -99,17 +100,7 @@ struct NotchView: View {
             Color.clear
             .frame(width: viewModel.collapsedNotchWidth)
             .contentShape(Rectangle())
-            .onHover { hovering in
-                hoverTask?.cancel()
-                hoverTask = nil
-                guard hovering else { return }
-                let dwell = settings.hoverDwell
-                hoverTask = Task {
-                    try? await Task.sleep(nanoseconds: UInt64(dwell * 1_000_000_000))
-                    guard !Task.isCancelled else { return }
-                    viewModel.handle(.hoverEnter)
-                }
-            }
+            .onHover { dwellHover($0) }
             .onTapGesture { viewModel.handle(.tap) }
 
             // Right of the notch: battery, hugging the camera.
@@ -120,6 +111,19 @@ struct NotchView: View {
                 .frame(width: viewModel.sideWidth, alignment: .leading)
         }
         .frame(height: viewModel.collapsedNotchHeight)
+    }
+
+    /// Hover on the notch (or the music island) opens the panel after the dwell delay.
+    private func dwellHover(_ hovering: Bool) {
+        hoverTask?.cancel()
+        hoverTask = nil
+        guard hovering else { return }
+        let dwell = settings.hoverDwell
+        hoverTask = Task {
+            try? await Task.sleep(nanoseconds: UInt64(dwell * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            viewModel.handle(.hoverEnter)
+        }
     }
 
     /// Gap between the time/battery and the notch edge.
@@ -159,21 +163,41 @@ struct NotchView: View {
     }
 
     // MARK: - Transients: a small island dipping below the notch
-    // Placeholder content until v0.5 (peeks), v0.6 (huds), v0.7 (activities)
-    // give these real payloads — the states are unreachable until then, but the
-    // island morph and layout are final now.
+    // Music (activity and track-change peek) has real content; huds (v0.6) and the
+    // other activities (v0.7) still show a placeholder glyph.
 
     private var transientIsland: some View {
         let size = viewModel.islandSize(for: viewModel.state)
-        return HStack(spacing: 6) {
+        return transientContent(size: size)
+            .frame(width: size.width, height: size.height, alignment: .top)
+            .contentShape(Rectangle())
+            .onTapGesture { viewModel.handle(.tap) }
+            .onHover { hovering in
+                // Only the music island opens on hover; a hud must not yank the panel open.
+                if case .activity(ActivityID.nowPlaying) = viewModel.state { dwellHover(hovering) }
+            }
+            .modifier(IslandPointerTracking(viewModel: viewModel, onExit: nil))
+    }
+
+    @ViewBuilder
+    private func transientContent(size: CGSize) -> some View {
+        let band = viewModel.collapsedNotchHeight
+        let notchWidth = viewModel.collapsedNotchWidth
+        let wing = max(0, (size.width - notchWidth) / 2)
+        switch viewModel.state {
+        case .activity(ActivityID.nowPlaying):
+            NowPlayingActivityView(store: nowPlaying, notchWidth: notchWidth, wingWidth: wing, bandHeight: band)
+                .transition(.opacity)
+        case .peek(let content) where content.isNowPlaying:
+            NowPlayingPeekView(store: nowPlaying, notchWidth: notchWidth, wingWidth: wing, bandHeight: band)
+                .transition(.opacity)
+        default:
             Image(systemName: transientSymbol)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.9))
+                .frame(width: size.width, height: size.height, alignment: .bottom)
+                .transition(.opacity)
         }
-        .frame(width: size.width, height: size.height, alignment: .bottom)
-        .contentShape(Rectangle())
-        .onTapGesture { viewModel.handle(.tap) }
-        .modifier(IslandPointerTracking(viewModel: viewModel, onExit: nil))
     }
 
     private var transientSymbol: String {
@@ -217,7 +241,8 @@ struct NotchView: View {
     }
 
     private var expandedSurface: some View {
-        let sections = settings.visibleSections
+        // The Now Playing section only exists while there is a track to show.
+        let sections = settings.visibleSections.filter { $0 != .nowPlaying || nowPlaying.state.hasTrack }
         return VStack(alignment: .leading, spacing: 12) {
             ForEach(sections) { section in
                 sectionBody(section)
@@ -227,6 +252,7 @@ struct NotchView: View {
             }
         }
         .padding(16)
+        .animation(NotchMotion.animation(for: .widen, reduceMotion: reduceMotion), value: nowPlaying.state.hasTrack)
         .onExitCommand { viewModel.handle(.escape) }
         .task {
             // Expanding the panel is the user activating the feature — only now do
@@ -244,6 +270,9 @@ struct NotchView: View {
         switch section {
         case .commandBar:
             CommandBarView(viewModel: commandBar)
+        case .nowPlaying:
+            NowPlayingSectionView(store: nowPlaying)
+                .transition(IslandContentStage.transition(reduceMotion: reduceMotion))
         case .calendar:
             CalendarAgendaView(model: calendar, now: clock.now)
         case .shelf:
@@ -299,7 +328,8 @@ private struct IslandPointerTracking: ViewModifier {
         battery: BatteryMonitor(),
         clock: ClockModel(),
         calendar: CalendarModel(),
-        shelf: ShelfStore()
+        shelf: ShelfStore(),
+        nowPlaying: NowPlayingStore(sources: [:])
     )
     .frame(width: 480, height: 220)
     .background(Color.gray)
