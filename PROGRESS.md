@@ -111,5 +111,9 @@ every variant on Mac; build Windows and Linux versions too; run unattended all n
 - [ ] **M12 — Docs, review, morning report.** README platforms section, DEVELOPMENT for cross, fresh
   critic review of both branches, a short report for Ayman, `dod-log`.
 
+## Mac fixes found overnight (fold into M7/M8)
+- `NowPlayingLogic.timeLabel` traps on a huge or non-finite duration (found by the cross oracle with 1e19).
+  An adapter payload with a broken duration would crash the app: clamp and guard non-finite values, add a test.
+
 ## Blockers
 (none yet)
