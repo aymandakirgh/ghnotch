@@ -13,6 +13,8 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 | rustls (ghn-core) | 0.23 | Apache-2.0 OR ISC OR MIT |
 | ring (ghn-core feature `tls-ring`, and tests) | 0.17.14 | Apache-2.0 AND ISC |
 | tokio (ghn-core) | 1.54 | MIT |
+| keyring (ghn-core, Windows and Linux only; pulls windows-native-keyring-store, zbus-secret-service-keyring-store, keyring-core, all MIT OR Apache-2.0, no libdbus) | 4.2.0 | MIT OR Apache-2.0 |
+| unicode-normalization (ghn-core, history duplicate check matches Swift string equality) | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | base64 (ghn-core, tests only) | 0.23 | MIT OR Apache-2.0 |
 | serde, serde_json | 1 | MIT OR Apache-2.0 |
 | libloading (ghn-linux, Linux only) | 0.9.1 | ISC |

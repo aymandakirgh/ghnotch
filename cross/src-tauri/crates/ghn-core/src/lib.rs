@@ -5,7 +5,10 @@ pub mod battery;
 pub mod chat_decoder;
 pub mod dispatcher;
 pub mod display;
+pub mod history;
 pub mod placement;
+pub mod secrets;
+pub mod settings;
 pub mod sse;
 
 /// Crate name, used by the smoke test below and by the About panel later.
