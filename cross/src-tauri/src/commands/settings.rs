@@ -90,6 +90,11 @@ pub fn settings_set(
 
     next.save(&state.path).map_err(|e| e.to_string())?;
     *state.lock() = next.clone();
+    #[cfg(target_os = "linux")]
+    {
+        use tauri::Manager;
+        app.state::<super::media::MediaState>().set_remote_art(next.remote_cover_art);
+    }
     sync_ai(&state, &ai);
     Ok(next)
 }

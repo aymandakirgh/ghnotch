@@ -10,7 +10,7 @@ pub mod tray;
 use std::sync::Mutex;
 use std::time::Duration;
 
-use tauri::http::{header::CONTENT_TYPE, Response};
+use tauri::http::{header::{ACCESS_CONTROL_ALLOW_ORIGIN, CONTENT_TYPE}, Response};
 use tauri::webview::PageLoadEvent;
 use tauri::Manager;
 
@@ -62,9 +62,9 @@ fn art_protocol(
     let uri = request.uri();
     let path = uri.path().trim_matches('/');
     let key = if path.is_empty() { uri.host().unwrap_or_default() } else { path };
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     let found = ctx.app_handle().state::<commands::media::MediaState>().art(key);
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "linux")))]
     let found: Option<(String, Vec<u8>)> = {
         let _ = (&ctx, key);
         None
@@ -72,6 +72,10 @@ fn art_protocol(
     match found {
         Some((content_type, bytes)) => Response::builder()
             .header(CONTENT_TYPE, content_type)
+            // The accent colour is read from the pixels with fetch, which is a cross-origin
+            // request from the webview; without this header the cover shows but the accent
+            // stays white.
+            .header(ACCESS_CONTROL_ALLOW_ORIGIN, "*")
             .body(bytes.into())
             .unwrap_or_else(|_| Response::new(Vec::new().into())),
         None => Response::builder().status(404).body(Vec::new().into()).unwrap_or_else(|_| Response::new(Vec::new().into())),
@@ -91,6 +95,8 @@ pub fn run(strategy: Strategy) {
     builder
         .manage(AppState::new(cli))
         .manage(commands::media::MediaState::default())
+        .manage(commands::ai::AiState::default())
+        .manage(commands::ai::AiConfig::default())
         .register_uri_scheme_protocol("ghn-art", |ctx, request| art_protocol(ctx, request))
         .on_page_load(|webview, payload| {
             if webview.label() != island::LABEL || payload.event() != PageLoadEvent::Finished {
@@ -121,9 +127,24 @@ pub fn run(strategy: Strategy) {
             commands::media::media_next,
             commands::media::media_previous,
             commands::media::media_seek,
+            commands::ai::ai_stream,
+            commands::ai::ai_cancel,
+            commands::history::history_list,
+            commands::history::history_add,
+            commands::history::history_previous,
+            commands::history::history_next,
+            commands::history::history_reset,
+            commands::history::history_clear,
+            commands::settings::settings_get,
+            commands::settings::settings_presets,
+            commands::settings::settings_set,
+            commands::settings::secret_set,
+            commands::settings::secret_clear,
+            commands::settings::secret_status,
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
+            manage_user_data(&handle)?;
             let window = island::create(&handle)?;
             show_island(&handle, &window, strategy);
             tray::build(&handle);
@@ -174,4 +195,29 @@ fn show_island(app: &tauri::AppHandle, window: &tauri::WebviewWindow, strategy: 
 
     island::place(app);
     state.ready.mark_shown();
+}
+
+/// Settings, history and the API key. A `--fake-data` run keeps them in a throwaway folder with
+/// an in-memory key, so a debug run never reads or changes what the user saved.
+fn manage_user_data(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    use ghn_core::secrets::{InMemoryBackend, SecretStore};
+
+    let (config_dir, data_dir) = if app.state::<AppState>().cli.fake_data {
+        let dir = std::env::temp_dir().join(format!("ghn-fake-data-{}", std::process::id()));
+        (dir.clone(), dir)
+    } else {
+        (app.path().app_config_dir()?, app.path().app_data_dir()?)
+    };
+    let settings = if app.state::<AppState>().cli.fake_data {
+        commands::settings::SettingsState::with_secrets(config_dir, SecretStore::new(Box::new(InMemoryBackend::default())))
+    } else {
+        commands::settings::SettingsState::load(config_dir)
+    };
+    let history = commands::history::HistoryState::open(data_dir, settings.current().history_enabled);
+    commands::settings::sync_ai(&settings, &app.state::<commands::ai::AiConfig>());
+    #[cfg(target_os = "linux")]
+    app.state::<commands::media::MediaState>().set_remote_art(settings.current().remote_cover_art);
+    app.manage(settings);
+    app.manage(history);
+    Ok(())
 }

@@ -30,7 +30,7 @@
         "visible": false
       }
     ],
-    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: ghn-art: http://ghn-art.localhost" }
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: ghn-art: http://ghn-art.localhost; connect-src 'self' ipc: http://ipc.localhost ghn-art: http://ghn-art.localhost" }
   },
   "bundle": {
     "active": true,

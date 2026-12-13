@@ -33,8 +33,9 @@ fi
 step "cargo test --workspace"
 cargo test --manifest-path "$manifest" --workspace
 # build.rs skips tauri_build for a Windows target on a non-Windows host when this is set.
+# No default features: the ring TLS provider compiles C, and this Mac has no Windows C headers.
 step "cargo check, Windows target"
-GHN_CROSS_CHECK=1 cargo check --manifest-path "$manifest" --workspace --target x86_64-pc-windows-msvc
+GHN_CROSS_CHECK=1 cargo check --manifest-path "$manifest" --workspace --no-default-features --target x86_64-pc-windows-msvc
 # The app crate needs GTK headers, so only the crates that compile without them are checked.
 step "cargo check, Linux target (ghn-core, ghn-linux)"
 cargo check --manifest-path "$manifest" -p ghn-core -p ghn-linux --target x86_64-unknown-linux-gnu
