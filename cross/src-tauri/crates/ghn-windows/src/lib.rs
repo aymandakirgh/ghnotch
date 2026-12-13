@@ -9,6 +9,7 @@ pub mod a11y;
 pub mod dwm;
 pub mod fullscreen;
 pub mod geom;
+pub mod media;
 pub mod poll;
 pub mod taskbar;
 
