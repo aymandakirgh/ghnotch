@@ -1,0 +1,28 @@
+{
+  "comment": "Targets for tools/layout-check.py. Token values are read from gh-notch/Notch/NotchSpacing.swift once it exists; until then (v0.6 step 3) these values are the targets and the checker says so.",
+  "tokens": {
+    "panelSide": 16,
+    "panelBottom": 24,
+    "section": 12,
+    "header": 8,
+    "islandInset": 12,
+    "flankGap": 12
+  },
+  "settledMs": 1400,
+  "settledAt700": ["hover_in"],
+  "skipSteps": ["press", "release", "pointer_in"],
+  "required": {
+    "open": ["panel.column", "cmd.field", "status.clock", "status.date", "status.batteryText", "status.gear",
+             "divider.0", "cal.header", "shelf.header", "shelf.box"],
+    "np_open": ["panel.column", "np.title", "np.art", "np.bar", "status.clock", "status.date",
+                "status.batteryText", "status.gear", "divider.0"],
+    "hover_in": ["flank.time", "flank.battery"],
+    "retract": ["flank.time", "flank.battery"],
+    "np_start": ["flank.time", "flank.battery", "wing.leading", "wing.trailing"],
+    "np_pause": ["flank.time", "flank.battery", "wing.leading", "wing.trailing"],
+    "np_track": ["flank.time", "flank.battery", "peek.art", "peek.title", "peek.subtitle"],
+    "ai_streaming": ["cmd.fieldIcon", "cmd.fieldText", "cmd.badge", "cmd.answer", "status.date"],
+    "ai_orb": ["flank.time", "flank.battery", "wing.trailing"],
+    "ai_peek": ["peek.art", "peek.title", "peek.subtitle"]
+  }
+}
