@@ -65,3 +65,13 @@ export const controlRadius = 6;
 
 /** Left offset that centres `inner` in `outer`. Lives here so halving is not a literal in components. */
 export const centerOffset = (outer: number, inner: number): number => (outer - inner) / 2;
+
+/** Action buttons of the answer row: copy and stop, each a square hit frame (audit row 5). */
+export const actionHit = 20;
+/** The streamed answer scrolls past this height (audit section 4) and fades its top edge. */
+export const answerWindow = 168;
+export const fadeEdge = scale.s;
+/** Hint chip padding (audit row 14: 8 / 4 stays). */
+export const chip = { h: scale.s, v: scale.xs } as const;
+/** A local result is cut after this many lines (audit section 4). */
+export const localResultLines = 2;

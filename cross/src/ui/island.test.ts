@@ -37,7 +37,8 @@ describe("collapsed pill", () => {
   });
   it("hides the battery when the machine has none", () => {
     const none = render({ initialBattery: NO_BATTERY });
-    expect(none).not.toContain('data-part="battery"');
+    // The stylesheet names the part too, so look for the element itself.
+    expect(none).not.toContain('data-part="battery" style');
     expect(none).toContain('data-part="time"');
   });
   it("follows the locale's hour cycle", () => {

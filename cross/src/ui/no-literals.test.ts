@@ -10,6 +10,12 @@ const FILES = [
   join("ui", "Island.tsx"),
   join("ui", "Collapsed.tsx"),
   join("ui", "Expanded.tsx"),
+  join("ui", "AIAnswer.tsx"),
+  join("ui", "AiIsland.tsx"),
+  join("ui", "AiOrb.tsx"),
+  join("ui", "CommandBar.tsx"),
+  join("ui", "icons.tsx"),
+  join("ui", "useCommandBar.ts"),
   join("battery", "BatteryIndicator.tsx"),
 ];
 

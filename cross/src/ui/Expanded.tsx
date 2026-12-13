@@ -18,9 +18,8 @@ export interface ExpandedProps {
   hourCycle?: HourCycle | undefined;
   battery: BatterySnapshot;
   highContrast: boolean;
-  /** Width of the panel column and the notch band height above it. */
+  /** Width of the panel column. It starts at the island's top: Windows and Linux have no notch to clear. */
   width: number;
-  top: number;
   /** False while collapsed: laid out for measuring, but hidden from sight, pointer and AT. */
   active: boolean;
   slots?: ExpandedSlots;
@@ -39,7 +38,7 @@ const textStyle = (role: TypeRoleName): CSSProperties => ({
  * sections. Spacing is the audit's rhythm: section 12 around a divider, header 8 to its content,
  * bottom 24 to the last baseline, sides 16.
  */
-export function Expanded({ date, locale, hourCycle, battery, highContrast, width, top, active, slots, contentRef }: ExpandedProps) {
+export function Expanded({ date, locale, hourCycle, battery, highContrast, width, active, slots, contentRef }: ExpandedProps) {
   const ink = highContrast ? "CanvasText" : whiteAlpha(palette.level.textPrimary);
   const quiet = highContrast ? "CanvasText" : whiteAlpha(palette.level.textSecondary);
   const faint = highContrast ? "CanvasText" : whiteAlpha(palette.level.textTertiary);
@@ -47,7 +46,7 @@ export function Expanded({ date, locale, hourCycle, battery, highContrast, width
 
   const column: CSSProperties = {
     position: "absolute",
-    top,
+    top: 0,
     insetInline: 0,
     margin: "0 auto",
     width,

@@ -3,7 +3,7 @@
 // ported controller; this file only turns pointer, keyboard and IPC events into its events and its
 // states into motion. Pointer logic is document-wide and rect-based because the window is click-
 // through outside the island and the native side decides who receives events (ARCHITECTURE 1.1).
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { useA11y, type A11yFlags } from "../a11y";
 import type { BatterySnapshot } from "../battery/types";
 import { useBattery } from "../battery/useBattery";
@@ -12,11 +12,32 @@ import type { HourCycle } from "../clock/format";
 import type { Ipc, Rect, Size } from "../ipc";
 import { NotchLayout } from "../layout";
 import { ContentStageMotion, hiddenStage, IslandMotion, shownStage, stageStyle } from "../motion";
-import { COLLAPSED, DEFAULT_EXPANDED_CONTENT_HEIGHT, NotchController, type NotchState } from "../state";
-import { palette, whiteAlpha } from "../tokens";
+import { isNowPlayingPeek, NOW_PLAYING_ACTIVITY_ID } from "../state/nowplaying";
+import { activitySnapshot, useNowPlaying } from "../nowplaying";
+import {
+  AI_ACTIVITY_ID,
+  AI_PEEK_CAPTION,
+  COLLAPSED,
+  DEFAULT_EXPANDED_CONTENT_HEIGHT,
+  isAIAnswerPeek,
+  NotchController,
+  NowPlayingCoordinator,
+  systemClock,
+  type NotchState,
+  type StreamPhase,
+} from "../state";
+import { palette, whiteAlpha, layout as layoutTokens } from "../tokens";
+import { AiActivity, AiPeek } from "./AiIsland";
+import { CommandBar } from "./CommandBar";
 import { Collapsed } from "./Collapsed";
 import { Expanded, type ExpandedSlots } from "./Expanded";
-import { centerOffset, hairline } from "./spacing.provisional";
+import { KEYFRAMES } from "./keyframes";
+import { textWidth } from "./measure";
+import { NowPlayingActivity } from "./NowPlayingActivity";
+import { NowPlayingCard } from "./NowPlayingCard";
+import { NowPlayingPeek } from "./NowPlayingPeek";
+import { centerOffset, hairline, symbolSize } from "./spacing.provisional";
+import { useCommandBarModel } from "./useCommandBar";
 
 export interface IslandProps {
   ipc: Ipc;
@@ -30,10 +51,18 @@ export interface IslandProps {
   initialA11y?: A11yFlags;
   /** Work area of the display; read from the shell when absent. */
   workArea?: Size;
+  /** `--hold peek-ai`: type and submit this at start, so the answer is there before the peek shows it. */
+  seedPrompt?: string;
+  /** Replaces the command bar and Now Playing sections (tests). */
   slots?: ExpandedSlots;
 }
 
 const systemNow = (): Date => new Date();
+const noSubscription = (): (() => void) => () => undefined;
+const noSnapshot = (): null => null;
+
+/** The view-model has more phases than the island machine; a stopped answer is idle for it. */
+const islandPhase = (kind: string): StreamPhase => (kind === "cancelled" ? "idle" : (kind as StreamPhase));
 const GRADIENT_ID = "island-stroke";
 
 const screenWorkArea = (): Size =>
@@ -45,7 +74,7 @@ const union = (a: Rect, b: Rect): Rect => {
   return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
 };
 
-export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, initialBattery, initialA11y, workArea, slots }: IslandProps) {
+export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, initialBattery, initialA11y, workArea, slots, seedPrompt }: IslandProps) {
   const a11y = useA11y(ipc, initialA11y);
   const battery = useBattery(ipc, initialBattery);
   const date = useClock(now);
@@ -69,14 +98,32 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
 
   const panel = layout.panelFrame();
   const expanded = state.kind === "expanded";
-  const sizeOptions = { contentHeight };
+  const { vm, settings } = useCommandBarModel(ipc, locale, now, expanded);
+  const vmRef = useRef(vm);
+  vmRef.current = vm;
+  const answer = useSyncExternalStore(vm?.subscribe ?? noSubscription, vm?.getSnapshot ?? noSnapshot, noSnapshot);
 
   const lastSent = useRef<string>("");
+  const lastRect = useRef<Rect | null>(null);
   const [controller] = useState(() => {
     const created = new NotchController({ onStateChange: setState });
     if (initialState) created.state = initialState;
     return created;
   });
+  // `--hold peek-*` shows the peek as it is; the coordinator would turn it into the resting activity.
+  const held = initialState?.kind === "peek";
+  const [coordinator] = useState(() => new NowPlayingCoordinator(systemClock, () => [controller]));
+  const np = useNowPlaying(ipc.media, { allowRemoteArt: settings.remoteCoverArt, onSnapshot: (snapshot) => !held && coordinator.update(snapshot) });
+  useEffect(() => () => coordinator.stop(), [coordinator]);
+  const peekText = useMemo(() => {
+    if (state.kind !== "peek") return 0;
+    if (isAIAnswerPeek(state.id)) {
+      return Math.max(textWidth(answer?.answerFirstLine ?? "", "label"), textWidth(AI_PEEK_CAPTION, "micro"));
+    }
+    if (isNowPlayingPeek(state.id) && np.state) return Math.max(textWidth(np.state.title, "label"), textWidth(np.state.artist, "micro"));
+    return 0;
+  }, [state, answer?.answerFirstLine, np.state?.title, np.state?.artist]);
+  const sizeOptions = { contentHeight, peekTextWidth: peekText };
 
   const [motion] = useState(() => {
     const placeHit = (rect: Rect): void => {
@@ -108,6 +155,7 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
   // The shell hears the union of start and end while moving and the end rect when settled; the
   // same value twice in a row is dropped.
   const report = (rect: Rect): void => {
+    lastRect.current = rect;
     const key = `${rect.x}|${rect.y}|${rect.width}|${rect.height}|${controller.isExpanded}|${controller.pinned}`;
     if (key === lastSent.current) return;
     lastSent.current = key;
@@ -140,8 +188,11 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
     const element = measureRef.current;
     if (!element || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => {
-      controller.expandedContentHeight = element.offsetHeight;
-      setContentHeight(element.offsetHeight);
+      // The column starts at the island's top, but the layout adds the pill's height to the
+      // content: give it only the part that sits below the pill.
+      const below = Math.max(0, element.offsetHeight - layoutRef.current.notchHeight);
+      controller.expandedContentHeight = below;
+      setContentHeight(below);
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -169,7 +220,46 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
     wasExpanded.current = expanded;
     // `state` identity changes only on a real transition; the rest are layout inputs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, contentHeight, layout]);
+  }, [state, contentHeight, layout, peekText]);
+
+  // The keyframes live in the document head, outside the island's own boxes.
+  useEffect(() => {
+    const style = document.createElement("style");
+    style.dataset.ghn = "keyframes";
+    style.textContent = KEYFRAMES;
+    document.head.append(style);
+    return () => style.remove();
+  }, []);
+  // The command bar drives the pin and the island's activity and answer peek.
+  const seedStarted = useRef(false);
+  const seeding = useRef(seedPrompt !== undefined);
+  const [seeded, setSeeded] = useState(seedPrompt === undefined);
+  useEffect(() => {
+    if (!vm || seedPrompt === undefined || seeded || seedStarted.current) return;
+    seedStarted.current = true;
+    vm.setInput(seedPrompt);
+    void vm.submit().then(() => {
+      seeding.current = false;
+      setSeeded(true);
+    });
+  }, [vm, seedPrompt, seeded]);
+  useEffect(() => {
+    if (!answer || seeding.current) return;
+    controller.setCommandBar({ phase: islandPhase(answer.phase.kind), hasInput: answer.input !== "", hasResult: answer.result !== null });
+    // The pin travels with the rect; a pin that changes while nothing moves is sent on its own.
+    if (lastRect.current) reportRef.current(lastRect.current);
+  }, [answer?.phase.kind, answer?.input, answer?.result, controller, seeded]);
+  // Closing the panel clears what was typed, unless an answer is still on its way.
+  const wasOpen = useRef(expanded);
+  useEffect(() => {
+    if (wasOpen.current && !expanded) vmRef.current?.collapse();
+    wasOpen.current = expanded;
+  }, [expanded]);
+  // The first painted frame is the CI's "ready".
+  useEffect(() => {
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => void ipc.appReady().catch(() => undefined)));
+    return () => cancelAnimationFrame(id);
+  }, [ipc]);
 
   // Focus is requested only by a click and given back on collapse.
   const hadFocus = useRef(false);
@@ -192,7 +282,15 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
     };
     const take = (): void => {
       hadFocus.current = true;
-      void ipc.setFocusable(true).then(() => requestAnimationFrame(() => measureRef.current?.focus({ preventScroll: true }))).catch(() => undefined);
+      void ipc
+        .setFocusable(true)
+        .then(() =>
+          requestAnimationFrame(() => {
+            const field = measureRef.current?.querySelector<HTMLInputElement>('[data-part="command-input"]');
+            (field ?? measureRef.current)?.focus({ preventScroll: true });
+          }),
+        )
+        .catch(() => undefined);
     };
     const onMove = (event: PointerEvent): void => {
       const now = isInside(event.clientX, event.clientY);
@@ -215,7 +313,9 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
       }
     };
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") controller.pressEscape();
+      if (event.key !== "Escape") return;
+      // First Esc stops a running answer and leaves the panel open; the next one closes it.
+      if (controller.pressEscape() === "cancelStream") vmRef.current?.cancelStream();
     };
     const onBlur = (): void => {
       if (!hadFocus.current) return;
@@ -257,6 +357,32 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
   const fill = highContrast ? "Canvas" : "black";
   const stroke = highContrast ? "ButtonText" : `url(#${GRADIENT_ID})`;
   const stageNow = expanded ? shownStage : hiddenStage;
+  const target = layout.islandSize(state, sizeOptions);
+  const band = layout.notchHeight;
+  const sections: ExpandedSlots = {
+    commandBar: (
+      <CommandBar
+        vm={vm}
+        endpointSet={settings.endpoint.baseURL.trim() !== ""}
+        highContrast={highContrast}
+        reduceMotion={a11y.reduceMotion}
+        onOpenSettings={() => void ipc.openSettings().catch(() => undefined)}
+      />
+    ),
+    ...(np.state ? { nowPlaying: <NowPlayingCard controller={np} highContrast={highContrast} reduceMotion={a11y.reduceMotion} /> } : {}),
+    ...slots,
+  };
+  // What the collapsed island shows besides time and battery: music, the AI orb, or a peek row.
+  let transient: ReactNode = null;
+  if (state.kind === "activity" && state.id === NOW_PLAYING_ACTIVITY_ID) {
+    transient = <NowPlayingActivity controller={np} height={band} highContrast={highContrast} reduceMotion={a11y.reduceMotion} />;
+  } else if (state.kind === "activity" && state.id === AI_ACTIVITY_ID) {
+    transient = <AiActivity height={band} pulse={answer?.chunkCount ?? 0} orbSize={symbolSize.prominent} highContrast={highContrast} reduceMotion={a11y.reduceMotion} />;
+  } else if (state.kind === "peek" && isNowPlayingPeek(state.id)) {
+    transient = <NowPlayingPeek controller={np} bandHeight={band} highContrast={highContrast} reduceMotion={a11y.reduceMotion} />;
+  } else if (state.kind === "peek" && isAIAnswerPeek(state.id)) {
+    transient = <AiPeek bandHeight={band} firstLine={answer?.answerFirstLine ?? ""} highContrast={highContrast} reduceMotion={a11y.reduceMotion} />;
+  }
 
   return (
     <div data-island={state.kind} style={{ position: "fixed", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
@@ -282,6 +408,14 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
             width={layout.notchWidth()}
             height={layout.notchHeight}
           />
+          {transient ? (
+            <div
+              data-part="transient"
+              style={{ position: "absolute", top: 0, insetInline: 0, margin: "0 auto", width: target.width, height: target.height, pointerEvents: "none" }}
+            >
+              {transient}
+            </div>
+          ) : null}
           <div ref={stageRef} style={{ position: "absolute", inset: 0, ...stageStyle(stageNow) }}>
             <Expanded
               date={date}
@@ -290,10 +424,9 @@ export function Island({ ipc, locale, hourCycle, now = systemNow, initialState, 
               battery={battery}
               highContrast={highContrast}
               width={layout.islandSize({ kind: "expanded" }, sizeOptions).width}
-              top={layout.notchHeight}
               active={expanded}
               contentRef={measureRef}
-              {...(slots ? { slots } : {})}
+              slots={sections}
             />
           </div>
         </div>
