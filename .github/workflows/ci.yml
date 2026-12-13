@@ -32,6 +32,8 @@ jobs:
         run: swiftlint --reporter github-actions-logging
 
       - name: Build & test
+        # A hung test once held a runner for 3 h; a normal run takes about 3 min.
+        timeout-minutes: 25
         run: |
           set -o pipefail
           xcodebuild test \
