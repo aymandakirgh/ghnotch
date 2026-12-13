@@ -35,7 +35,7 @@ final class SnapshotRecorder {
     static let aiHeldInstants = [1500, 1900, 3000]
 
     /// `--snapshot-renderer` skips `cacheDisplay` and uses `ImageRenderer`, to compare the two.
-    private static let forceRenderer = CommandLine.arguments.contains("--snapshot-renderer")
+    static let forceRenderer = CommandLine.arguments.contains("--snapshot-renderer")
 
     private let directory: URL
     private let panel: () -> NSWindow?
@@ -124,14 +124,14 @@ final class SnapshotRecorder {
     // MARK: Rendering
 
     /// The hosting view drawn through AppKit at the backing scale (2x on a Retina panel).
-    private static func cacheDisplay(_ view: NSView) -> NSBitmapImageRep? {
+    static func cacheDisplay(_ view: NSView) -> NSBitmapImageRep? {
         guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
         view.cacheDisplay(in: view.bounds, to: rep)
         return rep
     }
 
     /// SwiftUI root rendered on its own, at 2x.
-    private static func render(_ root: AnyView, size: CGSize) -> NSBitmapImageRep? {
+    static func render(_ root: AnyView, size: CGSize) -> NSBitmapImageRep? {
         let renderer = ImageRenderer(content: root.frame(width: size.width, height: size.height))
         renderer.scale = 2
         guard let image = renderer.cgImage else { return nil }

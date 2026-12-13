@@ -31,7 +31,8 @@ enum DemoAI {
     // MARK: Launch arguments
 
     @MainActor static var isDemoRun: Bool {
-        CommandLine.arguments.contains("--demo-ai") || (DemoDriver.holdStep?.hasPrefix("ai_") ?? false)
+        CommandLine.arguments.contains("--demo-ai") || DemoReel.isRequested
+            || (DemoDriver.holdStep?.hasPrefix("ai_") ?? false)
     }
 
     /// The text after `--ai-query`, if any.
@@ -52,10 +53,11 @@ enum DemoAI {
         let settings = SettingsStore(defaults: defaults, secrets: InMemorySecretStore())
         settings.endpoint = AIEndpoint(baseURL: "http://demo.invalid/v1", model: "demo")
         settings.persistHistory = false
+        let fast = DemoReel.isRequested ? DemoReel.chunkInterval : chunkInterval
         let dispatcher = FakeStreamingDispatcher(
             text: answer,
             thinkSeconds: hold == "ai_thinking" ? .infinity : thinkSeconds,
-            chunkInterval: hold == "ai_orb" ? slowChunkInterval : chunkInterval
+            chunkInterval: hold == "ai_orb" ? slowChunkInterval : fast
         )
         return CommandBarViewModel(settings: settings, dispatcher: dispatcher)
     }

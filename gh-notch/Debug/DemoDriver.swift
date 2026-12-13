@@ -29,7 +29,8 @@ import AppKit
 final class DemoDriver {
 
     static var isRequested: Bool {
-        CommandLine.arguments.contains("--demo") || CommandLine.arguments.contains("--demo-ai") || holdStep != nil
+        CommandLine.arguments.contains("--demo") || CommandLine.arguments.contains("--demo-ai")
+            || DemoReel.isRequested || holdStep != nil
     }
 
     /// The step named after `--demo-hold`, if any.

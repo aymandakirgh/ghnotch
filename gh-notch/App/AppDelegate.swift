@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var terminationSignals: [DispatchSourceSignal] = []
     #if DEBUG
     private var demoDriver: DemoDriver?
+    private var demoReel: DemoReel?
     #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -65,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                 )
             }
+            if startReel(manager: manager, viewModel: viewModel, music: demoMusic) { return }
             let driver = DemoDriver(
                 viewModel: viewModel, nowPlaying: demoMusic, commandBar: manager.debugCommandBar, recorder: recorder
             )
@@ -75,6 +77,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     #if DEBUG
+    /// `--demo-reel` replaces the step script; returns whether it started.
+    private func startReel(manager: PanelManager, viewModel: NotchViewModel, music: DemoNowPlayingSource) -> Bool {
+        guard DemoReel.isRequested else { return false }
+        let reel = DemoReel(viewModel: viewModel, nowPlaying: music, commandBar: manager.debugCommandBar,
+                            panel: { [weak manager] in manager?.debugPanel })
+        reel.start()
+        demoReel = reel
+        return true
+    }
+
     /// The command bar each panel gets: scripted for `--demo-ai`, over the real dispatcher (no
     /// Keychain) for `--ai-query`, the normal one otherwise.
     private static func debugCommandBarFactory() -> @MainActor () -> CommandBarViewModel {
