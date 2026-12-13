@@ -3,9 +3,12 @@ import AppKit
 import XCTest
 
 /// A decoder that finishes only when the test says so, to force the order results arrive in.
+/// A release that lands before the decode has started opens the gate in advance: without that,
+/// the decode would wait forever and `artworkSettled()` hung CI for three hours.
 private final class GatedDecoder: ArtworkDecoding, @unchecked Sendable {
     private let lock = NSLock()
     private var gates: [UInt8: CheckedContinuation<Void, Never>] = [:]
+    private var opened: Set<UInt8> = []
     private var started: [UInt8] = []
     private var onMainThread: [Bool] = []
 
@@ -16,7 +19,12 @@ private final class GatedDecoder: ArtworkDecoding, @unchecked Sendable {
             onMainThread.append(Thread.isMainThread)
         }
         await withCheckedContinuation { continuation in
-            lock.withLock { gates[id] = continuation }
+            let openAlready = lock.withLock { () -> Bool in
+                if opened.remove(id) != nil { return true }
+                gates[id] = continuation
+                return false
+            }
+            if openAlready { continuation.resume() }
         }
         return DecodedArtwork(image: nil, accent: ArtworkRGB(red: Double(id) / 255, green: 0, blue: 0))
     }
@@ -27,7 +35,11 @@ private final class GatedDecoder: ArtworkDecoding, @unchecked Sendable {
     func isWaiting(_ id: UInt8) -> Bool { lock.withLock { gates[id] != nil } }
 
     func release(_ id: UInt8) {
-        let gate = lock.withLock { gates.removeValue(forKey: id) }
+        let gate = lock.withLock { () -> CheckedContinuation<Void, Never>? in
+            if let gate = gates.removeValue(forKey: id) { return gate }
+            opened.insert(id)
+            return nil
+        }
         gate?.resume()
     }
 }
@@ -94,6 +106,7 @@ final class ArtworkDecoderTests: XCTestCase {
         XCTAssertNotNil(store.accent)
         store.apply(state(art: 2, title: "Next"))
         XCTAssertNil(store.accent)
+        await waitUntil { decoder.isWaiting(2) }
         decoder.release(2)
         await store.artworkSettled()
     }
