@@ -67,8 +67,20 @@ xcrun swiftc \
   -o "$OUT" \
   $(find gh-notch -name '*.swift' | sort)
 
-# --- Sign (ad hoc) -----------------------------------------------------------
+# --- Now playing adapter (best effort) ----------------------------------------
+# Skipped builds still work: the app falls back to the AppleScript source.
 cd - >/dev/null
+tools/build-adapter.sh
+ADAPTER_DEST="$APP/Contents/Resources/MediaRemoteAdapter"
+if [ -d build/adapter/MediaRemoteAdapter.framework ] && [ -f build/adapter/mediaremote-adapter.pl ]; then
+  mkdir -p "$ADAPTER_DEST"
+  ditto build/adapter/MediaRemoteAdapter.framework "$ADAPTER_DEST/MediaRemoteAdapter.framework"
+  cp build/adapter/mediaremote-adapter.pl "$ADAPTER_DEST/mediaremote-adapter.pl"
+  # Inner code first: the app signature seals whatever is already inside Resources.
+  codesign -s - --force "$ADAPTER_DEST/MediaRemoteAdapter.framework"
+fi
+
+# --- Sign (ad hoc) -----------------------------------------------------------
 ENT="gh-notch/Resources/gh-notch.entitlements"
 if [ -f "$ENT" ]; then
   codesign -s - --force --entitlements "$ENT" "$APP"
