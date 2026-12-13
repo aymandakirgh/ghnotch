@@ -21,6 +21,8 @@ struct NotchView: View {
 
     @State private var gearHover = false
     @State private var hoverTask: Task<Void, Never>?
+    @State private var fillVisible = true
+    @State private var fillTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let settings = AppSettingsStore.shared
 
@@ -31,7 +33,7 @@ struct NotchView: View {
             // thing that changes per state, so a retarget mid-flight keeps its velocity.
             IslandShell(
                 geometry: geometry,
-                fillOpacity: shellFillOpacity,
+                fillVisible: fillVisible,
                 strokeOpacity: viewModel.state == .expanded ? 1 : 0,
                 shadowOpacity: viewModel.shadowStrength
             )
@@ -44,6 +46,11 @@ struct NotchView: View {
         }
         .modifier(IslandScaleEffect(scale: viewModel.islandScale))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onAppear { setFill(fillTarget) }
+        .onChange(of: peekText, initial: true) { _, text in
+            viewModel.peekTextWidth = PeekTextMeasure.width(title: text.title, artist: text.artist)
+        }
+        .onChange(of: fillTarget) { _, target in applyFill(target) }
         .onChange(of: commandBar.shouldStayOpen) { _, active in
             viewModel.setPin(.commandBar, active)
         }
@@ -55,11 +62,6 @@ struct NotchView: View {
             // A drag-out session swallows the mouse-up; do not leave the island pressed.
             if active { viewModel.setPressed(false) }
         }
-    }
-
-    /// The collapsed island is invisible when blended into the menu bar.
-    private var shellFillOpacity: Double {
-        viewModel.state == .collapsed && settings.blendCollapsed ? 0 : 1
     }
 
     @ViewBuilder
@@ -88,7 +90,7 @@ struct NotchView: View {
                 Text(clock.timeText)
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(.white)
+                    .foregroundStyle(NotchPalette.textPrimary)
             }
             .contentShape(Rectangle())
             .onTapGesture { viewModel.handle(.tap) }
@@ -138,7 +140,7 @@ struct NotchView: View {
             Text("\(battery.snapshot.percent)%")
                 .font(.system(size: 13, weight: .medium, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(.white)
+                .foregroundStyle(NotchPalette.textPrimary)
         }
     }
 
@@ -159,7 +161,7 @@ struct NotchView: View {
         let snapshot = battery.snapshot
         if snapshot.isCharging || snapshot.isPluggedIn { return .green }
         if snapshot.hasBattery && snapshot.percent <= 10 { return .red }
-        return .white
+        return NotchPalette.textPrimary
     }
 
     // MARK: - Transients: a small island dipping below the notch
@@ -189,12 +191,16 @@ struct NotchView: View {
             NowPlayingActivityView(store: nowPlaying, notchWidth: notchWidth, wingWidth: wing, bandHeight: band)
                 .transition(.opacity)
         case .peek(let content) where content.isNowPlaying:
-            NowPlayingPeekView(store: nowPlaying, notchWidth: notchWidth, wingWidth: wing, bandHeight: band)
-                .transition(.opacity)
+            NowPlayingPeekView(
+                store: nowPlaying,
+                bandHeight: band,
+                metrics: (viewModel.layout?.metrics ?? .standard)
+            )
+            .transition(.opacity)
         default:
             Image(systemName: transientSymbol)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(NotchPalette.textPrimary)
                 .frame(width: size.width, height: size.height, alignment: .bottom)
                 .transition(.opacity)
         }
@@ -247,7 +253,7 @@ struct NotchView: View {
             ForEach(sections) { section in
                 sectionBody(section)
                 if section != sections.last {
-                    Divider().overlay(Color.white.opacity(0.08))
+                    Divider().overlay(NotchPalette.hairline)
                 }
             }
         }
@@ -290,7 +296,7 @@ struct NotchView: View {
             SettingsLink {
                 Image(systemName: "gearshape")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(gearHover ? Color.primary : Color.secondary)
+                    .foregroundStyle(gearHover ? NotchPalette.textPrimary : NotchPalette.textSecondary)
                     .scaleEffect(gearHover ? 1.1 : 1.0)
             }
             .buttonStyle(.plain)
@@ -299,6 +305,51 @@ struct NotchView: View {
             .help("Settings")
         }
     }
+}
+
+// MARK: - Island fill and peek sizing
+
+extension NotchView {
+    /// The track text the peek island is sized to.
+    private var peekText: PeekText {
+        PeekText(title: nowPlaying.state.title, artist: nowPlaying.state.artist)
+    }
+
+    /// Whether the fill should be drawn now (see `IslandFill`).
+    private var fillTarget: Bool {
+        IslandFill.isVisible(
+            state: viewModel.state,
+            hasNotch: viewModel.geometry?.hasNotch ?? false,
+            blendCollapsed: settings.blendCollapsed
+        )
+    }
+
+    /// Showing is immediate, hiding waits for the island to finish closing. Both happen
+    /// outside any animation: the fill is opaque or absent, never half there.
+    private func applyFill(_ target: Bool) {
+        fillTask?.cancel()
+        fillTask = nil
+        guard !target else {
+            setFill(true)
+            return
+        }
+        fillTask = Task {
+            try? await Task.sleep(nanoseconds: UInt64(IslandFill.hideDelay * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            setFill(false)
+        }
+    }
+
+    private func setFill(_ value: Bool) {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { fillVisible = value }
+    }
+}
+
+private struct PeekText: Equatable {
+    let title: String?
+    let artist: String?
 }
 
 /// Hover and press tracking for a non-collapsed island: feeds the view model, which

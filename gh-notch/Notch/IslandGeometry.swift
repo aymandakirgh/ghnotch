@@ -139,8 +139,11 @@ extension NotchLayout {
     func islandGeometry(
         for state: NotchState,
         override: CGFloat? = nil,
-        contentHeight: CGFloat = 0
+        contentHeight: CGFloat = 0,
+        peekTextWidth: CGFloat = 0
     ) -> IslandGeometry {
-        .make(for: state, size: islandSize(for: state, override: override, contentHeight: contentHeight))
+        .make(for: state, size: islandSize(
+            for: state, override: override, contentHeight: contentHeight, peekTextWidth: peekTextWidth
+        ))
     }
 }

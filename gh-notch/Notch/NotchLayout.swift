@@ -30,6 +30,18 @@ struct NotchLayout: Equatable {
         var activityWingWidth: CGFloat = 56
         /// Wing width of a peek: art on one side, a two-line title on the other.
         var peekWingWidth: CGFloat = 108
+        /// Track-change peek: a content row below the notch band, height of that row.
+        var peekRowHeight: CGFloat = 46
+        /// Narrowest peek island: the notch plus this much on each side.
+        var peekMinWing: CGFloat = 24
+        /// Widest peek island; long titles scroll as a marquee instead of growing it.
+        var peekMaxWidth: CGFloat = 300
+        /// Horizontal inset of the peek row's content.
+        var peekInset: CGFloat = 16
+        /// Side of the art tile in the peek row.
+        var peekArtSize: CGFloat = 28
+        /// Space between the art tile and the title column.
+        var peekArtGap: CGFloat = 10
         /// How far a transient island dips below the notch bottom edge.
         var transientExtraHeight: CGFloat = 8
 
@@ -87,7 +99,8 @@ struct NotchLayout: Equatable {
     func islandSize(
         for state: NotchState,
         override: CGFloat? = nil,
-        contentHeight: CGFloat = 0
+        contentHeight: CGFloat = 0,
+        peekTextWidth: CGFloat = 0
     ) -> CGSize {
         let notchWidth = notchWidth(override: override)
         let panelWidth = panelFrame(override: override).width
@@ -95,6 +108,8 @@ struct NotchLayout: Equatable {
         switch state {
         case .collapsed:
             return CGSize(width: notchWidth, height: geometry.notchHeight)
+        case .peek(let content) where content.isNowPlaying:
+            return nowPlayingPeekSize(textWidth: peekTextWidth, override: override)
         case .peek, .hud, .activity:
             let width = min(notchWidth + 2 * wingWidth(for: state), panelWidth)
             return CGSize(width: width,
@@ -104,6 +119,21 @@ struct NotchLayout: Equatable {
             let clamped = min(sanitizedContentHeight(contentHeight), maxExpandedContentHeight)
             return CGSize(width: width, height: geometry.notchHeight + clamped)
         }
+    }
+
+    /// The track-change peek: the notch band on top and a row below it (art tile, then a
+    /// title over artist column). Width hugs that row, never narrower than the notch plus
+    /// `peekMinWing` on each side, never wider than `peekMaxWidth` or the panel, and always
+    /// centred on the notch. `textWidth` is the natural width of the longer text line.
+    func nowPlayingPeekSize(textWidth: CGFloat, override: CGFloat? = nil) -> CGSize {
+        let notchWidth = notchWidth(override: override)
+        let panelWidth = panelFrame(override: override).width
+        let text = textWidth.isFinite ? max(0, textWidth) : 0
+        let content = 2 * metrics.peekInset + metrics.peekArtSize + metrics.peekArtGap + text
+        let lowest = min(notchWidth + 2 * metrics.peekMinWing, panelWidth)
+        let highest = max(lowest, min(metrics.peekMaxWidth, panelWidth))
+        return CGSize(width: min(max(content, lowest), highest),
+                      height: geometry.notchHeight + metrics.peekRowHeight)
     }
 
     /// Width of each wing of a transient island.

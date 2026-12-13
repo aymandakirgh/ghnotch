@@ -35,6 +35,10 @@ final class NotchViewModel {
     /// Starts at a sane default so the first expansion isn't a zero-height flash.
     var expandedContentHeight: CGFloat = 360
 
+    /// Natural width of the track-change peek's longer text line, reported by the view
+    /// (it knows the track); sizes the peek island and its hit rect.
+    var peekTextWidth: CGFloat = 0
+
     /// Whether the pointer is over the (non-collapsed) island. Set by the view's hover
     /// tracking, or by the DEBUG demo driver.
     private(set) var pointerInside = false
@@ -127,7 +131,8 @@ final class NotchViewModel {
         return layout.islandSize(
             for: state,
             override: notchWidthOverride,
-            contentHeight: expandedContentHeight
+            contentHeight: expandedContentHeight,
+            peekTextWidth: peekTextWidth
         )
     }
 
@@ -139,7 +144,8 @@ final class NotchViewModel {
         return layout.islandGeometry(
             for: state,
             override: notchWidthOverride,
-            contentHeight: expandedContentHeight
+            contentHeight: expandedContentHeight,
+            peekTextWidth: peekTextWidth
         )
     }
 

@@ -157,10 +157,12 @@ struct IslandShape: Shape {
 
 /// The island's black body: fill, a soft hover shadow and a hairline that fades in from
 /// transparent at the top to about 10 % white at the bottom, on the expanded island only.
+/// The fill is fully opaque whenever it is drawn: `fillVisible` is a switch the caller flips
+/// outside any animation, never a fade (a fading fill reads as a grey, see-through box).
 struct IslandShell: View {
     let geometry: IslandGeometry
-    /// 0 hides the fill (collapsed island blended into the menu bar).
-    let fillOpacity: Double
+    /// `false` hides the fill (collapsed island blended into the menu bar on a notchless display).
+    let fillVisible: Bool
     /// 1 on the expanded island, 0 otherwise.
     let strokeOpacity: Double
     /// 0...1 hover shadow strength.
@@ -172,12 +174,12 @@ struct IslandShell: View {
             let endY = proxy.size.height > 0 ? min(1, geometry.height / proxy.size.height) : 1
             ZStack {
                 IslandShape(geometry: geometry, logsFrames: true)
-                    .fill(Color.black.opacity(fillOpacity))
-                    .shadow(color: .black.opacity(0.38 * shadowOpacity), radius: 14, x: 0, y: 6)
+                    .fill(Color.black.opacity(fillVisible ? 1 : 0))
+                    .shadow(color: NotchPalette.shadow(strength: shadowOpacity), radius: 14, x: 0, y: 6)
                 IslandShape(geometry: geometry)
                     .stroke(
                         LinearGradient(
-                            colors: [.white.opacity(0), .white.opacity(0.10)],
+                            colors: NotchPalette.islandStroke,
                             startPoint: .top,
                             endPoint: UnitPoint(x: 0.5, y: endY)
                         ),
@@ -188,4 +190,18 @@ struct IslandShell: View {
         }
         .allowsHitTesting(false)
     }
+}
+
+/// When the island's black fill is drawn. On a notched Mac the collapsed island is the
+/// hardware notch rect, so black behind the camera housing is invisible and always drawn.
+/// A notchless display shows nothing while collapsed (unless the user turned blending
+/// off) and the fill appears, fully opaque, as soon as the island opens.
+enum IslandFill {
+    static func isVisible(state: NotchState, hasNotch: Bool, blendCollapsed: Bool) -> Bool {
+        state != .collapsed || hasNotch || !blendCollapsed
+    }
+
+    /// How long a closing island keeps its fill on a notchless display, so the shape
+    /// finishes shrinking before it disappears.
+    static let hideDelay: TimeInterval = 0.6
 }
