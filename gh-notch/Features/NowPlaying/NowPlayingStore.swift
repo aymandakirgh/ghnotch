@@ -33,14 +33,20 @@ final class NowPlayingStore {
     @ObservationIgnored private var subscription: Task<Void, Never>?
     @ObservationIgnored private var captureDate: Date
     @ObservationIgnored private var decodedArtworkData: Data?
+    @ObservationIgnored private let artworkDecoder: any ArtworkDecoding
+    @ObservationIgnored private var artworkTask: Task<Void, Never>?
+    /// Bumped for every new cover, so a decode that finishes after the track moved on is dropped.
+    @ObservationIgnored private var artworkGeneration = 0
 
     init(
         sources: [NowPlayingBackend: any NowPlayingControllableSource],
         osVersion: (major: Int, minor: Int) = NowPlayingStore.currentOSVersion(),
         barCount: Int = 5,
-        now: @escaping () -> Date = MotionClock.now
+        now: @escaping () -> Date = MotionClock.now,
+        artworkDecoder: any ArtworkDecoding = CachedArtworkDecoder()
     ) {
         self.sources = sources
+        self.artworkDecoder = artworkDecoder
         self.osVersion = osVersion
         self.barCount = max(0, barCount)
         self.now = now
@@ -126,9 +132,33 @@ final class NowPlayingStore {
         captureDate = now()
         if next.artworkData != decodedArtworkData {
             decodedArtworkData = next.artworkData
-            artwork = next.artworkData.flatMap { NSImage(data: $0) }
-            accent = next.artworkData.flatMap { ArtworkColor.accent(from: $0) }
+            refreshArtwork(next.artworkData)
         }
+    }
+
+    /// A new cover is decoded off the main actor (the decode costs up to 20 ms, which is a
+    /// dropped frame in the peek's opening spring). The old cover is cleared at once, so the
+    /// new title never sits beside the previous track's art, and the result is applied only if
+    /// no newer cover replaced it meanwhile.
+    private func refreshArtwork(_ data: Data?) {
+        artworkTask?.cancel()
+        artworkTask = nil
+        artworkGeneration += 1
+        artwork = nil
+        accent = nil
+        guard let data else { return }
+        let generation = artworkGeneration
+        artworkTask = Task { [weak self, artworkDecoder] in
+            let decoded = await artworkDecoder.decode(data)
+            guard let self, !Task.isCancelled, generation == self.artworkGeneration else { return }
+            self.artwork = decoded.image
+            self.accent = decoded.accent
+        }
+    }
+
+    /// Resolves once the cover being decoded (if any) is applied or dropped. A test hook.
+    func artworkSettled() async {
+        await artworkTask?.value
     }
 
     /// Playback position at `date`, extrapolated from the last update.
