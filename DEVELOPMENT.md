@@ -76,7 +76,8 @@ These exist only in DEBUG builds, which is what `build-local.sh` makes.
 | `--demo-reel` | Plays the script used for the README demo video. |
 | `--demo-hold <step>` | Runs the script up to that step and leaves the island on screen, for looking at a settled state. |
 | `--snapshot <dir>` | With `--demo` or `--demo-hold`, writes PNGs of the panel's own views (no Screen Recording permission needed). |
-| `--record` | Records the run for the demo reel. Screen capture needs the Screen & System Audio Recording permission for the terminal you launch it from. |
+| `--record <dir> [--fps N]` | Renders the run frame by frame into `<dir>` through `cacheDisplay`, for the demo reel. It needs no Screen Recording permission. |
+| `--time-scale <factor>` | DEBUG only. Slows animations and demo timers by the factor, so a recording can show the motion. |
 
 `GHNOTCH_MOTION_LOG=<path>` writes a JSONL motion log: one line per shape frame `{t, ch, v}` and one per demo event `{t, ev}`. The gates read it.
 

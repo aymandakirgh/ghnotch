@@ -16,6 +16,10 @@ The motion rework and the first live media surface. The island now moves on one 
 - Streaming AI bar: answers arrive token by token over SSE (with a plain JSON fallback), a thinking sweep runs until the first token, and the answer text grows in the panel as it streams. If you collapse the panel mid-answer, the island shows an orb while the answer runs, and when the answer finishes the island peeks its first line.
 - Command history: Up and Down in the command bar walk the last 50 queries. Duplicates and blank entries are skipped and the draft you were typing is kept. A Settings toggle turns persistence off, which also clears the stored copy.
 - Developer tooling: `tools/build-local.sh` builds and runs the app with Command Line Tools only. A DEBUG motion log (`GHNOTCH_MOTION_LOG`) feeds `tools/motion-gate.sh`, which measures overshoot and settle time from the running build, and `tools/motion-check.sh`, which proves the spring constants analytically. `tools/visual-gate.sh` renders the panel's own views to PNG and runs pixel checks over them. `tools/ci-green.sh` reports whether CI is green for HEAD. A scripted demo (`--demo`, `--demo-ai`, `--demo-reel`) drives the real state machine, and `tools/render-reel.sh` turns it into the demo video. See DEVELOPMENT.md.
+- Privacy: turning the history toggle off now drops the in-memory history as well as the stored copy, and turning it on starts empty, so commands typed while it was off can never reach disk later.
+- Licence notice in the app: `THIRD-PARTY-NOTICES.md` is copied into `Contents/Resources` and `Credits.rtf` is generated from it for the About panel, so the BSD-3 notice ships inside the DMG.
+- Two-instance safety: the adapter pid file is per app pid and the stale sweep skips any entry whose app is still running, so a second copy of gh-notch no longer kills the first one's adapter.
+- Spotify cover art is fetched only over https from `i.scdn.co`.
 - Third-party code: mediaremote-adapter is vendored in `ThirdParty/` with its license, listed in `THIRD-PARTY-NOTICES.md`.
 
 ### Changed

@@ -6,7 +6,7 @@
 
 ![gh-notch on a notched MacBook](docs/media/hero.png)
 
-> **Status: alpha, v0.5 "Kinetic" (in development, not tagged yet).** The island moves on one spring, Now Playing and the audio visualizer are in, and the AI command bar streams its answers. The notch foundation, calendar, file shelf, swipe gestures, multi-display support and battery HUD shipped earlier. Custom HUDs, live activities and notification mirroring are still planned; the ladder to v1.0 lives in [docs/PARITY-ROADMAP.md](docs/PARITY-ROADMAP.md). The version history is in [CHANGELOG.md](CHANGELOG.md). Follow [Releases](https://github.com/aymandakirgh/ghnotch/releases) to track progress.
+> **Status: alpha, v0.5 "Kinetic" (in development, not tagged yet).** The island moves on one spring, Now Playing is in, with animated bars that are not audio-reactive yet, and the AI command bar streams its answers. The notch foundation, calendar, file shelf, swipe gestures, multi-display support and battery HUD shipped earlier. Custom HUDs, live activities and notification mirroring are still planned; the ladder to v1.0 lives in [docs/PARITY-ROADMAP.md](docs/PARITY-ROADMAP.md). The version history is in [CHANGELOG.md](CHANGELOG.md). Follow [Releases](https://github.com/aymandakirgh/ghnotch/releases) to track progress.
 
 ![gh-notch demo](docs/media/demo.gif)
 
@@ -23,8 +23,8 @@ Type any command directly in the notch. gh-notch parses it locally first (math, 
 
 ![The streaming AI bar](docs/media/ai-bar.png)
 
-### Now Playing and visualizer (shipped in v0.5)
-Album art and animated bars appear in the island when something plays, a peek shows on track change, and the expanded player has the art, a scrolling title, a scrubber and transport controls. It reads the system session through the bundled mediaremote-adapter. Spotify scripting is an opt-in fallback in Settings. Pausing keeps the island for 20 seconds, then it retracts.
+### Now Playing and animated bars (shipped in v0.5)
+Album art and animated bars appear in the island when something plays, a peek shows on track change, and the expanded player has the art, a scrolling title, a scrubber and transport controls. It reads the system session through the bundled mediaremote-adapter. Spotify scripting is an opt-in fallback in Settings; when it is on, gh-notch downloads the cover image from Spotify's CDN (i.scdn.co, https only), and nothing else leaves your Mac. Pausing keeps the island for 20 seconds, then it retracts.
 
 ![Now Playing in the notch](docs/media/now-playing.png)
 
@@ -60,6 +60,8 @@ As of December 2026. Competitor columns are facts from each project's public pag
 | Battery HUD | **Yes** | Yes | Yes | Yes |
 | Custom HUD | Planned | No | No | Yes |
 | Local AI (Ollama) | **Yes** | N/A | N/A | N/A |
+
+Boring Notch, NotchNook and Alcove are trademarks of their owners. gh-notch is not affiliated with them.
 
 ---
 
@@ -133,7 +135,7 @@ Tracked release by release. `[x]` is shipped, `[ ]` is planned.
 ### v0.5 Kinetic *(current, in development)*
 - [x] Motion engine: one spring for size and every corner, open and close asymmetry, staged content, hover and press
 - [x] Now Playing: adapter route, opt-in Spotify fallback, controls, scrubber, track-change peek, paused timeout
-- [x] Animated visualizer bars in the island
+- [x] Animated bars in the island (not audio-reactive yet)
 - [x] Streaming AI bar: thinking sweep, streamed answers, island orb, answer peek, query history
 - [x] Developer tooling: local build without Xcode, motion and visual gates, demo reel
 - [ ] Tagged DMG, signed and notarized (waits on an Apple Developer account)
