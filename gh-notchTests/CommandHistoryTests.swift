@@ -88,4 +88,18 @@ final class CommandHistoryTests: XCTestCase {
         XCTAssertFalse(reloaded.persistHistory)
         XCTAssertFalse(reloaded.makeHistoryStore().persist)
     }
+
+    func testTurningPersistenceOffDeletesStoredHistoryImmediately() {
+        let defaults = makeDefaults()
+        let settings = SettingsStore(defaults: defaults, secrets: InMemorySecretStore())
+        let store = settings.makeHistoryStore()
+        store.add("12 * 8")
+        XCTAssertNotNil(defaults.data(forKey: CommandHistoryStore.storageKey))
+
+        settings.persistHistory = false
+        settings.savePersistHistory()
+
+        XCTAssertNil(defaults.data(forKey: CommandHistoryStore.storageKey))
+        XCTAssertNil(settings.makeHistoryStore().previous(currentInput: ""))
+    }
 }

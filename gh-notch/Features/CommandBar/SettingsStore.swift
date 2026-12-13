@@ -44,12 +44,17 @@ final class SettingsStore {
             defaults.set(data, forKey: SettingsStore.endpointKey)
         }
         secrets.apiKey = apiKey
-        defaults.set(persistHistory, forKey: SettingsStore.persistHistoryKey)
+        savePersistHistory()
     }
 
     /// Persist only the history toggle, so flipping it never saves a half-edited endpoint.
+    /// Turning it off deletes the stored history right away: the user expects their
+    /// past commands gone the moment they flip the switch, not after the next query.
     func savePersistHistory() {
         defaults.set(persistHistory, forKey: SettingsStore.persistHistoryKey)
+        if !persistHistory {
+            defaults.removeObject(forKey: CommandHistoryStore.storageKey)
+        }
     }
 
     /// History store bound to this store's defaults and `persistHistory`.
