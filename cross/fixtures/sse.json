@@ -1,0 +1,604 @@
+{
+  "fixture": "sse",
+  "about": "SSEParser: chunks are base64 bytes fed in order; perChunk is what each feed returned; finishEvents is what finish() returned (empty when finish is false).",
+  "cases": [
+    {
+      "name": "single event LF",
+      "chunks": ["ZGF0YTogaGVsbG8KCg=="],
+      "perChunk": [
+        [
+          {"event": null, "data": "hello", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "CRLF and lone CR",
+      "chunks": ["ZGF0YTogYQ0KDQpkYXRhOiBiDQ0="],
+      "perChunk": [
+        [
+          {"event": null, "data": "a", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": [
+        {"event": null, "data": "b", "id": null}
+      ]
+    },
+    {
+      "name": "CRLF split across chunks",
+      "chunks": ["ZGF0YTogYQ0=", "Cg0=", "Cg=="],
+      "perChunk": [
+        [],
+        [],
+        [
+          {"event": null, "data": "a", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "partial line across chunks",
+      "chunks": ["ZGE=", "dGE6IGhlbA==", "bG8K", "Cg=="],
+      "perChunk": [
+        [],
+        [],
+        [],
+        [
+          {"event": null, "data": "hello", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "byte at a time equals whole (whole)",
+      "chunks": ["ZXZlbnQ6IHgKZGF0YTogb25lCmRhdGE6IHR3bwoKOiBwaW5nCmRhdGE6IHRocmVlCgo="],
+      "perChunk": [
+        [
+          {"event": "x", "data": "one\ntwo", "id": null},
+          {"event": null, "data": "three", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "byte at a time equals whole (bytewise)",
+      "chunks": ["ZQ==", "dg==", "ZQ==", "bg==", "dA==", "Og==", "IA==", "eA==", "Cg==", "ZA==", "YQ==", "dA==", "YQ==", "Og==", "IA==", "bw==", "bg==", "ZQ==", "Cg==", "ZA==", "YQ==", "dA==", "YQ==", "Og==", "IA==", "dA==", "dw==", "bw==", "Cg==", "Cg==", "Og==", "IA==", "cA==", "aQ==", "bg==", "Zw==", "Cg==", "ZA==", "YQ==", "dA==", "YQ==", "Og==", "IA==", "dA==", "aA==", "cg==", "ZQ==", "ZQ==", "Cg==", "Cg=="],
+      "perChunk": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {"event": "x", "data": "one\ntwo", "id": null}
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {"event": null, "data": "three", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "comments ignored",
+      "chunks": ["OiBrZWVwYWxpdmUKCg=="],
+      "perChunk": [
+        []
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "multi-line data joined with newline",
+      "chunks": ["ZGF0YTogYQpkYXRhOiBiCmRhdGEKCg=="],
+      "perChunk": [
+        [
+          {"event": null, "data": "a\nb\n", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "UTF-8 split inside the two-byte e-grave",
+      "chunks": ["ZGF0YTogY2FmZsM=", "qAoK"],
+      "perChunk": [
+        [],
+        [
+          {"event": null, "data": "caffè", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "UTF-8 split inside a four-byte emoji",
+      "chunks": ["ZGF0YTog8J8=", "h67w", "n4e5IG9rCgo="],
+      "perChunk": [
+        [],
+        [],
+        [
+          {"event": null, "data": "🇮🇹 ok", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "UTF-8 bytewise multi-byte",
+      "chunks": ["ZA==", "YQ==", "dA==", "YQ==", "Og==", "IA==", "aA==", "ww==", "qQ==", "bA==", "bA==", "bw==", "IA==", "5g==", "lw==", "pQ==", "5g==", "nA==", "rA==", "IA==", "8A==", "nw==", "mA==", "gA==", "Cg==", "Cg=="],
+      "perChunk": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {"event": null, "data": "héllo 日本 😀", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "final flush dispatches unterminated event",
+      "chunks": ["ZGF0YTogdGFpbA=="],
+      "perChunk": [
+        []
+      ],
+      "finish": true,
+      "finishEvents": [
+        {"event": null, "data": "tail", "id": null}
+      ]
+    },
+    {
+      "name": "no finish leaves the unterminated event pending",
+      "chunks": ["ZGF0YTogdGFpbA=="],
+      "perChunk": [
+        []
+      ],
+      "finish": false,
+      "finishEvents": []
+    },
+    {
+      "name": "blank lines without data dispatch nothing",
+      "chunks": ["CgoKZXZlbnQ6IHgKCg=="],
+      "perChunk": [
+        []
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "no space after colon",
+      "chunks": ["ZGF0YTp4Cgo="],
+      "perChunk": [
+        [
+          {"event": null, "data": "x", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "only one leading space is stripped",
+      "chunks": ["ZGF0YTogIHR3byBzcGFjZXMKCg==", "ZGF0YToJdGFiCgo="],
+      "perChunk": [
+        [
+          {"event": null, "data": " two spaces", "id": null}
+        ],
+        [
+          {"event": null, "data": "\ttab", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "event and id fields",
+      "chunks": ["ZXZlbnQ6IGRlbHRhCmlkOiA3CmRhdGE6IHgKCg=="],
+      "perChunk": [
+        [
+          {"event": "delta", "data": "x", "id": "7"}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "id persists across events, event name does not",
+      "chunks": ["ZXZlbnQ6IGEKaWQ6IDEKZGF0YTogeAoKZGF0YTogeQoKaWQ6IDIKZGF0YTogegoK"],
+      "perChunk": [
+        [
+          {"event": "a", "data": "x", "id": "1"},
+          {"event": null, "data": "y", "id": "1"},
+          {"event": null, "data": "z", "id": "2"}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "event with no data is dropped and its name cleared",
+      "chunks": ["ZXZlbnQ6IGxvc3QKCmRhdGE6IHkKCg=="],
+      "perChunk": [
+        [
+          {"event": null, "data": "y", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "empty data line dispatches an empty event",
+      "chunks": ["ZGF0YToKCg=="],
+      "perChunk": [
+        [
+          {"event": null, "data": "", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "bare data field without colon",
+      "chunks": ["ZGF0YQoKZGF0YQpkYXRhCgo="],
+      "perChunk": [
+        [
+          {"event": null, "data": "", "id": null},
+          {"event": null, "data": "\n", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "empty id resets nothing but is stored",
+      "chunks": ["aWQ6IDUKZGF0YTogYQoKaWQ6CmRhdGE6IGIKCg=="],
+      "perChunk": [
+        [
+          {"event": null, "data": "a", "id": "5"},
+          {"event": null, "data": "b", "id": ""}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "unknown fields and retry ignored",
+      "chunks": ["cmV0cnk6IDEwMDAKZm9vOiBiYXIKZGF0YTogeAoK"],
+      "perChunk": [
+        [
+          {"event": null, "data": "x", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "colon inside value kept",
+      "chunks": ["ZGF0YTogYTpiOmMKCg=="],
+      "perChunk": [
+        [
+          {"event": null, "data": "a:b:c", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "field name is case sensitive",
+      "chunks": ["RGF0YTogeApEQVRBOiB5Cgo="],
+      "perChunk": [
+        []
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "lone CR terminates a line at end of chunk, then LF arrives",
+      "chunks": ["ZGF0YTogYQ0=", "CmRhdGE6IGIKCg=="],
+      "perChunk": [
+        [],
+        [
+          {"event": null, "data": "a\nb", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "trailing CR waits for next chunk, then new line",
+      "chunks": ["ZGF0YTogYQ0=", "ZGF0YTogYg0N"],
+      "perChunk": [
+        [],
+        []
+      ],
+      "finish": true,
+      "finishEvents": [
+        {"event": null, "data": "a\nb", "id": null}
+      ]
+    },
+    {
+      "name": "CR then CR LF is two line ends",
+      "chunks": ["ZGF0YTogYQ0NCg=="],
+      "perChunk": [
+        [
+          {"event": null, "data": "a", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "CR at stream end flushed by finish",
+      "chunks": ["ZGF0YTogYQ0="],
+      "perChunk": [
+        []
+      ],
+      "finish": true,
+      "finishEvents": [
+        {"event": null, "data": "a", "id": null}
+      ]
+    },
+    {
+      "name": "CR CR at stream end",
+      "chunks": ["ZGF0YTogYQ0N"],
+      "perChunk": [
+        []
+      ],
+      "finish": true,
+      "finishEvents": [
+        {"event": null, "data": "a", "id": null}
+      ]
+    },
+    {
+      "name": "LF CR mixed endings",
+      "chunks": ["ZGF0YTogYQoNCg=="],
+      "perChunk": [
+        [
+          {"event": null, "data": "a", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "comment line with and without space",
+      "chunks": ["Om5vIHNwYWNlCjogd2l0aCBzcGFjZQpkYXRhOiB4Cgo="],
+      "perChunk": [
+        [
+          {"event": null, "data": "x", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "comment between data lines",
+      "chunks": ["ZGF0YTogYQo6IGMKZGF0YTogYgoK"],
+      "perChunk": [
+        [
+          {"event": null, "data": "a\nb", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "chunk boundary right after field name",
+      "chunks": ["ZGF0YQ==", "OiB4Cgo="],
+      "perChunk": [
+        [],
+        [
+          {"event": null, "data": "x", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "chunk boundary right after colon",
+      "chunks": ["ZGF0YTo=", "IHgKCg=="],
+      "perChunk": [
+        [],
+        [
+          {"event": null, "data": "x", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "empty chunks between bytes",
+      "chunks": ["", "ZGF0YTogYQ==", "", "Cg==", "", "Cg==", ""],
+      "perChunk": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {"event": null, "data": "a", "id": null}
+        ],
+        []
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "no chunks at all",
+      "chunks": [],
+      "perChunk": [],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "two events one chunk",
+      "chunks": ["ZGF0YTogMQoKZGF0YTogMgoK"],
+      "perChunk": [
+        [
+          {"event": null, "data": "1", "id": null},
+          {"event": null, "data": "2", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "event spans three chunks",
+      "chunks": ["ZGF0YTogYQo=", "ZGF0YTogYgo=", "Cg=="],
+      "perChunk": [
+        [],
+        [],
+        [
+          {"event": null, "data": "a\nb", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "invalid UTF-8 byte becomes U+FFFD",
+      "chunks": ["ZGF0YTogYf9iCgo="],
+      "perChunk": [
+        [
+          {"event": null, "data": "a�b", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "truncated UTF-8 sequence at end of stream",
+      "chunks": ["ZGF0YTogYeKC"],
+      "perChunk": [
+        []
+      ],
+      "finish": true,
+      "finishEvents": [
+        {"event": null, "data": "a�", "id": null}
+      ]
+    },
+    {
+      "name": "BOM bytes at start are part of the field name",
+      "chunks": ["77u/ZGF0YTogeAoK"],
+      "perChunk": [
+        []
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "OpenAI style stream",
+      "chunks": ["ZGF0YTogeyJjaG9pY2VzIjpbeyJkZWx0YSI6eyJjb250ZW50IjoiSGVsIn19XX0KCg==", "ZGF0YTogeyJjaG9pY2VzIjpbeyJkZWx0YSI6eyJjb250ZW50IjoibG8ifX1dfQoK", "ZGF0YTogW0RPTkVdCgo="],
+      "perChunk": [
+        [
+          {"event": null, "data": "{\"choices\":[{\"delta\":{\"content\":\"Hel\"}}]}", "id": null}
+        ],
+        [
+          {"event": null, "data": "{\"choices\":[{\"delta\":{\"content\":\"lo\"}}]}", "id": null}
+        ],
+        [
+          {"event": null, "data": "[DONE]", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "Ollama style CRLF stream",
+      "chunks": ["ZGF0YTogeyJhIjoxfQ0KDQpkYXRhOiBbRE9ORV0NCg0K"],
+      "perChunk": [
+        [
+          {"event": null, "data": "{\"a\":1}", "id": null},
+          {"event": null, "data": "[DONE]", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    },
+    {
+      "name": "long data line split mid word",
+      "chunks": ["ZGF0YTogdGhlIA==", "cXVpY2sgYnJvd24gZm94", "IGp1bXBzIG92ZXIgdGhl", "IGxhenkgZG9nCgo="],
+      "perChunk": [
+        [],
+        [],
+        [],
+        [
+          {"event": null, "data": "the quick brown fox jumps over the lazy dog", "id": null}
+        ]
+      ],
+      "finish": true,
+      "finishEvents": []
+    }
+  ]
+}

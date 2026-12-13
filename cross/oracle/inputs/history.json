@@ -1,0 +1,1771 @@
+{
+ "sequences": [
+  {
+   "name": "newest first, consecutive duplicates collapsed",
+   "ops": [
+    {
+     "op": "add",
+     "value": "a"
+    },
+    {
+     "op": "add",
+     "value": "b"
+    },
+    {
+     "op": "add",
+     "value": "b"
+    },
+    {
+     "op": "add",
+     "value": "a"
+    }
+   ]
+  },
+  {
+   "name": "empty and whitespace ignored",
+   "ops": [
+    {
+     "op": "add",
+     "value": ""
+    },
+    {
+     "op": "add",
+     "value": "  \n "
+    },
+    {
+     "op": "add",
+     "value": "\t"
+    }
+   ]
+  },
+  {
+   "name": "bounded at 50",
+   "ops": [
+    {
+     "op": "add",
+     "value": "cmd 0"
+    },
+    {
+     "op": "add",
+     "value": "cmd 1"
+    },
+    {
+     "op": "add",
+     "value": "cmd 2"
+    },
+    {
+     "op": "add",
+     "value": "cmd 3"
+    },
+    {
+     "op": "add",
+     "value": "cmd 4"
+    },
+    {
+     "op": "add",
+     "value": "cmd 5"
+    },
+    {
+     "op": "add",
+     "value": "cmd 6"
+    },
+    {
+     "op": "add",
+     "value": "cmd 7"
+    },
+    {
+     "op": "add",
+     "value": "cmd 8"
+    },
+    {
+     "op": "add",
+     "value": "cmd 9"
+    },
+    {
+     "op": "add",
+     "value": "cmd 10"
+    },
+    {
+     "op": "add",
+     "value": "cmd 11"
+    },
+    {
+     "op": "add",
+     "value": "cmd 12"
+    },
+    {
+     "op": "add",
+     "value": "cmd 13"
+    },
+    {
+     "op": "add",
+     "value": "cmd 14"
+    },
+    {
+     "op": "add",
+     "value": "cmd 15"
+    },
+    {
+     "op": "add",
+     "value": "cmd 16"
+    },
+    {
+     "op": "add",
+     "value": "cmd 17"
+    },
+    {
+     "op": "add",
+     "value": "cmd 18"
+    },
+    {
+     "op": "add",
+     "value": "cmd 19"
+    },
+    {
+     "op": "add",
+     "value": "cmd 20"
+    },
+    {
+     "op": "add",
+     "value": "cmd 21"
+    },
+    {
+     "op": "add",
+     "value": "cmd 22"
+    },
+    {
+     "op": "add",
+     "value": "cmd 23"
+    },
+    {
+     "op": "add",
+     "value": "cmd 24"
+    },
+    {
+     "op": "add",
+     "value": "cmd 25"
+    },
+    {
+     "op": "add",
+     "value": "cmd 26"
+    },
+    {
+     "op": "add",
+     "value": "cmd 27"
+    },
+    {
+     "op": "add",
+     "value": "cmd 28"
+    },
+    {
+     "op": "add",
+     "value": "cmd 29"
+    },
+    {
+     "op": "add",
+     "value": "cmd 30"
+    },
+    {
+     "op": "add",
+     "value": "cmd 31"
+    },
+    {
+     "op": "add",
+     "value": "cmd 32"
+    },
+    {
+     "op": "add",
+     "value": "cmd 33"
+    },
+    {
+     "op": "add",
+     "value": "cmd 34"
+    },
+    {
+     "op": "add",
+     "value": "cmd 35"
+    },
+    {
+     "op": "add",
+     "value": "cmd 36"
+    },
+    {
+     "op": "add",
+     "value": "cmd 37"
+    },
+    {
+     "op": "add",
+     "value": "cmd 38"
+    },
+    {
+     "op": "add",
+     "value": "cmd 39"
+    },
+    {
+     "op": "add",
+     "value": "cmd 40"
+    },
+    {
+     "op": "add",
+     "value": "cmd 41"
+    },
+    {
+     "op": "add",
+     "value": "cmd 42"
+    },
+    {
+     "op": "add",
+     "value": "cmd 43"
+    },
+    {
+     "op": "add",
+     "value": "cmd 44"
+    },
+    {
+     "op": "add",
+     "value": "cmd 45"
+    },
+    {
+     "op": "add",
+     "value": "cmd 46"
+    },
+    {
+     "op": "add",
+     "value": "cmd 47"
+    },
+    {
+     "op": "add",
+     "value": "cmd 48"
+    },
+    {
+     "op": "add",
+     "value": "cmd 49"
+    },
+    {
+     "op": "add",
+     "value": "cmd 50"
+    },
+    {
+     "op": "add",
+     "value": "cmd 51"
+    },
+    {
+     "op": "add",
+     "value": "cmd 52"
+    },
+    {
+     "op": "add",
+     "value": "cmd 53"
+    },
+    {
+     "op": "add",
+     "value": "cmd 54"
+    },
+    {
+     "op": "add",
+     "value": "cmd 55"
+    },
+    {
+     "op": "add",
+     "value": "cmd 56"
+    },
+    {
+     "op": "add",
+     "value": "cmd 57"
+    },
+    {
+     "op": "add",
+     "value": "cmd 58"
+    },
+    {
+     "op": "add",
+     "value": "cmd 59"
+    },
+    {
+     "op": "add",
+     "value": "cmd 60"
+    },
+    {
+     "op": "add",
+     "value": "cmd 61"
+    },
+    {
+     "op": "add",
+     "value": "cmd 62"
+    },
+    {
+     "op": "add",
+     "value": "cmd 63"
+    },
+    {
+     "op": "add",
+     "value": "cmd 64"
+    },
+    {
+     "op": "add",
+     "value": "cmd 65"
+    },
+    {
+     "op": "add",
+     "value": "cmd 66"
+    },
+    {
+     "op": "add",
+     "value": "cmd 67"
+    },
+    {
+     "op": "add",
+     "value": "cmd 68"
+    },
+    {
+     "op": "add",
+     "value": "cmd 69"
+    },
+    {
+     "op": "add",
+     "value": "cmd 70"
+    },
+    {
+     "op": "add",
+     "value": "cmd 71"
+    },
+    {
+     "op": "add",
+     "value": "cmd 72"
+    },
+    {
+     "op": "add",
+     "value": "cmd 73"
+    },
+    {
+     "op": "add",
+     "value": "cmd 74"
+    },
+    {
+     "op": "add",
+     "value": "cmd 75"
+    },
+    {
+     "op": "add",
+     "value": "cmd 76"
+    },
+    {
+     "op": "add",
+     "value": "cmd 77"
+    },
+    {
+     "op": "add",
+     "value": "cmd 78"
+    },
+    {
+     "op": "add",
+     "value": "cmd 79"
+    }
+   ]
+  },
+  {
+   "name": "exactly 50 then one more",
+   "ops": [
+    {
+     "op": "add",
+     "value": "c0"
+    },
+    {
+     "op": "add",
+     "value": "c1"
+    },
+    {
+     "op": "add",
+     "value": "c2"
+    },
+    {
+     "op": "add",
+     "value": "c3"
+    },
+    {
+     "op": "add",
+     "value": "c4"
+    },
+    {
+     "op": "add",
+     "value": "c5"
+    },
+    {
+     "op": "add",
+     "value": "c6"
+    },
+    {
+     "op": "add",
+     "value": "c7"
+    },
+    {
+     "op": "add",
+     "value": "c8"
+    },
+    {
+     "op": "add",
+     "value": "c9"
+    },
+    {
+     "op": "add",
+     "value": "c10"
+    },
+    {
+     "op": "add",
+     "value": "c11"
+    },
+    {
+     "op": "add",
+     "value": "c12"
+    },
+    {
+     "op": "add",
+     "value": "c13"
+    },
+    {
+     "op": "add",
+     "value": "c14"
+    },
+    {
+     "op": "add",
+     "value": "c15"
+    },
+    {
+     "op": "add",
+     "value": "c16"
+    },
+    {
+     "op": "add",
+     "value": "c17"
+    },
+    {
+     "op": "add",
+     "value": "c18"
+    },
+    {
+     "op": "add",
+     "value": "c19"
+    },
+    {
+     "op": "add",
+     "value": "c20"
+    },
+    {
+     "op": "add",
+     "value": "c21"
+    },
+    {
+     "op": "add",
+     "value": "c22"
+    },
+    {
+     "op": "add",
+     "value": "c23"
+    },
+    {
+     "op": "add",
+     "value": "c24"
+    },
+    {
+     "op": "add",
+     "value": "c25"
+    },
+    {
+     "op": "add",
+     "value": "c26"
+    },
+    {
+     "op": "add",
+     "value": "c27"
+    },
+    {
+     "op": "add",
+     "value": "c28"
+    },
+    {
+     "op": "add",
+     "value": "c29"
+    },
+    {
+     "op": "add",
+     "value": "c30"
+    },
+    {
+     "op": "add",
+     "value": "c31"
+    },
+    {
+     "op": "add",
+     "value": "c32"
+    },
+    {
+     "op": "add",
+     "value": "c33"
+    },
+    {
+     "op": "add",
+     "value": "c34"
+    },
+    {
+     "op": "add",
+     "value": "c35"
+    },
+    {
+     "op": "add",
+     "value": "c36"
+    },
+    {
+     "op": "add",
+     "value": "c37"
+    },
+    {
+     "op": "add",
+     "value": "c38"
+    },
+    {
+     "op": "add",
+     "value": "c39"
+    },
+    {
+     "op": "add",
+     "value": "c40"
+    },
+    {
+     "op": "add",
+     "value": "c41"
+    },
+    {
+     "op": "add",
+     "value": "c42"
+    },
+    {
+     "op": "add",
+     "value": "c43"
+    },
+    {
+     "op": "add",
+     "value": "c44"
+    },
+    {
+     "op": "add",
+     "value": "c45"
+    },
+    {
+     "op": "add",
+     "value": "c46"
+    },
+    {
+     "op": "add",
+     "value": "c47"
+    },
+    {
+     "op": "add",
+     "value": "c48"
+    },
+    {
+     "op": "add",
+     "value": "c49"
+    },
+    {
+     "op": "add",
+     "value": "c50"
+    }
+   ]
+  },
+  {
+   "name": "navigation returns to the draft",
+   "entries": [
+    "c",
+    "b",
+    "a"
+   ],
+   "ops": [
+    {
+     "op": "previous",
+     "input": "draft"
+    },
+    {
+     "op": "previous",
+     "input": "c"
+    },
+    {
+     "op": "previous",
+     "input": "b"
+    },
+    {
+     "op": "previous",
+     "input": "a"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    }
+   ]
+  },
+  {
+   "name": "previous on empty history is nil",
+   "ops": [
+    {
+     "op": "previous",
+     "input": "x"
+    },
+    {
+     "op": "next"
+    }
+   ]
+  },
+  {
+   "name": "next on the draft is nil",
+   "entries": [
+    "a"
+   ],
+   "ops": [
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    }
+   ]
+  },
+  {
+   "name": "add resets navigation",
+   "entries": [
+    "a"
+   ],
+   "ops": [
+    {
+     "op": "previous",
+     "input": ""
+    },
+    {
+     "op": "add",
+     "value": "b"
+    },
+    {
+     "op": "previous",
+     "input": ""
+    }
+   ]
+  },
+  {
+   "name": "reset drops the draft",
+   "entries": [
+    "a",
+    "b"
+   ],
+   "ops": [
+    {
+     "op": "previous",
+     "input": "typing"
+    },
+    {
+     "op": "reset"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "previous",
+     "input": "other"
+    },
+    {
+     "op": "next"
+    }
+   ]
+  },
+  {
+   "name": "draft is captured only on the first step",
+   "entries": [
+    "z",
+    "y"
+   ],
+   "ops": [
+    {
+     "op": "previous",
+     "input": "first"
+    },
+    {
+     "op": "previous",
+     "input": "second"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    }
+   ]
+  },
+  {
+   "name": "empty draft round trip",
+   "entries": [
+    "z"
+   ],
+   "ops": [
+    {
+     "op": "previous",
+     "input": ""
+    },
+    {
+     "op": "next"
+    }
+   ]
+  },
+  {
+   "name": "add trims whitespace",
+   "ops": [
+    {
+     "op": "add",
+     "value": "  hello  "
+    },
+    {
+     "op": "add",
+     "value": "hello"
+    },
+    {
+     "op": "add",
+     "value": "\nhello\n"
+    }
+   ]
+  },
+  {
+   "name": "duplicate check is against the trimmed newest only",
+   "ops": [
+    {
+     "op": "add",
+     "value": "a"
+    },
+    {
+     "op": "add",
+     "value": "b"
+    },
+    {
+     "op": "add",
+     "value": " a "
+    },
+    {
+     "op": "add",
+     "value": "a"
+    }
+   ]
+  },
+  {
+   "name": "re-adding an older entry creates a duplicate at the front",
+   "ops": [
+    {
+     "op": "add",
+     "value": "a"
+    },
+    {
+     "op": "add",
+     "value": "b"
+    },
+    {
+     "op": "add",
+     "value": "a"
+    },
+    {
+     "op": "add",
+     "value": "b"
+    }
+   ]
+  },
+  {
+   "name": "case-sensitive duplicates",
+   "ops": [
+    {
+     "op": "add",
+     "value": "Hi"
+    },
+    {
+     "op": "add",
+     "value": "hi"
+    },
+    {
+     "op": "add",
+     "value": "hi"
+    }
+   ]
+  },
+  {
+   "name": "init trims, drops empties and consecutive duplicates",
+   "entries": [
+    "  a ",
+    "",
+    "a",
+    "b",
+    " ",
+    "b",
+    "a"
+   ],
+   "ops": []
+  },
+  {
+   "name": "init keeps non-consecutive duplicates",
+   "entries": [
+    "a",
+    "b",
+    "a"
+   ],
+   "ops": []
+  },
+  {
+   "name": "init caps at 50 keeping the newest",
+   "entries": [
+    "e0",
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "e5",
+    "e6",
+    "e7",
+    "e8",
+    "e9",
+    "e10",
+    "e11",
+    "e12",
+    "e13",
+    "e14",
+    "e15",
+    "e16",
+    "e17",
+    "e18",
+    "e19",
+    "e20",
+    "e21",
+    "e22",
+    "e23",
+    "e24",
+    "e25",
+    "e26",
+    "e27",
+    "e28",
+    "e29",
+    "e30",
+    "e31",
+    "e32",
+    "e33",
+    "e34",
+    "e35",
+    "e36",
+    "e37",
+    "e38",
+    "e39",
+    "e40",
+    "e41",
+    "e42",
+    "e43",
+    "e44",
+    "e45",
+    "e46",
+    "e47",
+    "e48",
+    "e49",
+    "e50",
+    "e51",
+    "e52",
+    "e53",
+    "e54",
+    "e55",
+    "e56",
+    "e57",
+    "e58",
+    "e59"
+   ],
+   "ops": [
+    {
+     "op": "add",
+     "value": "new"
+    }
+   ]
+  },
+  {
+   "name": "init cap applies after cleaning",
+   "entries": [
+    "x",
+    "x",
+    "e0",
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "e5",
+    "e6",
+    "e7",
+    "e8",
+    "e9",
+    "e10",
+    "e11",
+    "e12",
+    "e13",
+    "e14",
+    "e15",
+    "e16",
+    "e17",
+    "e18",
+    "e19",
+    "e20",
+    "e21",
+    "e22",
+    "e23",
+    "e24",
+    "e25",
+    "e26",
+    "e27",
+    "e28",
+    "e29",
+    "e30",
+    "e31",
+    "e32",
+    "e33",
+    "e34",
+    "e35",
+    "e36",
+    "e37",
+    "e38",
+    "e39",
+    "e40",
+    "e41",
+    "e42",
+    "e43",
+    "e44",
+    "e45",
+    "e46",
+    "e47",
+    "e48"
+   ],
+   "ops": []
+  },
+  {
+   "name": "navigation clamps at the oldest",
+   "entries": [
+    "c",
+    "b",
+    "a"
+   ],
+   "ops": [
+    {
+     "op": "previous",
+     "input": ""
+    },
+    {
+     "op": "previous",
+     "input": ""
+    },
+    {
+     "op": "previous",
+     "input": ""
+    },
+    {
+     "op": "previous",
+     "input": ""
+    },
+    {
+     "op": "previous",
+     "input": ""
+    }
+   ]
+  },
+  {
+   "name": "navigation after add at cap",
+   "entries": [
+    "e0",
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "e5",
+    "e6",
+    "e7",
+    "e8",
+    "e9",
+    "e10",
+    "e11",
+    "e12",
+    "e13",
+    "e14",
+    "e15",
+    "e16",
+    "e17",
+    "e18",
+    "e19",
+    "e20",
+    "e21",
+    "e22",
+    "e23",
+    "e24",
+    "e25",
+    "e26",
+    "e27",
+    "e28",
+    "e29",
+    "e30",
+    "e31",
+    "e32",
+    "e33",
+    "e34",
+    "e35",
+    "e36",
+    "e37",
+    "e38",
+    "e39",
+    "e40",
+    "e41",
+    "e42",
+    "e43",
+    "e44",
+    "e45",
+    "e46",
+    "e47",
+    "e48",
+    "e49"
+   ],
+   "ops": [
+    {
+     "op": "add",
+     "value": "new"
+    },
+    {
+     "op": "previous",
+     "input": "d"
+    },
+    {
+     "op": "previous",
+     "input": "d"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    }
+   ]
+  },
+  {
+   "name": "unicode entries",
+   "ops": [
+    {
+     "op": "add",
+     "value": "héllo"
+    },
+    {
+     "op": "add",
+     "value": "日本語"
+    },
+    {
+     "op": "add",
+     "value": "🇮🇹"
+    },
+    {
+     "op": "add",
+     "value": "é"
+    },
+    {
+     "op": "add",
+     "value": "é"
+    }
+   ]
+  },
+  {
+   "name": "navigating then adding the same as newest",
+   "entries": [
+    "a"
+   ],
+   "ops": [
+    {
+     "op": "previous",
+     "input": "x"
+    },
+    {
+     "op": "add",
+     "value": "a"
+    },
+    {
+     "op": "previous",
+     "input": ""
+    }
+   ]
+  },
+  {
+   "name": "single entry full cycle",
+   "entries": [
+    "only"
+   ],
+   "ops": [
+    {
+     "op": "previous",
+     "input": "d"
+    },
+    {
+     "op": "previous",
+     "input": "d"
+    },
+    {
+     "op": "next"
+    },
+    {
+     "op": "next"
+    }
+   ]
+  }
+ ],
+ "privacy": [
+  {
+   "name": "persistence round trip",
+   "ops": [
+    {
+     "op": "open",
+     "store": "a",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "one"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "two"
+    },
+    {
+     "op": "open",
+     "store": "b",
+     "persist": true
+    },
+    {
+     "op": "previous",
+     "store": "b",
+     "input": ""
+    }
+   ]
+  },
+  {
+   "name": "persist off keeps memory only and clears the stored copy",
+   "ops": [
+    {
+     "op": "open",
+     "store": "a",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "secret"
+    },
+    {
+     "op": "setPersist",
+     "store": "a",
+     "value": false
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "memory only"
+    },
+    {
+     "op": "open",
+     "store": "b",
+     "persist": true
+    },
+    {
+     "op": "previous",
+     "store": "b",
+     "input": ""
+    }
+   ]
+  },
+  {
+   "name": "toggling off and on never writes what was typed while off",
+   "ops": [
+    {
+     "op": "open",
+     "store": "a",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "2+2"
+    },
+    {
+     "op": "setPersist",
+     "store": "a",
+     "value": false
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "my private query typed while history is off"
+    },
+    {
+     "op": "setPersist",
+     "store": "a",
+     "value": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "hello"
+    }
+   ]
+  },
+  {
+   "name": "settings window forgets the live bar store without a submit",
+   "ops": [
+    {
+     "op": "open",
+     "store": "bar",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "bar",
+     "value": "my bank pin is 1234"
+    },
+    {
+     "op": "forget"
+    },
+    {
+     "op": "previous",
+     "store": "bar",
+     "input": ""
+    },
+    {
+     "op": "setPersist",
+     "store": "bar",
+     "value": true
+    },
+    {
+     "op": "add",
+     "store": "bar",
+     "value": "hello"
+    }
+   ]
+  },
+  {
+   "name": "forget then the bar submits: the old entries do not come back",
+   "ops": [
+    {
+     "op": "open",
+     "store": "bar",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "bar",
+     "value": "secret one"
+    },
+    {
+     "op": "add",
+     "store": "bar",
+     "value": "secret two"
+    },
+    {
+     "op": "forget"
+    },
+    {
+     "op": "add",
+     "store": "bar",
+     "value": "fresh"
+    },
+    {
+     "op": "open",
+     "store": "other",
+     "persist": true
+    },
+    {
+     "op": "previous",
+     "store": "other",
+     "input": ""
+    }
+   ]
+  },
+  {
+   "name": "stale store sees a newer epoch on next",
+   "ops": [
+    {
+     "op": "open",
+     "store": "bar",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "bar",
+     "value": "x"
+    },
+    {
+     "op": "previous",
+     "store": "bar",
+     "input": "draft"
+    },
+    {
+     "op": "forget"
+    },
+    {
+     "op": "next",
+     "store": "bar"
+    }
+   ]
+  },
+  {
+   "name": "two stores: one clears, the other drops its list before writing",
+   "ops": [
+    {
+     "op": "open",
+     "store": "bar",
+     "persist": true
+    },
+    {
+     "op": "open",
+     "store": "win",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "bar",
+     "value": "private"
+    },
+    {
+     "op": "clear",
+     "store": "win"
+    },
+    {
+     "op": "add",
+     "store": "bar",
+     "value": "after"
+    },
+    {
+     "op": "open",
+     "store": "fresh",
+     "persist": true
+    },
+    {
+     "op": "previous",
+     "store": "fresh",
+     "input": ""
+    }
+   ]
+  },
+  {
+   "name": "store opened with persist off removes any stored copy",
+   "ops": [
+    {
+     "op": "open",
+     "store": "a",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "kept?"
+    },
+    {
+     "op": "open",
+     "store": "off",
+     "persist": false
+    },
+    {
+     "op": "add",
+     "store": "off",
+     "value": "never stored"
+    },
+    {
+     "op": "open",
+     "store": "again",
+     "persist": true
+    },
+    {
+     "op": "previous",
+     "store": "again",
+     "input": ""
+    }
+   ]
+  },
+  {
+   "name": "setPersist to the same value changes nothing",
+   "ops": [
+    {
+     "op": "open",
+     "store": "a",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "x"
+    },
+    {
+     "op": "setPersist",
+     "store": "a",
+     "value": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "y"
+    }
+   ]
+  },
+  {
+   "name": "persist off then add is never stored",
+   "ops": [
+    {
+     "op": "open",
+     "store": "a",
+     "persist": false
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "one"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "two"
+    },
+    {
+     "op": "previous",
+     "store": "a",
+     "input": "d"
+    }
+   ]
+  },
+  {
+   "name": "clear empties memory and storage",
+   "ops": [
+    {
+     "op": "open",
+     "store": "a",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "x"
+    },
+    {
+     "op": "clear",
+     "store": "a"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "y"
+    }
+   ]
+  },
+  {
+   "name": "stored history is capped and trimmed on load",
+   "ops": [
+    {
+     "op": "open",
+     "store": "a",
+     "persist": true
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c0"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c1"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c2"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c3"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c4"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c5"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c6"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c7"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c8"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c9"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c10"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c11"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c12"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c13"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c14"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c15"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c16"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c17"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c18"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c19"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c20"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c21"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c22"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c23"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c24"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c25"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c26"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c27"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c28"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c29"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c30"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c31"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c32"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c33"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c34"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c35"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c36"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c37"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c38"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c39"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c40"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c41"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c42"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c43"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c44"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c45"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c46"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c47"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c48"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c49"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c50"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c51"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c52"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c53"
+    },
+    {
+     "op": "add",
+     "store": "a",
+     "value": "c54"
+    },
+    {
+     "op": "open",
+     "store": "b",
+     "persist": true
+    },
+    {
+     "op": "previous",
+     "store": "b",
+     "input": ""
+    }
+   ]
+  }
+ ]
+}

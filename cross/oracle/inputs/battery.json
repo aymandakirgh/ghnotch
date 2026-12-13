@@ -1,0 +1,336 @@
+{
+ "cases": [
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": null,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": -5,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": -1,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 0,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 1,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 5,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 9,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 10,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 59,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 60,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 61,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 69,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 70,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 85,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 119,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 120,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 125,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 599,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 600,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 1439,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 1440,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 6000,
+   "percent": 50,
+   "pluggedIn": false
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": null,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": -5,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": -1,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 0,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 1,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 5,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 9,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 10,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 59,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 60,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 61,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 69,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 70,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 85,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 119,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 120,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 125,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 599,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 600,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 1439,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 1440,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": true,
+   "minutes": 6000,
+   "percent": 50,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": false,
+   "charging": false,
+   "minutes": 85,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": false,
+   "charging": true,
+   "minutes": 85,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": false,
+   "charging": false,
+   "minutes": null,
+   "pluggedIn": true
+  },
+  {
+   "hasBattery": true,
+   "charging": false,
+   "minutes": 85,
+   "pluggedIn": true
+  }
+ ]
+}

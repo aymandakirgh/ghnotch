@@ -1,0 +1,27 @@
+{
+  "inputs": [
+    "", "   ", "\n", "\t \n ",
+    "2 + 2 * 3", "count the quick brown fox", "wc hello world", "upper hello", "lower HELLO", "help",
+    "what is the capital of France", "reverse abcde", "base64 hello", "unbase64 aGVsbG8=", "unbase64 !!!not-valid", "unbase64 /w==",
+    "20% of 80", "12.5% of 200", "capital of France", "1e3% of 2", "0x1p4% of 2", "inf% of 80", "nan% of 10", "7% of 80",
+    "HELP", "Help", "  help  ", "help me", "helps",
+    "COUNT hello world", "Count a", "WC a b c", "count", "count ", "count    ", "wc", "wc x",
+    "count  a   b\tc\nd", "count one two  three ", "count 你好 世界", "count hello,world", "count a b", "count a b",
+    "count 👨‍👩‍👧‍👦 family", "count 🇮🇹🇫🇷", "count éa", "count éa", "count 🇮🇹é",
+    "upper", "upper ", "upper   padded  ", "UPPER mixed Case", "upper straße", "upper ǆ", "upper ﬁ", "upper éa", "upper é",
+    "lower", "lower İSTANBUL", "lower ΑΣ", "lower ΑΣ Σ", "LOWER ÀÉ", "lower ǅ",
+    "upper\thello", "upper\nhello", "uppercase hello",
+    "reverse", "reverse ", "reverse 🇮🇹é", "reverse éa", "reverse 🇮🇹🇫🇷", "reverse 👨‍👩‍👧‍👦x", "reverse a b", "reverse  spaced  out ", "reverse été", "reverse ab\r\ncd", "REVERSE Hello",
+    "base64", "base64 ", "base64 héllo", "base64 a", "base64 ab", "base64 abc", "base64 🇮🇹", "base64 日本語", "base64 hello world", "BASE64 hello", "base64    padded   ",
+    "unbase64", "unbase64 ", "unbase64 aGVsbG8", "unbase64 aGVsbG8=", "unbase64 aGVs bG8=", "unbase64 aGVs\nbG8=", "unbase64 YQ==", "unbase64 YQ=", "unbase64 YQ", "unbase64 YWI=", "unbase64 YWI", "unbase64 YWJj", "unbase64 a", "unbase64 AAAA", "unbase64 +/+/", "unbase64 -_-_", "unbase64 aGVsbG8gd29ybGQ=", "unbase64 /w==", "unbase64 gA==", "unbase64 w6k=", "unbase64 8J+HrvCfh7k=", "unbase64 YQo=", "unbase64 AA==", "UNBASE64 aGk=",
+    "20% of 80", "20 % of 80", "20%of 80", "20% of80", "20%  of  80", "20% OF 80", "20% Of 80", "-5% of 40", "5% of -40", "-5% of -40", ".5% of 10", "5.% of 10", "5.5.5% of 10", "% of 10", "5% of", "5% of ", "% of ", "50% of 0", "0% of 0", "100% of 3", "33.3% of 3", "1.5% of 1.5", "٣% of 80", "20% of ٨٠", "１０% of 80", "10% of 8e1", "10% of inf", "10% of 80 and more", "about 20% of 80", "20% of 80%", "20%% of 80", "- 5% of 40", "5%-of 40", "+5% of 40", "5 % of 5 % of 5",
+    "0.32", "7 / 100", "1/3", "2/3", "10/4", "100/3", "0.1 + 0.2", "1/7", "22/7", "-1/3", "2/3 * 3", "1/0", "0/0",
+    "0.0000004", "0.0000005", "0.0000006", "0.0000015", "0.0000025", "0.0000035", "0.000001", "0.0000001 * 5", "0.1234565", "0.1234575", "0.1234585", "1.0000005", "1.0000015", "1.0000025", "2.5 * 0.0000001", "0.0000049", "-0.0000004", "-0.0000005", "-0.0000015", "-0.0000025", "0.9999995", "0.9999994", "999999.9999995", "123456.1234565",
+    "0 * -1", "-0", "-0.0000001", "0.5 * 0",
+    "999999999999999", "999999999999999 + 0.4", "999999999999999.5", "1000000000000000", "1000000000000001", "1e15", "999999999999999 + 1", "-999999999999999", "-1000000000000000", "-999999999999999 - 1", "1000000000000000 / 3", "9007199254740993", "123456789012345", "1234567890123456", "12345678901234567", "99999999999999999999", "1000000 * 1000000", "1000000 * 1000000 * 1000", "1000000000000000.5", "0.1 * 3", "123456789.123456789", "4503599627370496.5", "1234567.891", "12345678.9",
+    "2 +", "hello", "(1 + 2", "1 / 0 + 1", "2 2", "2 + 2 hello", "what is 2+2", "2+2=", "2 + 2 ?", "2,5 * 2", "$5 * 2", "1e3", "1e3 + 1", "0x10 + 1", "inf", "nan", "infinity",
+    "½", "½ + 1", "٣ + ١", "1 + 1", " 2 + 2 ", " 2 + 2", "2 + 2", "2\n+ 2", "\n2 + 2\n", "2 +\t2",
+    "date2", "time zone", "now what", "dates", "datetime", "nowhere", "time-travel",
+    "ls", "?", "!", "/", "hello world", "  hello  ", "Hello", "你好", "🇮🇹", "é", "count hello", "count hello", "upper hello", "help "
+  ]
+}

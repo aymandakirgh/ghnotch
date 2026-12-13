@@ -1,0 +1,2674 @@
+{
+  "fixture": "history",
+  "about": "CommandHistory ops (cases) and CommandHistoryStore privacy sequences. stored is the JSON array in UserDefaults, or null when the key is absent.",
+  "maxEntries": 50,
+  "privacy": [
+    {
+      "name": "persistence round trip",
+      "steps": [
+        {
+          "op": "open",
+          "store": "a",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "one",
+          "result": null,
+          "entries": ["one"],
+          "stored": ["one"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "two",
+          "result": null,
+          "entries": ["two", "one"],
+          "stored": ["two", "one"]
+        },
+        {
+          "op": "open",
+          "store": "b",
+          "persist": true,
+          "result": null,
+          "entries": ["two", "one"],
+          "stored": ["two", "one"]
+        },
+        {
+          "op": "previous",
+          "store": "b",
+          "input": "",
+          "result": "two",
+          "entries": ["two", "one"],
+          "stored": ["two", "one"]
+        }
+      ]
+    },
+    {
+      "name": "persist off keeps memory only and clears the stored copy",
+      "steps": [
+        {
+          "op": "open",
+          "store": "a",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "secret",
+          "result": null,
+          "entries": ["secret"],
+          "stored": ["secret"]
+        },
+        {
+          "op": "setPersist",
+          "store": "a",
+          "value": false,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "memory only",
+          "result": null,
+          "entries": ["memory only"],
+          "stored": null
+        },
+        {
+          "op": "open",
+          "store": "b",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "previous",
+          "store": "b",
+          "input": "",
+          "result": null,
+          "entries": [],
+          "stored": null
+        }
+      ]
+    },
+    {
+      "name": "toggling off and on never writes what was typed while off",
+      "steps": [
+        {
+          "op": "open",
+          "store": "a",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "2+2",
+          "result": null,
+          "entries": ["2+2"],
+          "stored": ["2+2"]
+        },
+        {
+          "op": "setPersist",
+          "store": "a",
+          "value": false,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "my private query typed while history is off",
+          "result": null,
+          "entries": ["my private query typed while history is off"],
+          "stored": null
+        },
+        {
+          "op": "setPersist",
+          "store": "a",
+          "value": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "hello",
+          "result": null,
+          "entries": ["hello"],
+          "stored": ["hello"]
+        }
+      ]
+    },
+    {
+      "name": "settings window forgets the live bar store without a submit",
+      "steps": [
+        {
+          "op": "open",
+          "store": "bar",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "bar",
+          "value": "my bank pin is 1234",
+          "result": null,
+          "entries": ["my bank pin is 1234"],
+          "stored": ["my bank pin is 1234"]
+        },
+        {"op": "forget", "store": null, "result": null, "stored": null},
+        {
+          "op": "previous",
+          "store": "bar",
+          "input": "",
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "setPersist",
+          "store": "bar",
+          "value": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "bar",
+          "value": "hello",
+          "result": null,
+          "entries": ["hello"],
+          "stored": ["hello"]
+        }
+      ]
+    },
+    {
+      "name": "forget then the bar submits: the old entries do not come back",
+      "steps": [
+        {
+          "op": "open",
+          "store": "bar",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "bar",
+          "value": "secret one",
+          "result": null,
+          "entries": ["secret one"],
+          "stored": ["secret one"]
+        },
+        {
+          "op": "add",
+          "store": "bar",
+          "value": "secret two",
+          "result": null,
+          "entries": ["secret two", "secret one"],
+          "stored": ["secret two", "secret one"]
+        },
+        {"op": "forget", "store": null, "result": null, "stored": null},
+        {
+          "op": "add",
+          "store": "bar",
+          "value": "fresh",
+          "result": null,
+          "entries": ["fresh"],
+          "stored": ["fresh"]
+        },
+        {
+          "op": "open",
+          "store": "other",
+          "persist": true,
+          "result": null,
+          "entries": ["fresh"],
+          "stored": ["fresh"]
+        },
+        {
+          "op": "previous",
+          "store": "other",
+          "input": "",
+          "result": "fresh",
+          "entries": ["fresh"],
+          "stored": ["fresh"]
+        }
+      ]
+    },
+    {
+      "name": "stale store sees a newer epoch on next",
+      "steps": [
+        {
+          "op": "open",
+          "store": "bar",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "bar",
+          "value": "x",
+          "result": null,
+          "entries": ["x"],
+          "stored": ["x"]
+        },
+        {
+          "op": "previous",
+          "store": "bar",
+          "input": "draft",
+          "result": "x",
+          "entries": ["x"],
+          "stored": ["x"]
+        },
+        {"op": "forget", "store": null, "result": null, "stored": null},
+        {
+          "op": "next",
+          "store": "bar",
+          "result": null,
+          "entries": [],
+          "stored": null
+        }
+      ]
+    },
+    {
+      "name": "two stores: one clears, the other drops its list before writing",
+      "steps": [
+        {
+          "op": "open",
+          "store": "bar",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "open",
+          "store": "win",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "bar",
+          "value": "private",
+          "result": null,
+          "entries": ["private"],
+          "stored": ["private"]
+        },
+        {
+          "op": "clear",
+          "store": "win",
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "bar",
+          "value": "after",
+          "result": null,
+          "entries": ["after"],
+          "stored": ["after"]
+        },
+        {
+          "op": "open",
+          "store": "fresh",
+          "persist": true,
+          "result": null,
+          "entries": ["after"],
+          "stored": ["after"]
+        },
+        {
+          "op": "previous",
+          "store": "fresh",
+          "input": "",
+          "result": "after",
+          "entries": ["after"],
+          "stored": ["after"]
+        }
+      ]
+    },
+    {
+      "name": "store opened with persist off removes any stored copy",
+      "steps": [
+        {
+          "op": "open",
+          "store": "a",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "kept?",
+          "result": null,
+          "entries": ["kept?"],
+          "stored": ["kept?"]
+        },
+        {
+          "op": "open",
+          "store": "off",
+          "persist": false,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "off",
+          "value": "never stored",
+          "result": null,
+          "entries": ["never stored"],
+          "stored": null
+        },
+        {
+          "op": "open",
+          "store": "again",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "previous",
+          "store": "again",
+          "input": "",
+          "result": null,
+          "entries": [],
+          "stored": null
+        }
+      ]
+    },
+    {
+      "name": "setPersist to the same value changes nothing",
+      "steps": [
+        {
+          "op": "open",
+          "store": "a",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "x",
+          "result": null,
+          "entries": ["x"],
+          "stored": ["x"]
+        },
+        {
+          "op": "setPersist",
+          "store": "a",
+          "value": true,
+          "result": null,
+          "entries": ["x"],
+          "stored": ["x"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "y",
+          "result": null,
+          "entries": ["y", "x"],
+          "stored": ["y", "x"]
+        }
+      ]
+    },
+    {
+      "name": "persist off then add is never stored",
+      "steps": [
+        {
+          "op": "open",
+          "store": "a",
+          "persist": false,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "one",
+          "result": null,
+          "entries": ["one"],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "two",
+          "result": null,
+          "entries": ["two", "one"],
+          "stored": null
+        },
+        {
+          "op": "previous",
+          "store": "a",
+          "input": "d",
+          "result": "two",
+          "entries": ["two", "one"],
+          "stored": null
+        }
+      ]
+    },
+    {
+      "name": "clear empties memory and storage",
+      "steps": [
+        {
+          "op": "open",
+          "store": "a",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "x",
+          "result": null,
+          "entries": ["x"],
+          "stored": ["x"]
+        },
+        {
+          "op": "clear",
+          "store": "a",
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "y",
+          "result": null,
+          "entries": ["y"],
+          "stored": ["y"]
+        }
+      ]
+    },
+    {
+      "name": "stored history is capped and trimmed on load",
+      "steps": [
+        {
+          "op": "open",
+          "store": "a",
+          "persist": true,
+          "result": null,
+          "entries": [],
+          "stored": null
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c0",
+          "result": null,
+          "entries": ["c0"],
+          "stored": ["c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c1",
+          "result": null,
+          "entries": ["c1", "c0"],
+          "stored": ["c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c2",
+          "result": null,
+          "entries": ["c2", "c1", "c0"],
+          "stored": ["c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c3",
+          "result": null,
+          "entries": ["c3", "c2", "c1", "c0"],
+          "stored": ["c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c4",
+          "result": null,
+          "entries": ["c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c5",
+          "result": null,
+          "entries": ["c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c6",
+          "result": null,
+          "entries": ["c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c7",
+          "result": null,
+          "entries": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c8",
+          "result": null,
+          "entries": ["c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c9",
+          "result": null,
+          "entries": ["c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c10",
+          "result": null,
+          "entries": ["c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c11",
+          "result": null,
+          "entries": ["c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c12",
+          "result": null,
+          "entries": ["c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c13",
+          "result": null,
+          "entries": ["c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c14",
+          "result": null,
+          "entries": ["c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c15",
+          "result": null,
+          "entries": ["c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c16",
+          "result": null,
+          "entries": ["c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c17",
+          "result": null,
+          "entries": ["c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c18",
+          "result": null,
+          "entries": ["c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c19",
+          "result": null,
+          "entries": ["c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c20",
+          "result": null,
+          "entries": ["c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c21",
+          "result": null,
+          "entries": ["c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c22",
+          "result": null,
+          "entries": ["c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c23",
+          "result": null,
+          "entries": ["c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c24",
+          "result": null,
+          "entries": ["c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c25",
+          "result": null,
+          "entries": ["c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c26",
+          "result": null,
+          "entries": ["c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c27",
+          "result": null,
+          "entries": ["c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c28",
+          "result": null,
+          "entries": ["c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c29",
+          "result": null,
+          "entries": ["c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c30",
+          "result": null,
+          "entries": ["c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c31",
+          "result": null,
+          "entries": ["c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c32",
+          "result": null,
+          "entries": ["c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c33",
+          "result": null,
+          "entries": ["c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c34",
+          "result": null,
+          "entries": ["c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c35",
+          "result": null,
+          "entries": ["c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c36",
+          "result": null,
+          "entries": ["c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c37",
+          "result": null,
+          "entries": ["c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c38",
+          "result": null,
+          "entries": ["c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c39",
+          "result": null,
+          "entries": ["c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c40",
+          "result": null,
+          "entries": ["c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c41",
+          "result": null,
+          "entries": ["c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c42",
+          "result": null,
+          "entries": ["c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c43",
+          "result": null,
+          "entries": ["c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c44",
+          "result": null,
+          "entries": ["c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c45",
+          "result": null,
+          "entries": ["c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c46",
+          "result": null,
+          "entries": ["c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c47",
+          "result": null,
+          "entries": ["c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c48",
+          "result": null,
+          "entries": ["c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c49",
+          "result": null,
+          "entries": ["c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "stored": ["c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c50",
+          "result": null,
+          "entries": ["c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1"],
+          "stored": ["c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c51",
+          "result": null,
+          "entries": ["c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2"],
+          "stored": ["c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c52",
+          "result": null,
+          "entries": ["c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3"],
+          "stored": ["c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c53",
+          "result": null,
+          "entries": ["c53", "c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4"],
+          "stored": ["c53", "c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4"]
+        },
+        {
+          "op": "add",
+          "store": "a",
+          "value": "c54",
+          "result": null,
+          "entries": ["c54", "c53", "c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5"],
+          "stored": ["c54", "c53", "c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5"]
+        },
+        {
+          "op": "open",
+          "store": "b",
+          "persist": true,
+          "result": null,
+          "entries": ["c54", "c53", "c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5"],
+          "stored": ["c54", "c53", "c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5"]
+        },
+        {
+          "op": "previous",
+          "store": "b",
+          "input": "",
+          "result": "c54",
+          "entries": ["c54", "c53", "c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5"],
+          "stored": ["c54", "c53", "c52", "c51", "c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5"]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "newest first, consecutive duplicates collapsed",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "a",
+          "result": null,
+          "entries": ["a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "b",
+          "result": null,
+          "entries": ["b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "b",
+          "result": null,
+          "entries": ["b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "a",
+          "result": null,
+          "entries": ["a", "b", "a"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "empty and whitespace ignored",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "",
+          "result": null,
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "  \n ",
+          "result": null,
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "\t",
+          "result": null,
+          "entries": [],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "bounded at 50",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 0",
+          "result": null,
+          "entries": ["cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 1",
+          "result": null,
+          "entries": ["cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 2",
+          "result": null,
+          "entries": ["cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 3",
+          "result": null,
+          "entries": ["cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 4",
+          "result": null,
+          "entries": ["cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 5",
+          "result": null,
+          "entries": ["cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 6",
+          "result": null,
+          "entries": ["cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 7",
+          "result": null,
+          "entries": ["cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 8",
+          "result": null,
+          "entries": ["cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 9",
+          "result": null,
+          "entries": ["cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 10",
+          "result": null,
+          "entries": ["cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 11",
+          "result": null,
+          "entries": ["cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 12",
+          "result": null,
+          "entries": ["cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 13",
+          "result": null,
+          "entries": ["cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 14",
+          "result": null,
+          "entries": ["cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 15",
+          "result": null,
+          "entries": ["cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 16",
+          "result": null,
+          "entries": ["cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 17",
+          "result": null,
+          "entries": ["cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 18",
+          "result": null,
+          "entries": ["cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 19",
+          "result": null,
+          "entries": ["cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 20",
+          "result": null,
+          "entries": ["cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 21",
+          "result": null,
+          "entries": ["cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 22",
+          "result": null,
+          "entries": ["cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 23",
+          "result": null,
+          "entries": ["cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 24",
+          "result": null,
+          "entries": ["cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 25",
+          "result": null,
+          "entries": ["cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 26",
+          "result": null,
+          "entries": ["cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 27",
+          "result": null,
+          "entries": ["cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 28",
+          "result": null,
+          "entries": ["cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 29",
+          "result": null,
+          "entries": ["cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 30",
+          "result": null,
+          "entries": ["cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 31",
+          "result": null,
+          "entries": ["cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 32",
+          "result": null,
+          "entries": ["cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 33",
+          "result": null,
+          "entries": ["cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 34",
+          "result": null,
+          "entries": ["cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 35",
+          "result": null,
+          "entries": ["cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 36",
+          "result": null,
+          "entries": ["cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 37",
+          "result": null,
+          "entries": ["cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 38",
+          "result": null,
+          "entries": ["cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 39",
+          "result": null,
+          "entries": ["cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 40",
+          "result": null,
+          "entries": ["cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 41",
+          "result": null,
+          "entries": ["cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 42",
+          "result": null,
+          "entries": ["cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 43",
+          "result": null,
+          "entries": ["cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 44",
+          "result": null,
+          "entries": ["cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 45",
+          "result": null,
+          "entries": ["cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 46",
+          "result": null,
+          "entries": ["cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 47",
+          "result": null,
+          "entries": ["cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 48",
+          "result": null,
+          "entries": ["cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 49",
+          "result": null,
+          "entries": ["cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1", "cmd 0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 50",
+          "result": null,
+          "entries": ["cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2", "cmd 1"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 51",
+          "result": null,
+          "entries": ["cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3", "cmd 2"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 52",
+          "result": null,
+          "entries": ["cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4", "cmd 3"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 53",
+          "result": null,
+          "entries": ["cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5", "cmd 4"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 54",
+          "result": null,
+          "entries": ["cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6", "cmd 5"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 55",
+          "result": null,
+          "entries": ["cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7", "cmd 6"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 56",
+          "result": null,
+          "entries": ["cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8", "cmd 7"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 57",
+          "result": null,
+          "entries": ["cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9", "cmd 8"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 58",
+          "result": null,
+          "entries": ["cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10", "cmd 9"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 59",
+          "result": null,
+          "entries": ["cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11", "cmd 10"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 60",
+          "result": null,
+          "entries": ["cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12", "cmd 11"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 61",
+          "result": null,
+          "entries": ["cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13", "cmd 12"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 62",
+          "result": null,
+          "entries": ["cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14", "cmd 13"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 63",
+          "result": null,
+          "entries": ["cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15", "cmd 14"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 64",
+          "result": null,
+          "entries": ["cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16", "cmd 15"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 65",
+          "result": null,
+          "entries": ["cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17", "cmd 16"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 66",
+          "result": null,
+          "entries": ["cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18", "cmd 17"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 67",
+          "result": null,
+          "entries": ["cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19", "cmd 18"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 68",
+          "result": null,
+          "entries": ["cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20", "cmd 19"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 69",
+          "result": null,
+          "entries": ["cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21", "cmd 20"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 70",
+          "result": null,
+          "entries": ["cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22", "cmd 21"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 71",
+          "result": null,
+          "entries": ["cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23", "cmd 22"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 72",
+          "result": null,
+          "entries": ["cmd 72", "cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24", "cmd 23"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 73",
+          "result": null,
+          "entries": ["cmd 73", "cmd 72", "cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25", "cmd 24"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 74",
+          "result": null,
+          "entries": ["cmd 74", "cmd 73", "cmd 72", "cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26", "cmd 25"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 75",
+          "result": null,
+          "entries": ["cmd 75", "cmd 74", "cmd 73", "cmd 72", "cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27", "cmd 26"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 76",
+          "result": null,
+          "entries": ["cmd 76", "cmd 75", "cmd 74", "cmd 73", "cmd 72", "cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28", "cmd 27"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 77",
+          "result": null,
+          "entries": ["cmd 77", "cmd 76", "cmd 75", "cmd 74", "cmd 73", "cmd 72", "cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29", "cmd 28"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 78",
+          "result": null,
+          "entries": ["cmd 78", "cmd 77", "cmd 76", "cmd 75", "cmd 74", "cmd 73", "cmd 72", "cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30", "cmd 29"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "cmd 79",
+          "result": null,
+          "entries": ["cmd 79", "cmd 78", "cmd 77", "cmd 76", "cmd 75", "cmd 74", "cmd 73", "cmd 72", "cmd 71", "cmd 70", "cmd 69", "cmd 68", "cmd 67", "cmd 66", "cmd 65", "cmd 64", "cmd 63", "cmd 62", "cmd 61", "cmd 60", "cmd 59", "cmd 58", "cmd 57", "cmd 56", "cmd 55", "cmd 54", "cmd 53", "cmd 52", "cmd 51", "cmd 50", "cmd 49", "cmd 48", "cmd 47", "cmd 46", "cmd 45", "cmd 44", "cmd 43", "cmd 42", "cmd 41", "cmd 40", "cmd 39", "cmd 38", "cmd 37", "cmd 36", "cmd 35", "cmd 34", "cmd 33", "cmd 32", "cmd 31", "cmd 30"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "exactly 50 then one more",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c0",
+          "result": null,
+          "entries": ["c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c1",
+          "result": null,
+          "entries": ["c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c2",
+          "result": null,
+          "entries": ["c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c3",
+          "result": null,
+          "entries": ["c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c4",
+          "result": null,
+          "entries": ["c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c5",
+          "result": null,
+          "entries": ["c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c6",
+          "result": null,
+          "entries": ["c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c7",
+          "result": null,
+          "entries": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c8",
+          "result": null,
+          "entries": ["c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c9",
+          "result": null,
+          "entries": ["c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c10",
+          "result": null,
+          "entries": ["c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c11",
+          "result": null,
+          "entries": ["c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c12",
+          "result": null,
+          "entries": ["c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c13",
+          "result": null,
+          "entries": ["c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c14",
+          "result": null,
+          "entries": ["c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c15",
+          "result": null,
+          "entries": ["c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c16",
+          "result": null,
+          "entries": ["c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c17",
+          "result": null,
+          "entries": ["c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c18",
+          "result": null,
+          "entries": ["c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c19",
+          "result": null,
+          "entries": ["c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c20",
+          "result": null,
+          "entries": ["c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c21",
+          "result": null,
+          "entries": ["c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c22",
+          "result": null,
+          "entries": ["c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c23",
+          "result": null,
+          "entries": ["c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c24",
+          "result": null,
+          "entries": ["c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c25",
+          "result": null,
+          "entries": ["c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c26",
+          "result": null,
+          "entries": ["c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c27",
+          "result": null,
+          "entries": ["c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c28",
+          "result": null,
+          "entries": ["c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c29",
+          "result": null,
+          "entries": ["c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c30",
+          "result": null,
+          "entries": ["c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c31",
+          "result": null,
+          "entries": ["c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c32",
+          "result": null,
+          "entries": ["c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c33",
+          "result": null,
+          "entries": ["c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c34",
+          "result": null,
+          "entries": ["c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c35",
+          "result": null,
+          "entries": ["c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c36",
+          "result": null,
+          "entries": ["c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c37",
+          "result": null,
+          "entries": ["c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c38",
+          "result": null,
+          "entries": ["c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c39",
+          "result": null,
+          "entries": ["c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c40",
+          "result": null,
+          "entries": ["c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c41",
+          "result": null,
+          "entries": ["c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c42",
+          "result": null,
+          "entries": ["c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c43",
+          "result": null,
+          "entries": ["c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c44",
+          "result": null,
+          "entries": ["c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c45",
+          "result": null,
+          "entries": ["c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c46",
+          "result": null,
+          "entries": ["c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c47",
+          "result": null,
+          "entries": ["c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c48",
+          "result": null,
+          "entries": ["c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c49",
+          "result": null,
+          "entries": ["c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "c50",
+          "result": null,
+          "entries": ["c50", "c49", "c48", "c47", "c46", "c45", "c44", "c43", "c42", "c41", "c40", "c39", "c38", "c37", "c36", "c35", "c34", "c33", "c32", "c31", "c30", "c29", "c28", "c27", "c26", "c25", "c24", "c23", "c22", "c21", "c20", "c19", "c18", "c17", "c16", "c15", "c14", "c13", "c12", "c11", "c10", "c9", "c8", "c7", "c6", "c5", "c4", "c3", "c2", "c1"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "navigation returns to the draft",
+      "initialEntries": ["c", "b", "a"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["c", "b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "draft",
+          "result": "c",
+          "entries": ["c", "b", "a"],
+          "cursor": 0
+        },
+        {
+          "op": "previous",
+          "value": "c",
+          "result": "b",
+          "entries": ["c", "b", "a"],
+          "cursor": 1
+        },
+        {
+          "op": "previous",
+          "value": "b",
+          "result": "a",
+          "entries": ["c", "b", "a"],
+          "cursor": 2
+        },
+        {
+          "op": "previous",
+          "value": "a",
+          "result": "a",
+          "entries": ["c", "b", "a"],
+          "cursor": 2
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "b",
+          "entries": ["c", "b", "a"],
+          "cursor": 1
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "c",
+          "entries": ["c", "b", "a"],
+          "cursor": 0
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "draft",
+          "entries": ["c", "b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": null,
+          "entries": ["c", "b", "a"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "previous on empty history is nil",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "x",
+          "result": null,
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": null,
+          "entries": [],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "next on the draft is nil",
+      "initialEntries": ["a"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["a"],
+          "cursor": null
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": null,
+          "entries": ["a"],
+          "cursor": null
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": null,
+          "entries": ["a"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "add resets navigation",
+      "initialEntries": ["a"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["a"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "a",
+          "entries": ["a"],
+          "cursor": 0
+        },
+        {
+          "op": "add",
+          "value": "b",
+          "result": null,
+          "entries": ["b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "b",
+          "entries": ["b", "a"],
+          "cursor": 0
+        }
+      ]
+    },
+    {
+      "name": "reset drops the draft",
+      "initialEntries": ["a", "b"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["a", "b"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "typing",
+          "result": "a",
+          "entries": ["a", "b"],
+          "cursor": 0
+        },
+        {
+          "op": "reset",
+          "value": null,
+          "result": null,
+          "entries": ["a", "b"],
+          "cursor": null
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": null,
+          "entries": ["a", "b"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "other",
+          "result": "a",
+          "entries": ["a", "b"],
+          "cursor": 0
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "other",
+          "entries": ["a", "b"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "draft is captured only on the first step",
+      "initialEntries": ["z", "y"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["z", "y"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "first",
+          "result": "z",
+          "entries": ["z", "y"],
+          "cursor": 0
+        },
+        {
+          "op": "previous",
+          "value": "second",
+          "result": "y",
+          "entries": ["z", "y"],
+          "cursor": 1
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "z",
+          "entries": ["z", "y"],
+          "cursor": 0
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "first",
+          "entries": ["z", "y"],
+          "cursor": null
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": null,
+          "entries": ["z", "y"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "empty draft round trip",
+      "initialEntries": ["z"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["z"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "z",
+          "entries": ["z"],
+          "cursor": 0
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "",
+          "entries": ["z"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "add trims whitespace",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "  hello  ",
+          "result": null,
+          "entries": ["hello"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "hello",
+          "result": null,
+          "entries": ["hello"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "\nhello\n",
+          "result": null,
+          "entries": ["hello"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "duplicate check is against the trimmed newest only",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "a",
+          "result": null,
+          "entries": ["a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "b",
+          "result": null,
+          "entries": ["b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": " a ",
+          "result": null,
+          "entries": ["a", "b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "a",
+          "result": null,
+          "entries": ["a", "b", "a"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "re-adding an older entry creates a duplicate at the front",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "a",
+          "result": null,
+          "entries": ["a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "b",
+          "result": null,
+          "entries": ["b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "a",
+          "result": null,
+          "entries": ["a", "b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "b",
+          "result": null,
+          "entries": ["b", "a", "b", "a"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "case-sensitive duplicates",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "Hi",
+          "result": null,
+          "entries": ["Hi"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "hi",
+          "result": null,
+          "entries": ["hi", "Hi"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "hi",
+          "result": null,
+          "entries": ["hi", "Hi"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "init trims, drops empties and consecutive duplicates",
+      "initialEntries": ["  a ", "", "a", "b", " ", "b", "a"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["a", "b", "a"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "init keeps non-consecutive duplicates",
+      "initialEntries": ["a", "b", "a"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["a", "b", "a"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "init caps at 50 keeping the newest",
+      "initialEntries": ["e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49", "e50", "e51", "e52", "e53", "e54", "e55", "e56", "e57", "e58", "e59"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "new",
+          "result": null,
+          "entries": ["new", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "init cap applies after cleaning",
+      "initialEntries": ["x", "x", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["x", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "navigation clamps at the oldest",
+      "initialEntries": ["c", "b", "a"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["c", "b", "a"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "c",
+          "entries": ["c", "b", "a"],
+          "cursor": 0
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "b",
+          "entries": ["c", "b", "a"],
+          "cursor": 1
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "a",
+          "entries": ["c", "b", "a"],
+          "cursor": 2
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "a",
+          "entries": ["c", "b", "a"],
+          "cursor": 2
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "a",
+          "entries": ["c", "b", "a"],
+          "cursor": 2
+        }
+      ]
+    },
+    {
+      "name": "navigation after add at cap",
+      "initialEntries": ["e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48", "e49"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "new",
+          "result": null,
+          "entries": ["new", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "d",
+          "result": "new",
+          "entries": ["new", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+          "cursor": 0
+        },
+        {
+          "op": "previous",
+          "value": "d",
+          "result": "e0",
+          "entries": ["new", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+          "cursor": 1
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "new",
+          "entries": ["new", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+          "cursor": 0
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "d",
+          "entries": ["new", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+          "cursor": null
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": null,
+          "entries": ["new", "e0", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34", "e35", "e36", "e37", "e38", "e39", "e40", "e41", "e42", "e43", "e44", "e45", "e46", "e47", "e48"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "unicode entries",
+      "initialEntries": [],
+      "steps": [
+        {
+          "op": "init",
+          "entries": [],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "héllo",
+          "result": null,
+          "entries": ["héllo"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "日本語",
+          "result": null,
+          "entries": ["日本語", "héllo"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "🇮🇹",
+          "result": null,
+          "entries": ["🇮🇹", "日本語", "héllo"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "é",
+          "result": null,
+          "entries": ["é", "🇮🇹", "日本語", "héllo"],
+          "cursor": null
+        },
+        {
+          "op": "add",
+          "value": "é",
+          "result": null,
+          "entries": ["é", "🇮🇹", "日本語", "héllo"],
+          "cursor": null
+        }
+      ]
+    },
+    {
+      "name": "navigating then adding the same as newest",
+      "initialEntries": ["a"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["a"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "x",
+          "result": "a",
+          "entries": ["a"],
+          "cursor": 0
+        },
+        {
+          "op": "add",
+          "value": "a",
+          "result": null,
+          "entries": ["a"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "",
+          "result": "a",
+          "entries": ["a"],
+          "cursor": 0
+        }
+      ]
+    },
+    {
+      "name": "single entry full cycle",
+      "initialEntries": ["only"],
+      "steps": [
+        {
+          "op": "init",
+          "entries": ["only"],
+          "cursor": null
+        },
+        {
+          "op": "previous",
+          "value": "d",
+          "result": "only",
+          "entries": ["only"],
+          "cursor": 0
+        },
+        {
+          "op": "previous",
+          "value": "d",
+          "result": "only",
+          "entries": ["only"],
+          "cursor": 0
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": "d",
+          "entries": ["only"],
+          "cursor": null
+        },
+        {
+          "op": "next",
+          "value": null,
+          "result": null,
+          "entries": ["only"],
+          "cursor": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4487 @@
+{
+  "fixture": "machine",
+  "about": "NotchStateMachine.transition over the full grid of states x events x pinned x resting, standard durations. autoDismissAfter is seconds or null.",
+  "durations": {"peek": 2, "hud": 1.5, "activity": 5},
+  "cases": [
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "collapsed"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "expanded"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p1"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "peek", "id": "p2", "duration": 3},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p2", "duration": 3},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p1", "duration": null},
+      "autoDismissAfter": 2
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "peek", "id": "p3", "duration": 4},
+      "autoDismissAfter": 4
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "music"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": 5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "timer"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "activity", "id": "timer"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hoverEnter"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hoverExit"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hoverExit"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "tap"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "tap"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "up"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "down"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "expanded"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "left"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "swipe", "direction": "right"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "escape"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "escape"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "clickAway"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "clickAway"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "peekPosted", "id": "p1"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "peekPosted", "id": "p3", "duration": 4},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityPosted", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityPosted", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityDismissed", "id": "music"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "activityDismissed", "id": "timer"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hudEvent", "hud": "volume"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "hudEvent", "hud": "charging"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "charging"},
+      "autoDismissAfter": 1.5
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "peek"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "collapsed"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "hud"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "activity", "id": "music"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": false,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": null,
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    },
+    {
+      "state": {"kind": "hud", "hud": "volume"},
+      "event": {"kind": "timeout", "transient": "activity"},
+      "pinned": true,
+      "resting": "music",
+      "next": {"kind": "hud", "hud": "volume"},
+      "autoDismissAfter": null
+    }
+  ]
+}

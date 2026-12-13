@@ -1,0 +1,117 @@
+{
+ "states": [
+  {
+   "kind": "collapsed"
+  },
+  {
+   "kind": "expanded"
+  },
+  {
+   "kind": "peek",
+   "id": "p1"
+  },
+  {
+   "kind": "peek",
+   "id": "p2",
+   "duration": 3
+  },
+  {
+   "kind": "activity",
+   "id": "music"
+  },
+  {
+   "kind": "activity",
+   "id": "timer"
+  },
+  {
+   "kind": "hud",
+   "hud": "volume"
+  }
+ ],
+ "events": [
+  {
+   "kind": "hoverEnter"
+  },
+  {
+   "kind": "hoverExit"
+  },
+  {
+   "kind": "tap"
+  },
+  {
+   "kind": "swipe",
+   "direction": "up"
+  },
+  {
+   "kind": "swipe",
+   "direction": "down"
+  },
+  {
+   "kind": "swipe",
+   "direction": "left"
+  },
+  {
+   "kind": "swipe",
+   "direction": "right"
+  },
+  {
+   "kind": "escape"
+  },
+  {
+   "kind": "clickAway"
+  },
+  {
+   "kind": "peekPosted",
+   "id": "p1"
+  },
+  {
+   "kind": "peekPosted",
+   "id": "p3",
+   "duration": 4
+  },
+  {
+   "kind": "activityPosted",
+   "id": "music"
+  },
+  {
+   "kind": "activityPosted",
+   "id": "timer"
+  },
+  {
+   "kind": "activityDismissed",
+   "id": "music"
+  },
+  {
+   "kind": "activityDismissed",
+   "id": "timer"
+  },
+  {
+   "kind": "hudEvent",
+   "hud": "volume"
+  },
+  {
+   "kind": "hudEvent",
+   "hud": "charging"
+  },
+  {
+   "kind": "timeout",
+   "transient": "peek"
+  },
+  {
+   "kind": "timeout",
+   "transient": "hud"
+  },
+  {
+   "kind": "timeout",
+   "transient": "activity"
+  }
+ ],
+ "pinned": [
+  false,
+  true
+ ],
+ "resting": [
+  null,
+  "music"
+ ]
+}

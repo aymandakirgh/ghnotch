@@ -1,0 +1,106 @@
+{
+  "fixture": "motion",
+  "about": "MotionTuning springs with SpringResponse.simulate (RK4, step 0.0002, horizon 4 s) per role; simulated values rounded to 9 decimals.",
+  "constants": {"contentInDelay": 0.05, "contentBlur": 10, "contentScaleX": 0.75, "hoverScale": 1.06, "pressScale": 0.95, "hoverShadowFade": 0.3, "microDuration": 0.12, "reduceMotionDuration": 0.15, "chunkFadeDuration": 0.12, "chunkBlur": 4, "thinkingSweepPeriod": 1.6, "orbBreathPeriod": 2.4, "orbBreathDepth": 0.12, "orbPulseGain": 0.28, "orbPulseDecay": 0.22, "band": 0.02},
+  "cases": [
+    {
+      "role": "open",
+      "response": 0.38,
+      "dampingFraction": 0.66,
+      "stiffness": 273.396243797,
+      "damping": 21.825801593,
+      "overshootPercent": 6.329522303,
+      "settleSeconds": 0.3634,
+      "target": {"overshootMin": 4, "overshootMax": 8, "settleMax": 0.42},
+      "meetsTarget": true
+    },
+    {
+      "role": "close",
+      "response": 0.24,
+      "dampingFraction": 0.95,
+      "stiffness": 685.38919452,
+      "damping": 49.741883682,
+      "overshootPercent": 0.007062728,
+      "settleSeconds": 0.2008,
+      "target": {"overshootMin": 0, "overshootMax": 2, "settleMax": 0.26},
+      "meetsTarget": true
+    },
+    {
+      "role": "hoverIn",
+      "response": 0.3,
+      "dampingFraction": 0.52,
+      "stiffness": 438.649084493,
+      "damping": 21.781709065,
+      "overshootPercent": 14.77045566,
+      "settleSeconds": 0.3722,
+      "target": {"overshootMin": 10, "overshootMax": 20, "settleMax": 0.5},
+      "meetsTarget": true
+    },
+    {
+      "role": "hoverOut",
+      "response": 0.28,
+      "dampingFraction": 0.85,
+      "stiffness": 503.551244954,
+      "damping": 38.147910794,
+      "overshootPercent": 0.628760176,
+      "settleSeconds": 0.1866,
+      "target": {"overshootMin": 0, "overshootMax": 5, "settleMax": 0.4},
+      "meetsTarget": true
+    },
+    {
+      "role": "press",
+      "response": 0.22,
+      "dampingFraction": 0.7,
+      "stiffness": 815.669785214,
+      "damping": 39.9839065,
+      "overshootPercent": 4.598789245,
+      "settleSeconds": 0.2092,
+      "target": {"overshootMin": 0, "overshootMax": 10, "settleMax": 0.35},
+      "meetsTarget": true
+    },
+    {
+      "role": "widen",
+      "response": 0.3,
+      "dampingFraction": 0.88,
+      "stiffness": 438.649084493,
+      "damping": 36.861353802,
+      "overshootPercent": 0.296601421,
+      "settleSeconds": 0.2142,
+      "target": {"overshootMin": 0, "overshootMax": 2, "settleMax": 0.34},
+      "meetsTarget": true
+    },
+    {
+      "role": "retract",
+      "response": 0.44,
+      "dampingFraction": 0.66,
+      "stiffness": 203.917446303,
+      "damping": 18.849555922,
+      "overshootPercent": 6.329528861,
+      "settleSeconds": 0.4208,
+      "target": {"overshootMin": 4, "overshootMax": 8, "settleMax": 0.5},
+      "meetsTarget": true
+    },
+    {
+      "role": "contentIn",
+      "response": 0.28,
+      "dampingFraction": 1,
+      "stiffness": 503.551244954,
+      "damping": 44.879895051,
+      "overshootPercent": 0,
+      "settleSeconds": 0.2598,
+      "target": {"overshootMin": 0, "overshootMax": 2, "settleMax": 0.4},
+      "meetsTarget": true
+    },
+    {
+      "role": "contentOut",
+      "response": 0.2,
+      "dampingFraction": 1,
+      "stiffness": 986.960440109,
+      "damping": 62.831853072,
+      "overshootPercent": 0,
+      "settleSeconds": 0.1856,
+      "target": {"overshootMin": 0, "overshootMax": 2, "settleMax": 0.3},
+      "meetsTarget": true
+    }
+  ]
+}

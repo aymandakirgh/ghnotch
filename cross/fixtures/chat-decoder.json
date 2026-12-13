@@ -1,0 +1,175 @@
+{
+  "fixture": "chat-decoder",
+  "about": "ChatStreamDecoder.decode on one SSE event data string; expected is null when nothing is shown.",
+  "cases": [
+    {
+      "name": "delta",
+      "data": "{\"choices\":[{\"delta\":{\"content\":\"Hel\"},\"finish_reason\":null}]}",
+      "expected": {"type": "delta", "text": "Hel"}
+    },
+    {"name": "role-only chunk is ignored", "data": "{\"choices\":[{\"delta\":{\"role\":\"assistant\",\"content\":\"\"}}]}", "expected": null},
+    {
+      "name": "finish_reason is done",
+      "data": "{\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}",
+      "expected": {"type": "done"}
+    },
+    {
+      "name": "done sentinel",
+      "data": "[DONE]",
+      "expected": {"type": "done"}
+    },
+    {
+      "name": "done sentinel with padding",
+      "data": "  [DONE]\n",
+      "expected": {"type": "done"}
+    },
+    {
+      "name": "done sentinel lowercase is garbage",
+      "data": "[done]",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "error object",
+      "data": "{\"error\":{\"message\":\"rate limited\",\"type\":\"x\"}}",
+      "expected": {"type": "error", "text": "rate limited"}
+    },
+    {
+      "name": "error string",
+      "data": "{\"error\":\"model not found\"}",
+      "expected": {"type": "error", "text": "model not found"}
+    },
+    {
+      "name": "error object without message",
+      "data": "{\"error\":{\"type\":\"x\"}}",
+      "expected": {"type": "error", "text": "The server reported an error."}
+    },
+    {
+      "name": "error object with null message",
+      "data": "{\"error\":{\"message\":null}}",
+      "expected": {"type": "error", "text": "The server reported an error."}
+    },
+    {
+      "name": "error empty string",
+      "data": "{\"error\":\"\"}",
+      "expected": {"type": "error", "text": ""}
+    },
+    {
+      "name": "error number is garbage",
+      "data": "{\"error\":42}",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "error null with a delta",
+      "data": "{\"error\":null,\"choices\":[{\"delta\":{\"content\":\"x\"}}]}",
+      "expected": {"type": "delta", "text": "x"}
+    },
+    {
+      "name": "error wins over choices",
+      "data": "{\"error\":\"boom\",\"choices\":[{\"delta\":{\"content\":\"x\"}}]}",
+      "expected": {"type": "error", "text": "boom"}
+    },
+    {
+      "name": "malformed JSON is an error",
+      "data": "{nope",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "empty data is an error",
+      "data": "",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "whitespace data is an error",
+      "data": "   ",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "plain text is an error",
+      "data": "hello",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "JSON array is an error",
+      "data": "[1,2]",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "JSON string is an error",
+      "data": "\"x\"",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "JSON null is an error",
+      "data": "null",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {"name": "empty object is ignored", "data": "{}", "expected": null},
+    {"name": "usage-only chunk ignored", "data": "{\"choices\":[],\"usage\":{\"total_tokens\":3}}", "expected": null},
+    {"name": "choices null is ignored", "data": "{\"choices\":null}", "expected": null},
+    {
+      "name": "choices not an array is an error",
+      "data": "{\"choices\":{}}",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {"name": "empty delta ignored", "data": "{\"choices\":[{\"delta\":{}}]}", "expected": null},
+    {"name": "null content ignored", "data": "{\"choices\":[{\"delta\":{\"content\":null}}]}", "expected": null},
+    {
+      "name": "non-string content is an error",
+      "data": "{\"choices\":[{\"delta\":{\"content\":5}}]}",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "delta with finish_reason prefers delta",
+      "data": "{\"choices\":[{\"delta\":{\"content\":\"end\"},\"finish_reason\":\"stop\"}]}",
+      "expected": {"type": "delta", "text": "end"}
+    },
+    {
+      "name": "empty content with finish_reason is done",
+      "data": "{\"choices\":[{\"delta\":{\"content\":\"\"},\"finish_reason\":\"length\"}]}",
+      "expected": {"type": "done"}
+    },
+    {"name": "empty finish_reason is ignored", "data": "{\"choices\":[{\"delta\":{},\"finish_reason\":\"\"}]}", "expected": null},
+    {
+      "name": "only the first choice counts",
+      "data": "{\"choices\":[{\"delta\":{\"content\":\"a\"}},{\"delta\":{\"content\":\"b\"}}]}",
+      "expected": {"type": "delta", "text": "a"}
+    },
+    {"name": "first choice empty, second has text", "data": "{\"choices\":[{\"delta\":{}},{\"delta\":{\"content\":\"b\"}}]}", "expected": null},
+    {
+      "name": "content with unicode escapes",
+      "data": "{\"choices\":[{\"delta\":{\"content\":\"caff\\u00e8 \\ud83d\\ude00\"}}]}",
+      "expected": {"type": "delta", "text": "caffè 😀"}
+    },
+    {
+      "name": "content with newline escape",
+      "data": "{\"choices\":[{\"delta\":{\"content\":\"a\\nb\"}}]}",
+      "expected": {"type": "delta", "text": "a\nb"}
+    },
+    {
+      "name": "content whitespace only is kept",
+      "data": "{\"choices\":[{\"delta\":{\"content\":\" \"}}]}",
+      "expected": {"type": "delta", "text": " "}
+    },
+    {
+      "name": "unknown keys ignored",
+      "data": "{\"id\":\"c1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"x\"},\"logprobs\":null}]}",
+      "expected": {"type": "delta", "text": "x"}
+    },
+    {"name": "message instead of delta (non-stream shape) is ignored", "data": "{\"choices\":[{\"message\":{\"content\":\"x\"}}]}", "expected": null},
+    {
+      "name": "payload padded with whitespace",
+      "data": "\n {\"choices\":[{\"delta\":{\"content\":\"x\"}}]} \n",
+      "expected": {"type": "delta", "text": "x"}
+    },
+    {
+      "name": "trailing garbage is an error",
+      "data": "{\"choices\":[]} x",
+      "expected": {"type": "error", "text": "Could not read the model's response."}
+    },
+    {
+      "name": "event name does not matter",
+      "data": "{\"choices\":[{\"delta\":{\"content\":\"x\"}}]}",
+      "expected": {"type": "delta", "text": "x"}
+    }
+  ]
+}
