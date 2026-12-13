@@ -74,8 +74,22 @@ final class CommandHistoryTests: XCTestCase {
         XCTAssertNil(defaults.data(forKey: CommandHistoryStore.storageKey))
         store.add("memory only")
         XCTAssertNil(defaults.data(forKey: CommandHistoryStore.storageKey))
-        XCTAssertEqual(store.history.entries, ["memory only", "secret"])
+        XCTAssertEqual(store.history.entries, ["memory only"])
         XCTAssertEqual(CommandHistoryStore(defaults: defaults, persist: true).history.entries, [])
+    }
+
+    func testTogglingOffAndOnNeverWritesWhatWasTypedWhileOff() throws {
+        let defaults = makeDefaults()
+        let store = CommandHistoryStore(defaults: defaults, persist: true)
+        store.add("2+2")
+        store.persist = false
+        XCTAssertTrue(store.history.entries.isEmpty)
+        store.add("my private query typed while history is off")
+        store.persist = true
+        XCTAssertTrue(store.history.entries.isEmpty)
+        store.add("hello")
+        let data = try XCTUnwrap(defaults.data(forKey: CommandHistoryStore.storageKey))
+        XCTAssertEqual(try JSONDecoder().decode([String].self, from: data), ["hello"])
     }
 
     func testPersistHistorySettingDefaultsToTrue() {

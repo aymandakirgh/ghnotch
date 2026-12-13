@@ -66,7 +66,9 @@ struct CommandHistory: Equatable {
 }
 
 /// Persists `CommandHistory` entries as JSON in `UserDefaults`, only when
-/// `persist` is on. Off means memory only and the stored copy is removed.
+/// `persist` is on. Off means the stored copy is removed and the in-memory list is
+/// dropped, and turning it on again starts empty: what was typed while it was off (or
+/// before the user turned it off) can never be written to disk afterwards.
 final class CommandHistoryStore {
     static let storageKey = "commandBar.history"
 
@@ -76,7 +78,8 @@ final class CommandHistoryStore {
     var persist: Bool {
         didSet {
             guard persist != oldValue else { return }
-            if persist { save() } else { defaults.removeObject(forKey: Self.storageKey) }
+            history = CommandHistory()
+            defaults.removeObject(forKey: Self.storageKey)
         }
     }
 

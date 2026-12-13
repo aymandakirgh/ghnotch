@@ -98,7 +98,13 @@ final class URLSessionArtworkFetcher: ArtworkFetching {
         cache.countLimit = countLimit
     }
 
+    /// Only Spotify's own image host over https. Anything else gets no artwork.
+    static func isAllowed(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == "https" && url.host?.lowercased() == "i.scdn.co"
+    }
+
     func data(for url: URL) async -> Data? {
+        guard Self.isAllowed(url) else { return nil }
         if let hit = cache.object(forKey: url as NSURL) { return hit as Data }
         guard
             let (data, response) = try? await session.data(for: URLRequest(url: url, timeoutInterval: 8)),

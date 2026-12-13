@@ -224,3 +224,14 @@ final class SpotifyScriptNowPlayingSourceTests: XCTestCase {
         ])
     }
 }
+
+final class ArtworkHostAllowListTests: XCTestCase {
+    func testOnlyHttpsOnSpotifyImageHostIsFetched() {
+        func allowed(_ text: String) -> Bool { URL(string: text).map(URLSessionArtworkFetcher.isAllowed) ?? false }
+        XCTAssertTrue(allowed("https://i.scdn.co/image/abc"))
+        XCTAssertFalse(allowed("http://i.scdn.co/image/abc"))
+        XCTAssertFalse(allowed("https://evil.example/image/abc"))
+        XCTAssertFalse(allowed("https://i.scdn.co.evil.example/image/abc"))
+        XCTAssertFalse(allowed("file:///etc/passwd"))
+    }
+}

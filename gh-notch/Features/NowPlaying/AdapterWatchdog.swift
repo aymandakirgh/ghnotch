@@ -35,12 +35,21 @@ enum AdapterWatchdog {
         ["-c", script, "gh-notch-adapter", String(appPID), pidFile.path] + perlArguments
     }
 
-    /// `~/Library/Application Support/gh-notch/adapter.pids`
-    static func defaultPidFile(fileManager: FileManager = .default) -> URL {
+    /// `~/Library/Application Support/gh-notch/adapter-<app pid>.pids`. One file per app
+    /// instance, so two running copies never overwrite each other's record.
+    static func defaultPidFile(
+        appPID: Int32 = ProcessInfo.processInfo.processIdentifier,
+        fileManager: FileManager = .default
+    ) -> URL {
         let root = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? fileManager.temporaryDirectory
         return root.appendingPathComponent("gh-notch", isDirectory: true)
-            .appendingPathComponent("adapter.pids")
+            .appendingPathComponent("adapter-\(appPID).pids")
+    }
+
+    /// `kill(pid, 0)`: EPERM still means the process exists.
+    static func processIsAlive(_ pid: Int32) -> Bool {
+        Foundation.kill(pid, 0) == 0 || errno == EPERM
     }
 
     // MARK: Stale sweep
@@ -59,43 +68,60 @@ enum AdapterWatchdog {
 
     /// The pids of a previous run that are still our adapter. A pid is only a target when
     /// its command line contains the bundled script path: pids are reused, and killing
-    /// whatever holds an old number would be wrong. The current run's own entry is skipped.
+    /// whatever holds an old number would be wrong. Entries whose app is still running, the
+    /// current run's own included, belong to a live instance and are skipped.
     static func staleTargets(
         pidFileContents: String,
         currentAppPID: Int32,
+        isAlive: (Int32) -> Bool = processIsAlive,
         commandLine: (Int32) -> String?,
         adapterScriptPath: String
     ) -> [Int32] {
         pidFileContents.split(whereSeparator: \.isNewline)
             .compactMap { parse(String($0)) }
-            .filter { $0.app != currentAppPID }
+            .filter { $0.app != currentAppPID && !isAlive($0.app) }
             .flatMap(\.pids)
             .filter { commandLine($0)?.contains(adapterScriptPath) == true }
     }
 
-    /// Kill what a previous run left behind, then forget the file. Returns the pids signalled.
+    /// Kill what a previous run left behind, then forget the files that held it. Looks at
+    /// `pidFile` and its `adapter*.pids` siblings (older builds shared one `adapter.pids`).
+    /// A file stays while it records a live app. Returns the pids signalled.
     @discardableResult
     static func sweepStale(
         pidFile: URL,
         adapterScriptPath: String,
         currentAppPID: Int32 = ProcessInfo.processInfo.processIdentifier,
+        isAlive: (Int32) -> Bool = processIsAlive,
         commandLine: (Int32) -> String? = processCommandLine,
         kill signal: (Int32) -> Void = { _ = Foundation.kill($0, SIGKILL) },
         fileManager: FileManager = .default
     ) -> [Int32] {
-        guard let data = fileManager.contents(atPath: pidFile.path),
-              let text = String(data: data, encoding: .utf8) else { return [] }
-        let targets = staleTargets(
-            pidFileContents: text,
-            currentAppPID: currentAppPID,
-            commandLine: commandLine,
-            adapterScriptPath: adapterScriptPath
-        )
-        targets.forEach(signal)
-        let ours = text.split(whereSeparator: \.isNewline).compactMap { parse(String($0)) }
-            .contains { $0.app == currentAppPID }
-        if !ours { try? fileManager.removeItem(at: pidFile) }
-        return targets
+        var swept: [Int32] = []
+        for file in candidateFiles(pidFile, fileManager: fileManager) {
+            guard let data = fileManager.contents(atPath: file.path),
+                  let text = String(data: data, encoding: .utf8) else { continue }
+            let targets = staleTargets(
+                pidFileContents: text,
+                currentAppPID: currentAppPID,
+                isAlive: isAlive,
+                commandLine: commandLine,
+                adapterScriptPath: adapterScriptPath
+            )
+            targets.forEach(signal)
+            swept += targets
+            let live = text.split(whereSeparator: \.isNewline).compactMap { parse(String($0)) }
+                .contains { $0.app == currentAppPID || isAlive($0.app) }
+            if !live { try? fileManager.removeItem(at: file) }
+        }
+        return swept
+    }
+
+    private static func candidateFiles(_ pidFile: URL, fileManager: FileManager) -> [URL] {
+        let names = (try? fileManager.contentsOfDirectory(atPath: pidFile.deletingLastPathComponent().path)) ?? []
+        let siblings = names.filter { $0.hasPrefix("adapter") && $0.hasSuffix(".pids") }
+            .map { pidFile.deletingLastPathComponent().appendingPathComponent($0) }
+        return siblings.contains(pidFile) ? siblings : [pidFile] + siblings
     }
 
     /// Full command line of `pid` via `ps`, `nil` when it does not exist.
