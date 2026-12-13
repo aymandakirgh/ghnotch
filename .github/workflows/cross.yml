@@ -73,14 +73,19 @@ jobs:
           workspaces: cross/src-tauri
 
       - run: pnpm install --frozen-lockfile
+      # Later gates still run after a failure so one red step does not hide the next one's errors.
       - run: pnpm typecheck
+        if: ${{ !cancelled() }}
       - run: pnpm test
+        if: ${{ !cancelled() }}
 
       # tls-ring is off by default so the Mac cross checks skip ring's C build; real builds need it.
       - name: Rust tests
+        if: ${{ !cancelled() }}
         run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --features ghn-core/tls-ring
 
       - name: Bundle (unsigned)
+        if: ${{ !cancelled() }}
         run: pnpm tauri build --bundles ${{ matrix.bundles }} -- --features ghn-core/tls-ring
 
       - uses: actions/upload-artifact@v4
