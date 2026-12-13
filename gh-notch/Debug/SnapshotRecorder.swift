@@ -31,6 +31,8 @@ final class SnapshotRecorder {
     static let settledInstant = 700
     /// Extra captures of a `--demo-hold` step, long after every animation ended.
     static let heldInstants = [1500, 3000]
+    /// The AI holds add a frame 400 ms after the first, to see the border sweep and the text grow.
+    static let aiHeldInstants = [1500, 1900, 3000]
 
     /// `--snapshot-renderer` skips `cacheDisplay` and uses `ImageRenderer`, to compare the two.
     private static let forceRenderer = CommandLine.arguments.contains("--snapshot-renderer")

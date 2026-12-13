@@ -25,8 +25,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         #if DEBUG
         // The demo plays a scripted track; it never starts the real adapter.
-        let demoMusic = DemoDriver.isRequested ? DemoNowPlayingSource() : nil
-        let manager = PanelManager(nowPlayingSources: demoMusic.map { [.adapter: $0] })
+        let demoMusic = (DemoDriver.isRequested || DemoAI.queryText != nil) ? DemoNowPlayingSource() : nil
+        let manager = PanelManager(
+            nowPlayingSources: demoMusic.map { [.adapter: $0] },
+            makeCommandBar: Self.debugCommandBarFactory()
+        )
         #else
         let manager = PanelManager()
         #endif
@@ -37,7 +40,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         quitCleanlyOnTermination()
 
         #if DEBUG
-        if let demoMusic, let viewModel = manager.debugViewModels.first {
+        if let query = DemoAI.queryText, let bar = manager.debugCommandBar,
+           let viewModel = manager.debugViewModels.first {
+            DemoAI.runQuery(query, bar: bar, viewModel: viewModel)
+        }
+        if DemoDriver.isRequested, let demoMusic, let viewModel = manager.debugViewModels.first {
             let recorder = SnapshotRecorder.requestedDirectory.map { directory in
                 SnapshotRecorder(
                     directory: directory,
@@ -58,12 +65,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                 )
             }
-            let driver = DemoDriver(viewModel: viewModel, nowPlaying: demoMusic, recorder: recorder)
+            let driver = DemoDriver(
+                viewModel: viewModel, nowPlaying: demoMusic, commandBar: manager.debugCommandBar, recorder: recorder
+            )
             driver.start()
             demoDriver = driver
         }
         #endif
     }
+
+    #if DEBUG
+    /// The command bar each panel gets: scripted for `--demo-ai`, over the real dispatcher (no
+    /// Keychain) for `--ai-query`, the normal one otherwise.
+    private static func debugCommandBarFactory() -> @MainActor () -> CommandBarViewModel {
+        if DemoAI.isDemoRun { return { DemoAI.makeDemoBar(hold: DemoDriver.holdStep) } }
+        if DemoAI.queryText != nil { return { DemoAI.makeQueryBar() } }
+        return { CommandBarViewModel() }
+    }
+    #endif
 
     func applicationWillTerminate(_ notification: Notification) {
         #if DEBUG
