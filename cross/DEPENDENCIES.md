@@ -10,6 +10,9 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 | tauri-build | =2.8.1 | Apache-2.0 OR MIT |
 | starship-battery (ghn-core) | 0.12.0 | ISC |
 | serde, serde_json | 1 | MIT OR Apache-2.0 |
+| libloading (ghn-linux, Linux only) | 0.9.1 | ISC |
+| x11rb (ghn-linux, Linux only; pulls gethostname 1.1.0 Apache-2.0, x11rb-protocol, rustix) | 0.13.2 | MIT OR Apache-2.0 |
+| gtk (src-tauri, Linux only; already in the graph through Tauri) | 0.19 | MIT |
 | react, react-dom | 19.3.1 | MIT |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT |
 | @tauri-apps/cli | 2.13.1 | Apache-2.0 OR MIT |
@@ -54,3 +57,6 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 
 Only crates whose expression offers a permissive choice contain "LGPL"; each can be taken under
 MIT or Apache-2.0. Regenerate this table when a slice adds a dependency.
+
+Linux system libraries are never linked by us: libgtk-layer-shell, GTK 3, GDK and cairo are
+resolved at runtime with libloading (LGPL rule, ARCHITECTURE 8.1).

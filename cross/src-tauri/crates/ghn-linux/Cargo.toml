@@ -6,4 +6,8 @@ license.workspace = true
 rust-version.workspace = true
 publish = false
 
-[dependencies]
+# Runtime loading only: libgtk-layer-shell and GTK are LGPL system libraries (ARCHITECTURE 8.1).
+[target.'cfg(target_os = "linux")'.dependencies]
+libloading = "0.9"
+# Pure-Rust protocol implementation, no libxcb link.
+x11rb = { version = "0.13", default-features = false }

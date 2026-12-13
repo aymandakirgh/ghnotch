@@ -34,6 +34,8 @@ ghn-windows = { path = "crates/ghn-windows" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 ghn-linux = { path = "crates/ghn-linux" }
+# Same 0.19 line Tauri already pulls in; only for the raw GtkWindow and the dock hints.
+gtk = "0.19"
 
 [profile.release]
 lto = true
