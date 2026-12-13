@@ -76,7 +76,7 @@ targets:
         NSCalendarsUsageDescription: "gh-notch shows your upcoming events in the notch. Your calendar data stays on your Mac."
         NSCalendarsFullAccessUsageDescription: "gh-notch shows your upcoming events in the notch. Your calendar data stays on your Mac."
         # Now playing fallback: asks Spotify what is playing via Apple Events.
-        NSAppleEventsUsageDescription: "gh-notch asks Spotify which song is playing so it can show it in the notch. Nothing leaves your Mac."
+        NSAppleEventsUsageDescription: "gh-notch asks Spotify which song is playing so it can show it in the notch. Track details stay on your Mac; the cover image is downloaded from Spotify."
 
   gh-notchTests:
     type: bundle.unit-test
