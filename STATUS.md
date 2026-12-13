@@ -1,35 +1,35 @@
-# STATUS — v0.5.0 "Now Playing" (in progress) · v0.4.0 "The Morph" (shipped)
+# STATUS — v0.5.0 "Kinetic" (built, tag pending) · v0.4.0 "The Morph" (shipped)
 
 Living progress log. See PLAN.md for the design, docs/PARITY-ROADMAP.md for the
 v0.4→v1.0 ladder. (v0.1.x polish, v0.2.0 Calendar, v0.3.0 File Shelf, v0.4.0
 The Morph shipped — git history / CLAUDE.md / tags.)
 
-## v0.5 — Now Playing (PARITY-ROADMAP §3)
-- [x] A. Pure core (no I/O, CI-testable, clean-room per §9 — no GPL source opened):
-       `Features/NowPlaying/` — `NowPlayingState` (pure snapshot, `hasTrack`/
-       `trackIdentity`, elapsed/duration clamped ≥0); `NowPlayingLogic`
-       (playing-only elapsed interpolation clamped to duration + no-rewind on
-       clock skew; `progress`; `m:ss`/`h:mm:ss` `timeLabel`; wrap-around
-       `marqueeOffset` (0 when text fits / speed≤0 / container≤0); per-track
-       `artworkCacheKey` stable across scrub/pause — pre-empts Alcove's
-       dominant-color CPU leak; tolerant adapter JSON-line `parse` → optional-field
-       `NowPlayingPayload` (nil only on non-object; `{}`→empty; numbers-as-strings;
-       rate→playing; bad base64 drops only artwork) + diff-mode `applying` merge);
-       `NowPlayingSource` protocol (`updates: AsyncStream` + `probe()`) +
-       `FakeNowPlayingSource`. Tests: `NowPlayingLogicTests` (28),
-       `NowPlayingStateTests` + `FakeNowPlayingSourceTests`. `typecheck.sh` 52
-       files OK locally; XCTest gated to CI.
-- [x] B (pure part). `NowPlayingSourceSelection` — pure fallback-chain policy:
-       `NowPlayingBackend` (adapter→direct→appleScript); `select`/`reselect`
-       (prefer top-of-chain available; recovery == failover); `directMediaRemote-
-       Eligible` (< 15.4). 9 tests, verified via swift (b4e23ec).
-- [ ] B (gated part). `NowPlayingModel` (@MainActor @Observable) real backends:
-       subprocess supervision, capture-time tracking, artwork cache, control
-       routing. **Needs a runnable build + the signing/spend gate (Apple Developer
-       $99 — Ayman's approval).**
-- [ ] C–H. peek/expanded player + visualizer views, section wiring, adversarial
-       review, tagged DMG. Visual/private-API work blocked on Xcode.app (this
-       machine is CLT-only) + signing decision.
+## v0.5 — Kinetic: motion engine, Now Playing, streaming AI bar (GRO-508, branch `v0.5-kinetic`)
+- [x] A. Pure core (no I/O, CI-testable, clean-room per §9): `Features/NowPlaying/` —
+       `NowPlayingState`, `NowPlayingLogic` (elapsed interpolation, marquee math,
+       artwork cache key, tolerant adapter JSON-line parse and diff merge),
+       `NowPlayingSource` protocol + `FakeNowPlayingSource`, `NowPlayingSourceSelection`
+       (fallback-chain policy).
+- [x] B. Real sources and store: mediaremote-adapter v0.9.1 vendored (BSD-3-Clause,
+       `THIRD-PARTY-NOTICES.md`), `AdapterNowPlayingSource` over `/usr/bin/perl` with a
+       watchdog and stale-pid sweep, opt-in Spotify AppleScript fallback, `NowPlayingStore`,
+       visualizer bars. Music.app is not polled (its scripting is broken on recent macOS).
+- [x] C. Views and engine: island wings, peek, expanded player with scrubber and controls,
+       music as a resting activity in the state machine, paused retract after 20 s.
+- [x] D. Motion engine: `MotionTuning` role springs, `IslandShape` (one spring for width, height
+       and all four corners), `IslandContentStage`, hover and press. `motion-gate` PASS on the
+       running build (open 5.7-5.8 % / 351-426 ms, close 0 % / 216-233 ms).
+- [x] E. Visual fixes: opaque island fill, collapsed island = notch rect, peek below the notch
+       band, `NotchPalette` colour tokens. `visual-gate` D1-D8 OK.
+- [x] F. Streaming AI bar: SSE parser and decoder, thinking sweep, island orb, answer peek,
+       `CommandHistory` (50 entries) with a Settings toggle. Checked end to end against
+       `tools/mock-sse.py`: first token 19 ms after submit, 40 deltas.
+- [x] G. Tooling: `tools/build-local.sh`, `tools/lib/sdk.sh`, motion and visual gates, DEBUG demo.
+- [ ] H. Demo reel, hero and stills in `docs/media/`, adversarial review of the full diff,
+       then Ayman's call on the `v0.5.0` tag. The signed DMG waits on the Apple Developer account.
+- Remaining for v0.6+: the audio-tap visualizer, direct MediaRemote source, a startup sweep for
+  an adapter orphaned by SIGKILL of the app, and live checks of scrubber drag and controls
+  against real media.
 
 ## v0.6 — HUD replacement (PARITY-ROADMAP §4)
 - [x] A. Pure core (clean-room, CI-testable, §9): `Features/HUD/` — `HUDEvent` +
@@ -97,8 +97,8 @@ The Morph shipped — git history / CLAUDE.md / tags.)
        `repositionToActiveScreen`).
 - [ ] H. Tag v0.4.0 → DMG release
 
-## Needs visual verification (no runnable build on this machine — burn down when
-## Xcode is available; carried from v0.3 where noted)
+## Needs visual verification (the app runs locally since v0.5; burn these down by looking
+## at a build; carried from v0.3 where noted)
 - (carried v0.3) drag-IN/drag-OUT real Finder drops; AirDrop picker anchoring;
   410pt panel non-clipping; real Application-Support staging dir
 - (carried v0.1.5) collapsed click-through on a real notched display
