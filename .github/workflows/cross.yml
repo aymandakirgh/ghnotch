@@ -1,0 +1,92 @@
+name: Cross
+
+on:
+  push:
+    paths: ['cross/**', '.github/workflows/cross.yml']
+  pull_request:
+    paths: ['cross/**', '.github/workflows/cross.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: cross-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  oracle:
+    name: oracle
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: cross
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Swift oracle fixtures
+        run: oracle/gen.sh --check
+      - name: Design tokens
+        run: node scripts/gen-tokens.ts --check
+
+  build:
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows, os: windows-latest, bundles: 'nsis,msi' }
+          - { name: linux, os: ubuntu-22.04, bundles: 'appimage,deb' }
+    defaults:
+      run:
+        shell: bash
+        working-directory: cross
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ubuntu packages
+        if: runner.os == 'Linux'
+        # Tauri 2 prerequisites. libgtk-layer-shell0 is runtime only: ghn-linux dlopens it.
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev libgtk-3-dev libssl-dev libxdo-dev build-essential curl wget file \
+            patchelf libgtk-layer-shell0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: cross/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: cross/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cross/src-tauri
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      # tls-ring is off by default so the Mac cross checks skip ring's C build; real builds need it.
+      - name: Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --features ghn-core/tls-ring
+
+      - name: Bundle (unsigned)
+        run: pnpm tauri build --bundles ${{ matrix.bundles }} -- --features ghn-core/tls-ring
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gh-notch-${{ matrix.name }}
+          path: |
+            cross/src-tauri/target/release/bundle/**/*.exe
+            cross/src-tauri/target/release/bundle/**/*.msi
+            cross/src-tauri/target/release/bundle/**/*.AppImage
+            cross/src-tauri/target/release/bundle/**/*.deb
+          if-no-files-found: error
+
+      # SCREENSHOT STEPS: paste the contents of cross/ci/screenshot-steps.yml here when that slice
+      # hands it over. Steps run after the bundle so they can launch the built binary.
