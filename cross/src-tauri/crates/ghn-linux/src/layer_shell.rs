@@ -55,7 +55,8 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Config { layer: Layer::Overlay, margins: Margins::default(), namespace: "gh-notch".into(), monitor: std::ptr::null_mut() }
+        // Top, not Overlay: a full-screen window then covers the island with no detection code.
+        Config { layer: Layer::Top, margins: Margins::default(), namespace: "gh-notch".into(), monitor: std::ptr::null_mut() }
     }
 }
 
@@ -222,6 +223,7 @@ mod tests {
     #[test]
     fn enum_values_match_the_c_header() {
         assert_eq!(Layer::Overlay as i32, 3);
+        assert_eq!(Config::default().layer, Layer::Top, "Overlay would draw over full-screen video");
         assert_eq!(Edge::Top as i32, 2);
         assert_eq!(KeyboardMode::OnDemand as i32, 2);
     }
