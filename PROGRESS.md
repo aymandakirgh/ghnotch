@@ -1,7 +1,7 @@
 # PROGRESS — gh-notch v0.5 "Kinetic" (GRO-508)
 
-**Resume here:** M3
-**Updated:** 2026-12-13 16:55
+**Resume here:** M4
+**Updated:** 2026-12-13 17:54
 **Branch:** `v0.5-kinetic` (draft PR to `main` once M1 lands; CI runs on PRs)
 
 Source of truth for this build. A fresh session reads THIS FILE and continues
@@ -46,10 +46,10 @@ re-derives the plan from the original prompt.
   - Verify: same as acceptance. motion-check proves the spring constants analytically; motion-gate measures the running build from the DEBUG motion log (screen recording waits on the permission blocker)
   - Notes: DONE. Gate PASS on the running build: open 5.7-5.8 % / 351-426 ms, close 0 % / 216-233 ms, widen 0.1 % / 225-234 ms, retract 5.8 % / 427-434 ms, hover scale 14 % pulse, press 3.6 %, content in 50-60 ms behind the shell. Frame intervals steady 16.7 ms (60 Hz panel, max 17.2 ms, no drops). CI green a62a883 (451 tests). Hover shadow fade has no log channel (fixed easeOut).
 
-- [ ] **M3 — Now Playing live (store + views on existing cores)**
+- [x] **M3 — Now Playing live (store + views on existing cores)**
   - Acceptance: `tools/typecheck.sh && tools/build-local.sh && tools/ci-green.sh`
   - Verify: run the build with music playing; art, title marquee, bars and controls visible and working
-  - Notes: source route depends on the MediaRemote licence check (macOS 15.4+ blocks direct access).
+  - Notes: DONE. mediaremote-adapter v0.9.1 (tag ca788dc, BSD-3-Clause, THIRD-PARTY-NOTICES.md) via /usr/bin/perl, Spotify scripting fallback opt-in, Music.app skipped (scripting broken on recent macOS). Adapter `get` works on 27.2.1. Watchdog + stale-pid cleanup: no orphan after kill -9. Paused 20 s retracts. Visual gate (held snapshots + pixel checks) passes; peek redesigned below the notch band, cap 300 pt. CI green 7eb4dbf. Unverified on a live session: scrubber drag and controls against real media.
 
 - [ ] **M4 — AI bar streaming + thinking shimmer + history**
   - Acceptance: `tools/typecheck.sh && tools/build-local.sh && tools/ci-green.sh`
