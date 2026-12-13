@@ -10,9 +10,12 @@ name: Release
 # *unsigned* DMG (users must right-click → Open). Once the secrets are added
 # (see RELEASING.md), the same workflow produces a signed + notarized DMG.
 
+# A manual dispatch builds the same DMG and uploads it as a workflow artifact
+# only: no GitHub Release, no Homebrew tap change.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -132,7 +135,16 @@ jobs:
           fi
           ls -la "$DMG"
 
+      - name: Upload DMG artifact (manual dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gh-notch-dmg
+          path: build/gh-notch.dmg
+          if-no-files-found: error
+
       - name: Attach DMG to release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           files: build/gh-notch.dmg
