@@ -15,6 +15,10 @@ Checks (each prints how many snapshots it inspected; zero inspected is a failure
   D3 expanded  settled expanded panel with music: art, scrubber, controls and every other
                section are drawn
   D4 contrast  clock digits ~92 % white, section label ~58 % white
+  D5 thinking  ai_thinking: two frames ~400 ms apart differ in the border highlight (accent pixels moved)
+  D6 streaming ai_streaming: the answer grew between two frames ~400 ms apart
+  D7 orb       ai_orb: collapsed island widened, accent orb on the right wing only
+  D8 ai peek   ai_peek: the answer's first line sits inside the island, padded, left-aligned tile
 
 Usage: python3 -I tools/visual-check.py <snapshot-dir>      exits 1 on any failure
 """
@@ -155,7 +159,7 @@ def self_max(snap: Snap):
     return snap.rgb.max(axis=2)
 
 
-def check_peek(snap: Snap):
+def check_peek(snap: Snap, left_limit: int = 24):
     meta, scale = snap.meta, snap.scale
     box = snap.island_bbox()
     if box is None:
@@ -184,8 +188,8 @@ def check_peek(snap: Snap):
     if right > x1 - pad:
         problems.append(f"content reaches {snap.pt(x1 - right):.1f} pt from the island's right edge (< 12 pt)")
     # The row must be left-aligned: the first content pixel is the art tile, near the left padding.
-    if left > x0 + 24 * scale:
-        problems.append("row is not left-aligned (art tile starts more than 24 pt in)")
+    if left > x0 + left_limit * scale:
+        problems.append(f"row is not left-aligned (first content starts more than {left_limit} pt in)")
     return problems
 
 
@@ -285,6 +289,96 @@ def check_contrast(snap: Snap):
     return problems
 
 
+# --- D5..D8: the AI command bar -----------------------------------------------------------
+
+def accent_mask(snap: Snap):
+    """Bright cool-accent pixels (the thinking highlight, the orb): blue well above red."""
+    r, b = snap.rgb[:, :, 0], snap.rgb[:, :, 2]
+    return (snap.alpha >= 250) & (b >= 170) & ((b - r) >= 60)
+
+
+def frame_pairs(snaps, lo=300, hi=600):
+    """Pairs of settled frames of one step whose capture times are lo..hi ms apart."""
+    ordered = sorted(snaps, key=lambda s: s.ms)
+    return [(a, b) for i, a in enumerate(ordered) for b in ordered[i + 1:] if lo <= b.ms - a.ms <= hi]
+
+
+def border_mask(snap: Snap):
+    """The moving highlight, including its faded shoulders: bluish and clearly above the resting tint."""
+    r, b = snap.rgb[:, :, 0], snap.rgb[:, :, 2]
+    return (snap.alpha >= 250) & (b >= 110) & ((b - r) >= 35)
+
+
+def check_thinking(pair):
+    first, second = pair
+    problems = []
+    masks = [border_mask(first), border_mask(second)]
+    for snap, mask in zip(pair, masks):
+        if int(mask.sum()) < 10:
+            problems.append(f"{snap.label}: only {int(mask.sum())} highlight pixels on the border")
+    moved = int((masks[0] ^ masks[1]).sum())
+    if moved < 20:
+        problems.append(f"border highlight did not move between {first.ms} and {second.ms} ms ({moved} px differ)")
+    # A frame can catch the highlight entering at an edge, so judge the width on the wider one.
+    xs = np.nonzero(max(masks, key=lambda m: int(m.sum())).any(axis=0))[0]
+    if len(xs) and snap_pt(first, xs.max() - xs.min()) < 30:
+        problems.append("highlight is narrower than 30 pt")
+    return problems
+
+
+def snap_pt(snap: Snap, px):
+    return px / snap.scale
+
+
+def text_pixels(snap: Snap):
+    """Count of bright opaque pixels below the notch band (answer text, labels, clock)."""
+    mask = (snap.alpha >= 250) & (snap.luma >= 140)
+    mask[: int(snap.meta["notchHeight"] * snap.scale), :] = False
+    return int(mask.sum())
+
+
+def check_streaming(pair):
+    first, second = pair
+    a, b = text_pixels(first), text_pixels(second)
+    if b < a + 40:
+        return [f"text did not grow between {first.ms} and {second.ms} ms ({a} -> {b} bright px)"]
+    return []
+
+
+def check_orb(snap: Snap):
+    box = snap.island_bbox()
+    if box is None:
+        return ["no island drawn"]
+    x0, x1, _, _ = box
+    scale, meta = snap.scale, snap.meta
+    problems = []
+    width_pt = snap.pt(x1 - x0 + 1)
+    if width_pt < meta["notchWidth"] + 40:
+        problems.append(f"island {width_pt:.0f} pt wide, not widened beyond the {meta['notchWidth']:.0f} pt notch")
+    mask = accent_mask(snap)
+    band = int(meta["notchHeight"] * scale) + 8 * scale
+    mid = snap.w // 2
+    half_notch = int(meta["notchWidth"] * scale / 2)
+    right = int(mask[:band, mid + half_notch: x1 + 1].sum())
+    left = int(mask[:band, x0: mid - half_notch].sum())
+    if right < 30:
+        problems.append(f"orb missing on the right wing ({right} accent px)")
+    if left > 2:
+        problems.append(f"{left} accent px on the left wing, the orb belongs on the right")
+    return problems
+
+
+def check_ai_peek(snap: Snap):
+    # The answer tile is a faint well with the orb at its centre, so the first bright pixel is the
+    # orb: padding (16) plus half the tile (14) plus the orb's glow.
+    problems = check_peek(snap, left_limit=48)
+    bright = (snap.alpha >= 250) & (snap.luma >= 200)
+    bright[: int(snap.meta["notchHeight"] * snap.scale), :] = False
+    if int(bright.sum()) < 100:
+        problems.append("answer's first line is not drawn (no bright text below the band)")
+    return problems
+
+
 # --- driver ------------------------------------------------------------------------------
 
 def main(argv):
@@ -318,6 +412,24 @@ def main(argv):
     expanded = [s for s in snaps if s.step == "np_open" and s.state == "expanded" and s.settled]
     run("D3 expanded with music", expanded, check_expanded)
     run("D4 contrast", expanded, check_contrast)
+
+    def settled_of(step, state):
+        return [s for s in snaps if s.step == step and s.state == state and s.settled]
+
+    print(f"D5 thinking border: {len(settled_of('ai_thinking', 'expanded'))} snapshot(s)")
+    pairs = frame_pairs(settled_of("ai_thinking", "expanded"))
+    if not pairs:
+        failures.append("D5 thinking: no two frames 300-600 ms apart")
+    for pair in pairs[:1]:
+        failures += [f"D5 thinking: {p}" for p in check_thinking(pair)]
+    print(f"D6 streaming text: {len(settled_of('ai_streaming', 'expanded'))} snapshot(s)")
+    pairs = frame_pairs(settled_of("ai_streaming", "expanded"))
+    if not pairs:
+        failures.append("D6 streaming: no two frames 300-600 ms apart")
+    for pair in pairs[:1]:
+        failures += [f"D6 streaming: {p}" for p in check_streaming(pair)]
+    run("D7 island orb", settled_of("ai_orb", "activity"), check_orb)
+    run("D8 ai peek", settled_of("ai_peek", "peek"), check_ai_peek)
 
     for line in failures:
         print("FAIL", line)
