@@ -5,19 +5,13 @@ import SwiftUI
 /// the `blendCollapsed` setting lands in slice E).
 ///
 /// Top corners stay square so the surface hugs the notch/menu-bar edge; bottom
-/// corners are continuous-rounded, radius per state. `UnevenRoundedRectangle`'s
-/// corner radii are Animatable, so state changes spring both size and radii.
+/// corners are continuous-rounded, radius per state. `NotchIslandShape` animates
+/// its radius, so state changes spring both size and radii.
 struct NotchIslandBackground: View {
     let state: NotchState
 
     var body: some View {
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: 0,
-            bottomLeadingRadius: Self.bottomRadius(for: state),
-            bottomTrailingRadius: Self.bottomRadius(for: state),
-            topTrailingRadius: 0,
-            style: .continuous
-        )
+        let shape = NotchIslandShape(bottomRadius: Self.bottomRadius(for: state))
         shape
             .fill(.black)
             .overlay(shape.strokeBorder(.white.opacity(Self.strokeOpacity(for: state)), lineWidth: 1))
@@ -47,5 +41,47 @@ struct NotchIslandBackground: View {
         case .expanded:
             return 0.12
         }
+    }
+}
+
+/// Square top corners, continuous-rounded bottom corners. Draws exactly what the
+/// `UnevenRoundedRectangle` it wraps would; it exists so the drawn rect and radii
+/// can be sampled per frame (DEBUG `MotionLog`) and so the radius animates.
+struct NotchIslandShape: InsettableShape {
+    var bottomRadius: CGFloat
+    private var insetAmount: CGFloat = 0
+
+    init(bottomRadius: CGFloat) {
+        self.bottomRadius = bottomRadius
+    }
+
+    var animatableData: CGFloat {
+        get { bottomRadius }
+        set { bottomRadius = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        #if DEBUG
+        // The inset (stroke) pass redraws the same frame; log the fill pass only.
+        if MotionLog.isEnabled, insetAmount == 0 {
+            MotionLog.sample("shape", [
+                Double(rect.width), Double(rect.height), 0, Double(bottomRadius), Double(bottomRadius), 0
+            ])
+        }
+        #endif
+        let radius = max(0, bottomRadius - insetAmount)
+        return UnevenRoundedRectangle(
+            topLeadingRadius: 0,
+            bottomLeadingRadius: radius,
+            bottomTrailingRadius: radius,
+            topTrailingRadius: 0,
+            style: .continuous
+        ).path(in: rect.insetBy(dx: insetAmount, dy: insetAmount))
+    }
+
+    func inset(by amount: CGFloat) -> NotchIslandShape {
+        var copy = self
+        copy.insetAmount += amount
+        return copy
     }
 }

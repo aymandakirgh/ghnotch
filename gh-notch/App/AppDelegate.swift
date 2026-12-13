@@ -13,6 +13,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var panelManager: PanelManager?
     private var screenObserver: NSObjectProtocol?
+    #if DEBUG
+    private var demoDriver: DemoDriver?
+    #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Accessory: lives in the notch, not the Dock. Mirrors LSUIElement so
@@ -24,9 +27,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panelManager = manager
 
         observeScreenChanges()
+
+        #if DEBUG
+        if DemoDriver.isRequested, let viewModel = manager.debugViewModels.first {
+            let driver = DemoDriver(viewModel: viewModel)
+            driver.start()
+            demoDriver = driver
+        }
+        #endif
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        #if DEBUG
+        MotionLog.flush()
+        #endif
         panelManager?.stop()
         panelManager = nil
         if let screenObserver {

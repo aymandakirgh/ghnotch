@@ -78,6 +78,11 @@ final class PanelManager {
         }
     }
 
+    #if DEBUG
+    /// The live view models, for the DEBUG `--demo` driver.
+    var debugViewModels: [NotchViewModel] { viewModels }
+    #endif
+
     func stop() {
         rebuildTask?.cancel()
         teardownPanels()
