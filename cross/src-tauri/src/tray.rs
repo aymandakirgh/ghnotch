@@ -17,7 +17,7 @@ fn tray_library_present() -> bool {
     ["libayatana-appindicator3.so.1", "libappindicator3.so.1"].iter().any(|name| {
         // SAFETY: loading a shared library runs its initialisers; these two are the system's
         // own tray libraries, the same ones tauri would load a moment later.
-        unsafe { libloading::Library::new(name) }.is_ok()
+        unsafe { libloading::Library::new(*name) }.is_ok()
     })
 }
 

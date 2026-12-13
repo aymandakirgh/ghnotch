@@ -66,7 +66,7 @@ mod tests {
 
     #[test]
     fn noop_platform_reports_nothing() {
-        let p = current();
+        let p = NoopPlatform;
         assert_eq!(p.work_area(), None);
         assert!(!p.fullscreen_active());
         assert!(!p.reduce_motion());

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Sizes, durations and colours come from tokens.json, spacing.provisional.ts or constants.ts. The
@@ -43,7 +43,7 @@ describe("no literal sizes, durations or colours in the Now Playing code", () =>
   });
 
   it("scans the module, the hook, the logic and every NowPlaying*.tsx", () => {
-    const names = files.map((f) => f.slice(f.lastIndexOf("/") + 1));
+    const names = files.map((f) => basename(f));
     expect(names).toEqual(
       expect.arrayContaining(["logic.ts", "marquee.ts", "hooks.ts", "NowPlayingCard.tsx", "NowPlayingMarquee.tsx", "NowPlayingPeek.tsx", "NowPlayingActivity.tsx"]),
     );
@@ -54,7 +54,7 @@ describe("no literal sizes, durations or colours in the Now Playing code", () =>
     const offenders: string[] = [];
     for (const file of files) {
       const source = readFileSync(file, "utf8");
-      const name = file.slice(file.lastIndexOf("/") + 1);
+      const name = basename(file);
       for (const n of numericLiterals(source)) offenders.push(`${name}: number ${n}`);
       for (const s of stringLiterals(source)) offenders.push(`${name}: string literal ${s}`);
     }
