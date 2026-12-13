@@ -1,10 +1,11 @@
 //! Per-OS window behaviour behind one trait, so the shared code never names an OS.
-//! X0 ships no-op stubs. Slice A4 fills `linux.rs`, slice B3 fills `windows.rs`.
+//! `linux.rs` and `windows.rs` hold the real implementations; other hosts get the no-op stub.
 
+// Public: the app wiring calls their free functions (`start`, `prepare_window`, ...).
 #[cfg(target_os = "linux")]
-mod linux;
+pub mod linux;
 #[cfg(target_os = "windows")]
-mod windows;
+pub mod windows;
 
 /// Screen rectangle in physical pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

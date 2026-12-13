@@ -19,6 +19,7 @@ Policy: permissive only (docs/LICENSING-POLICY.md). No GPL dependency was found.
 | serde, serde_json | 1 | MIT OR Apache-2.0 |
 | libloading (ghn-linux, Linux only) | 0.9.1 | ISC |
 | x11rb (ghn-linux, Linux only; pulls gethostname 1.1.0 Apache-2.0, x11rb-protocol, rustix) | 0.13.2 | MIT OR Apache-2.0 |
+| tauri-plugin-single-instance (src-tauri) | =2.5.5 | Apache-2.0 OR MIT |
 | gtk (src-tauri, Linux only; already in the graph through Tauri) | 0.19 | MIT |
 | react, react-dom | 19.3.1 | MIT |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT |

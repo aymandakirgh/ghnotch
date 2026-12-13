@@ -1,7 +1,177 @@
-pub mod platform;
+//! gh-notch for Windows and Linux: app wiring. The decisions live in `ghn-core`, `ghn-windows`
+//! and `ghn-linux`; this crate creates the windows, connects them and exposes the commands.
 
-pub fn run() {
-    tauri::Builder::default()
+pub mod cli;
+pub mod commands;
+pub mod island;
+pub mod platform;
+pub mod tray;
+
+use std::sync::Mutex;
+use std::time::Duration;
+
+use tauri::http::{header::CONTENT_TYPE, Response};
+use tauri::webview::PageLoadEvent;
+use tauri::Manager;
+
+use crate::cli::Cli;
+use crate::commands::window::Ready;
+use crate::platform::Platform;
+
+/// What `main` learned before GTK started (Linux), nothing elsewhere.
+#[cfg(target_os = "linux")]
+pub type Strategy = ghn_linux::session::Strategy;
+#[cfg(not(target_os = "linux"))]
+pub type Strategy = ();
+
+/// Shared state for every command and watcher.
+pub struct AppState {
+    pub cli: Cli,
+    pub platform: Box<dyn Platform>,
+    pub ready: Ready,
+    /// Last placement applied, so the watcher only re-places on a real change.
+    pub last_placement: Mutex<Option<island::Computed>>,
+    /// Dropping it stops the Windows cursor poll and full-screen watcher.
+    #[cfg(windows)]
+    pub island: Mutex<Option<platform::windows::Island>>,
+}
+
+impl AppState {
+    fn new(cli: Cli) -> Self {
+        AppState {
+            ready: Ready::new(cli.ready_file.clone()),
+            platform: platform::current(),
+            cli,
+            last_placement: Mutex::new(None),
+            #[cfg(windows)]
+            island: Mutex::new(None),
+        }
+    }
+}
+
+/// Longest the page may take to call `app_ready` after it loaded before the ready file is
+/// written anyway. A frontend that signals makes this irrelevant.
+const PAINT_FALLBACK: Duration = Duration::from_secs(3);
+
+/// `ghn-art://<key>` (Windows: `http://ghn-art.localhost/<key>`): cover art bytes from the media
+/// watcher, never a remote URL.
+fn art_protocol(
+    ctx: tauri::UriSchemeContext<'_, tauri::Wry>,
+    request: tauri::http::Request<Vec<u8>>,
+) -> Response<std::borrow::Cow<'static, [u8]>> {
+    let uri = request.uri();
+    let path = uri.path().trim_matches('/');
+    let key = if path.is_empty() { uri.host().unwrap_or_default() } else { path };
+    #[cfg(windows)]
+    let found = ctx.app_handle().state::<commands::media::MediaState>().art(key);
+    #[cfg(not(windows))]
+    let found: Option<(String, Vec<u8>)> = {
+        let _ = (&ctx, key);
+        None
+    };
+    match found {
+        Some((content_type, bytes)) => Response::builder()
+            .header(CONTENT_TYPE, content_type)
+            .body(bytes.into())
+            .unwrap_or_else(|_| Response::new(Vec::new().into())),
+        None => Response::builder().status(404).body(Vec::new().into()).unwrap_or_else(|_| Response::new(Vec::new().into())),
+    }
+}
+
+pub fn run(strategy: Strategy) {
+    let cli = Cli::from_env();
+    let mut builder = tauri::Builder::default();
+    // A debug run must neither hand over to nor be refused by the user's real instance.
+    if !cli.fake_data {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            commands::window::show_settings(app);
+        }));
+    }
+
+    builder
+        .manage(AppState::new(cli))
+        .manage(commands::media::MediaState::default())
+        .register_uri_scheme_protocol("ghn-art", |ctx, request| art_protocol(ctx, request))
+        .on_page_load(|webview, payload| {
+            if webview.label() != island::LABEL || payload.event() != PageLoadEvent::Finished {
+                return;
+            }
+            let app = webview.app_handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(PAINT_FALLBACK);
+                app.state::<AppState>().ready.mark_painted();
+            });
+        })
+        .on_window_event(|window, event| {
+            if window.label() == island::LABEL && matches!(event, tauri::WindowEvent::ScaleFactorChanged { .. }) {
+                island::place(window.app_handle());
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::env::env_info,
+            commands::battery::battery_snapshot,
+            commands::window::app_ready,
+            commands::window::island_set_rect,
+            commands::window::island_set_state,
+            commands::window::open_settings,
+            commands::window::quit_app,
+            commands::media::media_start,
+            commands::media::media_snapshot,
+            commands::media::media_play_pause,
+            commands::media::media_next,
+            commands::media::media_previous,
+            commands::media::media_seek,
+        ])
+        .setup(move |app| {
+            let handle = app.handle().clone();
+            let window = island::create(&handle)?;
+            show_island(&handle, &window, strategy);
+            tray::build(&handle);
+            commands::battery::start_poll(handle.clone());
+            island::watch(handle);
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running gh-notch");
+}
+
+/// Platform step, then show, then place again: the input shape and the Windows rect need a
+/// realized window.
+fn show_island(app: &tauri::AppHandle, window: &tauri::WebviewWindow, strategy: Strategy) {
+    let state = app.state::<AppState>();
+
+    #[cfg(target_os = "linux")]
+    {
+        use platform::linux::Prepared;
+        if platform::linux::prepare_window(window, strategy) == Prepared::LayerShellUnavailable {
+            // Returns only when the one re-exec is spent or failed; the plain window then stays.
+            ghn_linux::startup::fall_back_to_x11(strategy, false);
+        }
+        let _ = window.show();
+    }
+    #[cfg(windows)]
+    {
+        let _ = strategy;
+        island::pin_for_hold(state.cli.hold.is_some());
+        match platform::windows::start(window) {
+            Some(island) => {
+                // Not tao's `show()`: only the raw call is known not to take focus.
+                ghn_windows::win::window::show_no_activate(island.hwnd);
+                if let Ok(mut slot) = state.island.lock() {
+                    *slot = Some(island);
+                }
+            }
+            None => {
+                let _ = window.show();
+            }
+        }
+    }
+    #[cfg(not(any(target_os = "linux", windows)))]
+    {
+        let _ = strategy;
+        let _ = window.show();
+    }
+
+    island::place(app);
+    state.ready.mark_shown();
 }

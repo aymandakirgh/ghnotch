@@ -14,6 +14,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "gh-notch",
         "url": "index.html",
         "width": 640,
@@ -26,10 +27,10 @@
         "resizable": false,
         "focus": false,
         "focusable": false,
-        "visible": true
+        "visible": false
       }
     ],
-    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" }
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: ghn-art: http://ghn-art.localhost" }
   },
   "bundle": {
     "active": true,
