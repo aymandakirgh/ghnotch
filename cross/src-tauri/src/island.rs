@@ -142,7 +142,10 @@ fn input_rect(c: &Computed) -> platform::Rect {
 
 /// Move and size the window, tell the platform where the pill is, tell the frontend.
 pub fn place(app: &AppHandle) {
-    let Some(c) = compute(app) else { return };
+    let Some(c) = compute(app) else {
+        eprintln!("gh-notch: placement skipped, no monitor to place on");
+        return;
+    };
     let Some(window) = app.get_webview_window(LABEL) else { return };
     apply(&window, &c);
     let state = app.state::<AppState>();
@@ -252,6 +255,7 @@ pub fn watch(app: AppHandle) {
                     let _ = app.run_on_main_thread(move || {
                         if let Some(w) = handle.get_webview_window(LABEL) {
                             if fullscreen {
+                                eprintln!("gh-notch: a full-screen window is up, hiding the island");
                                 let _ = w.hide();
                             } else {
                                 let _ = w.show();

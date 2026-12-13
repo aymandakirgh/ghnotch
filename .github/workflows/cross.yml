@@ -197,7 +197,7 @@ jobs:
           done
           [ -e "$ready" ] || { echo "ready file did not appear in 60 s"; exit 1; }
           sleep 1
-          xwininfo -root -tree >"shots/windows-$state.txt" || true
+          { xrandr --listmonitors; xprop -root _NET_CLIENT_LIST _NET_WORKAREA; xwininfo -root -tree; } >"shots/windows-$state.txt" 2>&1 || true
           import -window root -depth 8 "PNG24:shots/$state.png"
           SESSION
           chmod +x shots/session.sh

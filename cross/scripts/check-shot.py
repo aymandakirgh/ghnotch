@@ -160,6 +160,8 @@ def load_tokens() -> dict:
         "expanded_w": layout["metrics"]["expandedWidth"],
         "expanded_frac": layout["metrics"]["expandedHeightFraction"],
         "shoulder": layout["islandStyle"]["expanded"]["shoulder"],
+        "wing": layout["metrics"]["activityWingWidth"],
+        "extra_h": layout["metrics"]["transientExtraHeight"],
         "inset": 12,  # spacing.flankGap, spacing.provisional.ts
     }
 
@@ -226,10 +228,17 @@ def check(img: Image, state: str, scale, battery: bool = True) -> Report:
 
     scales = SCALES if scale == "auto" else (float(scale),)
 
+    # A collapsed hold with a playing track shows the music activity: the pill plus a wing on each
+    # side and a few px more height (transient island). Both are the collapsed state.
+    widths = [want_w] if state == "expanded" else [want_w, want_w + 2 * tk["wing"]]
+    extras = [0.0] if state == "expanded" else [0.0, float(tk["extra_h"])]
+
     def width_error(s: float) -> float:
-        return abs(width - want_w * s) / (want_w * s)
+        return min(abs(width - w * s) / (w * s) for w in widths)
 
     s = min(scales, key=width_error)
+    want_w = min(widths, key=lambda w: abs(width - w * s))
+    extra = extras[widths.index(want_w)] * s
     # The expanded top corners flare by the shoulder radius; the row used for the width sits 3 px in.
     flare = tk["shoulder"] * s if state == "expanded" else 0
     tol_w = max(4.0, 0.03 * want_w * s) + flare
@@ -239,7 +248,7 @@ def check(img: Image, state: str, scale, battery: bool = True) -> Report:
     band = tk["collapsed_h"] * s
     tol_h = max(3.0, 0.03 * band)
     if state == "collapsed":
-        rep.add("height", abs(height - band) <= tol_h, f"{height} px, expected {band:.1f} +- {tol_h:.1f}")
+        rep.add("height", abs(height - band - extra) <= tol_h, f"{height} px, expected {band + extra:.1f} +- {tol_h:.1f}")
     else:
         # Expanded height follows the measured content: tall enough for a panel, capped at the
         # work-area fraction of the screen (the capture is the display, so its height is the bound).
@@ -251,8 +260,10 @@ def check(img: Image, state: str, scale, battery: bool = True) -> Report:
     if state == "collapsed":
         y0, y1 = top + int(0.2 * band), top + int(0.8 * band)
     else:
-        # Expanded: the pill content has receded; the status row below the band shows time and battery.
-        y0, y1 = top + int(band) + int(10 * s), top + int(band) + int(50 * s)
+        # Expanded: the pill content has receded and the status row (clock left, battery right) sits
+        # at the top of the panel, partly inside the old band. Scan from just under the edge to
+        # the bottom of the first rows so both layouts (row in or below the band) count.
+        y0, y1 = top + int(6 * s), top + int(band) + int(50 * s)
     need = int(MIN_INK * s * s)
     n_left = ink_pixels(img, left + int(inset * 0.5), left + width // 2, y0, y1)
     rep.add("time slot ink", n_left >= need, f"{n_left} ink pixels, need {need}")
