@@ -73,7 +73,7 @@ re-derives the plan from the original prompt.
 Ayman's ask (2026-12-13 night): improve everything, above all spacing and text placement; make it right for
 every variant on Mac; build Windows and Linux versions too; run unattended all night.
 
-**Resume here:** M6
+**Resume here:** M7 (M7a layout gate done, red as intended; M7b tokens and fixes next)
 
 ## Ground rules for the night
 - Branches: `v0.5-kinetic` stays as reviewed (only CI, the release-dispatch commit, docs). Mac polish on
@@ -88,8 +88,9 @@ every variant on Mac; build Windows and Linux versions too; run unattended all n
   from the Swift sources so all three platforms share one set of numbers.
 
 ## Milestones
-- [ ] **M6 — Close v0.5.** CI green on the v0.5 head with the release-dispatch commit pushed; M5 ticked.
+- [x] **M6 — Close v0.5.** CI green on the v0.5 head with the release-dispatch commit pushed; M5 ticked.
   - Acceptance: `cd ../gh-notch && tools/ci-green.sh`
+  - Notes: DONE. CI green on 091694e. CI had hung 3 h on a test race (artwork gate released before the decode waited); fixed with a pre-opened gate, a wait in the test, and a 25 min step timeout in ci.yml.
 - [ ] **M7 — Spacing and type system (Mac).** `NotchSpacing` and `NotchType` tokens (4 pt grid, insets,
   section rhythm, baselines); every view uses them; the defects in the design audit fixed; a layout gate
   that measures insets, symmetry and baselines on the held snapshots.
