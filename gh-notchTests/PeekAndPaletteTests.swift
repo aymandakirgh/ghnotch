@@ -59,9 +59,9 @@ final class PeekAndPaletteTests: XCTestCase {
 
     // MARK: - Opaque fill
 
-    func testCollapsedFillIsDrawnOnlyBehindARealNotch() {
+    func testCollapsedPillIsDrawnOnEveryDisplayWhateverTheBlendSetting() {
         XCTAssertTrue(IslandFill.isVisible(state: .collapsed, hasNotch: true, blendCollapsed: true))
-        XCTAssertFalse(IslandFill.isVisible(state: .collapsed, hasNotch: false, blendCollapsed: true))
+        XCTAssertTrue(IslandFill.isVisible(state: .collapsed, hasNotch: false, blendCollapsed: true))
         XCTAssertTrue(IslandFill.isVisible(state: .collapsed, hasNotch: false, blendCollapsed: false))
     }
 

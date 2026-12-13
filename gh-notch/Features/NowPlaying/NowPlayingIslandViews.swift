@@ -22,14 +22,14 @@ struct NowPlayingActivityView: View {
                 height: Self.tile - 6
             )
             .layoutProbe("wing.trailing", kind: .symbol)
-            .padding(.trailing, Self.inset + 2)
+            .padding(.trailing, Self.inset)
             .frame(width: wingWidth, alignment: .trailing)
         }
         .frame(height: bandHeight)
     }
 
     static let tile: CGFloat = 22
-    static let inset: CGFloat = 12
+    static let inset: CGFloat = NotchSpacing.islandInset
 }
 
 /// The track-change peek: the notch band stays empty at the top and a row below it holds
@@ -43,41 +43,45 @@ struct NowPlayingPeekView: View {
     var body: some View {
         VStack(spacing: 0) {
             Color.clear.frame(height: bandHeight)
-            HStack(spacing: metrics.peekArtGap) {
+            HStack(spacing: NotchSpacing.inline) {
                 ArtworkTile(image: store.artwork, size: metrics.peekArtSize)
                     .layoutProbe("peek.art", kind: .box)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: NotchSpacing.line) {
                     MarqueeText(
                         text: store.state.title ?? "",
-                        font: PeekTextMeasure.titleFont,
+                        role: PeekTextMeasure.titleRole,
                         color: NotchPalette.textPrimary
                     )
-                    .layoutProbe("peek.title", kind: .box)
-                    MarqueeText(
-                        text: store.state.artist ?? "",
-                        font: PeekTextMeasure.artistFont,
-                        color: NotchPalette.textSecondary
-                    )
-                    .layoutProbe("peek.subtitle", kind: .box)
+                        .layoutProbe("peek.title", kind: .box)
+                    // No artist, no second line: the title then centres on the art by itself.
+                    if let artist = store.state.artist, !artist.isEmpty {
+                        MarqueeText(
+                            text: artist,
+                            role: PeekTextMeasure.artistRole,
+                            color: NotchPalette.textSecondary
+                        )
+                            .layoutProbe("peek.subtitle", kind: .box)
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, metrics.peekInset)
-            .frame(height: metrics.peekRowHeight)
+            .padding(.top, NotchSpacing.s)
+            .frame(height: metrics.peekRowHeight, alignment: .top)
         }
     }
 }
 
-/// Natural width of the peek's two text lines, in the same fonts the row draws them in.
+/// Natural width of the peek's two text lines, in the same roles the row draws them in.
 enum PeekTextMeasure {
-    static let titleFont = Font.system(size: 11, weight: .semibold)
-    static let artistFont = Font.system(size: 10, weight: .regular)
+    static let titleRole = NotchType.Role.label
+    static let artistRole = NotchType.Role.micro
 
     /// The wider of the two lines, rounded up with a point of slack so a fitting line is
     /// never mistaken for an overflowing one by the marquee.
     static func width(title: String?, artist: String?) -> CGFloat {
-        let title = measure(title ?? "", NSFont.systemFont(ofSize: 11, weight: .semibold))
-        let artist = measure(artist ?? "", NSFont.systemFont(ofSize: 10, weight: .regular))
+        let title = measure(title ?? "", titleRole.nsFont)
+        let artist = measure(artist ?? "", artistRole.nsFont)
         return (max(title, artist) + 1).rounded(.up)
     }
 

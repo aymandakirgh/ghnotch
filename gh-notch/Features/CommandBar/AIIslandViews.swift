@@ -55,7 +55,7 @@ struct AIActivityView: View {
     let wingWidth: CGFloat
     let bandHeight: CGFloat
 
-    static let inset: CGFloat = 16
+    static let inset: CGFloat = NotchSpacing.islandInset
 
     var body: some View {
         HStack(spacing: 0) {
@@ -80,7 +80,7 @@ struct AIAnswerPeekView: View {
     var body: some View {
         VStack(spacing: 0) {
             Color.clear.frame(height: bandHeight)
-            HStack(spacing: metrics.peekArtGap) {
+            HStack(spacing: NotchSpacing.inline) {
                 ZStack {
                     RoundedRectangle(cornerRadius: metrics.peekArtSize * 0.22, style: .continuous)
                         .fill(NotchPalette.tileFill)
@@ -88,23 +88,24 @@ struct AIAnswerPeekView: View {
                 }
                 .frame(width: metrics.peekArtSize, height: metrics.peekArtSize)
                 .layoutProbe("peek.art", kind: .box)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: NotchSpacing.line) {
                     Text(firstLine)
-                        .font(PeekTextMeasure.titleFont)
+                        .font(PeekTextMeasure.titleRole.font)
                         .foregroundStyle(NotchPalette.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .layoutProbe("peek.title", kind: .box)
                     Text(AIActivityLogic.peekCaption)
-                        .font(PeekTextMeasure.artistFont)
+                        .font(PeekTextMeasure.artistRole.font)
                         .foregroundStyle(NotchPalette.textSecondary)
                         .lineLimit(1)
                         .layoutProbe("peek.subtitle", kind: .box)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, metrics.peekInset)
-            .frame(height: metrics.peekRowHeight)
+            .padding(.top, NotchSpacing.s)
+            .frame(height: metrics.peekRowHeight, alignment: .top)
         }
     }
 }

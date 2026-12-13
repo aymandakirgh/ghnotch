@@ -106,7 +106,8 @@ extension IslandGeometry {
         let shoulder: CGFloat
 
         static let collapsed = Style(topLeft: 0, topRight: 0, bottomLeft: 10, bottomRight: 10, shoulder: 0)
-        static let transient = Style(topLeft: 0, topRight: 0, bottomLeft: 14, bottomRight: 14, shoulder: 6)
+        /// 18 pt is concentric with a 28 pt tile inset 12 pt from the island bottom (D5).
+        static let transient = Style(topLeft: 0, topRight: 0, bottomLeft: 18, bottomRight: 18, shoulder: 6)
         static let expanded = Style(topLeft: 0, topRight: 0, bottomLeft: 22, bottomRight: 22, shoulder: 10)
 
         static func of(_ state: NotchState) -> Style {

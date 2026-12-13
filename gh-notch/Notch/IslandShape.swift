@@ -194,11 +194,12 @@ struct IslandShell: View {
 
 /// When the island's black fill is drawn. On a notched Mac the collapsed island is the
 /// hardware notch rect, so black behind the camera housing is invisible and always drawn.
-/// A notchless display shows nothing while collapsed (unless the user turned blending
-/// off) and the fill appears, fully opaque, as soon as the island opens.
+/// A notchless display draws the collapsed pill too, whatever `blendCollapsed` says (D2):
+/// without it there is nothing to hover and time and battery float 185 pt apart around
+/// empty menu bar.
 enum IslandFill {
     static func isVisible(state: NotchState, hasNotch: Bool, blendCollapsed: Bool) -> Bool {
-        state != .collapsed || hasNotch || !blendCollapsed
+        true
     }
 
     /// How long a closing island keeps its fill on a notchless display, so the shape

@@ -73,6 +73,15 @@ final class NowPlayingLogicTests: XCTestCase {
         XCTAssertEqual(NowPlayingLogic.timeLabel(.infinity), "0:00")
     }
 
+    func testTimeLabelClampsHugeDurationsInsteadOfTrapping() {
+        // Int(1e19) traps; a player once reported a duration like this.
+        XCTAssertEqual(NowPlayingLogic.timeLabel(1e19), "99:59:59")
+        XCTAssertEqual(NowPlayingLogic.timeLabel(.greatestFiniteMagnitude), "99:59:59")
+        XCTAssertEqual(NowPlayingLogic.timeLabel(NowPlayingLogic.maxLabelSeconds + 1), "99:59:59")
+        XCTAssertEqual(NowPlayingLogic.timeLabel(-.infinity), "0:00")
+        XCTAssertEqual(NowPlayingLogic.timeLabel(3600), "1:00:00")
+    }
+
     // MARK: marqueeOffset
 
     func testMarqueeNoScrollWhenTextFits() {

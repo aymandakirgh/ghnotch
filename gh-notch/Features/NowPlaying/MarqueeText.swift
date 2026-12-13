@@ -5,7 +5,7 @@ import SwiftUI
 /// The window fades at its edges so letters do not get cut mid-glyph.
 struct MarqueeText: View {
     let text: String
-    var font: Font = .system(size: 12)
+    var role: NotchType.Role = .callout
     var color: Color = NotchPalette.textPrimary
 
     @State private var textWidth: CGFloat = 0
@@ -28,10 +28,12 @@ struct MarqueeText: View {
                 if overflows { line }
             }
             .offset(x: offset)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // minWidth 0: without it the frame adopts the width of the fixed-size line and a long
+            // title widens the whole panel instead of scrolling.
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             .mask(edgeFade(leading: MarqueeLogic.fadesLeadingEdge(offset: Double(offset))))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         .clipped()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { containerWidth = $0 }
         .onChange(of: text) { started = MotionClock.now() }
@@ -42,7 +44,7 @@ struct MarqueeText: View {
 
     private var line: some View {
         Text(text)
-            .font(font)
+            .font(role.font)
             .foregroundStyle(color)
             .lineLimit(1)
             .fixedSize()

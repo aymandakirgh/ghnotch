@@ -53,10 +53,11 @@ final class NotchLayoutTests: XCTestCase {
     func testPanelFrameHonorsWidthOverride() {
         let layout = notchedLayout()
         let wide = layout.panelFrame(override: 320)
-        // 320 + 2×(124 + 56) = 680: the flanks that sit past an activity island's wings fit too.
+        // 320 + 2×(124 + 108) = 784: the flanks that sit past the widest small island's wings
+        // (the generic peek, 108 pt) fit too.
         XCTAssertEqual(
             wide.width,
-            320 + 2 * (layout.metrics.sideWidth + layout.metrics.activityWingWidth),
+            320 + 2 * (layout.metrics.sideWidth + layout.metrics.peekWingWidth),
             accuracy: 0.5
         )
         XCTAssertEqual(layout.notchWidth(override: 320), 320)
@@ -199,11 +200,18 @@ final class NotchLayoutTests: XCTestCase {
         XCTAssertEqual(layout.flankStripWidth(shift: -10), layout.collapsedStripWidth())
     }
 
-    func testFlanksAreHiddenWhereTheIslandOwnsTheBand() {
+    func testFlanksAreHiddenOnlyUnderTheExpandedPanel() {
         let layout = notchedLayout()
         XCTAssertNil(layout.flankShift(for: .expanded))
-        XCTAssertNil(layout.flankShift(for: .hud(.volume)))
-        XCTAssertNil(layout.flankShift(for: .peek(PeekContent(id: "demo"))))
+    }
+
+    func testGenericPeekAndHudKeepTimeAndBatteryBesideTheirWings() {
+        let layout = notchedLayout()
+        XCTAssertEqual(layout.flankShift(for: .hud(.volume)), layout.metrics.transientWingWidth)
+        XCTAssertEqual(
+            layout.flankShift(for: .peek(PeekContent(id: "demo"))),
+            layout.metrics.peekWingWidth
+        )
     }
 
     func testPeekFlanksFollowThePeekWidth() throws {
@@ -224,7 +232,8 @@ final class NotchLayoutTests: XCTestCase {
         let layout = NotchLayout(geometry: geometry, screenFrame: screen)
         let wide = layout.flankShift(for: .peek(PeekContent.nowPlaying(trackIdentity: "t")), peekTextWidth: 500)
         XCTAssertEqual(wide, 75) // (300 - 150) / 2
-        XCTAssertEqual(layout.widestFlankShift(), 75)
+        // The generic peek's 108 pt wings are wider than any row-layout peek on this notch.
+        XCTAssertEqual(layout.widestFlankShift(), layout.metrics.peekWingWidth)
         XCTAssertGreaterThanOrEqual(
             layout.panelFrame().width, layout.flankStripWidth(shift: 75)
         )

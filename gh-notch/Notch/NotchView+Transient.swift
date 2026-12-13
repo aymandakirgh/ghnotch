@@ -29,11 +29,19 @@ extension NotchView {
             )
             .transition(.opacity)
         default:
-            Image(systemName: transientSymbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(NotchPalette.textPrimary)
-                .frame(width: size.width, height: size.height, alignment: .bottom)
-                .transition(.opacity)
+            // A placeholder glyph in the right wing, centred on the band and `islandInset`
+            // from the island side, so it never sits behind the camera housing.
+            HStack(spacing: 0) {
+                Color.clear.frame(width: wing + notchWidth)
+                Image(systemName: transientSymbol)
+                    .font(.system(size: NotchType.Symbol.regular, weight: .semibold))
+                    .foregroundStyle(NotchPalette.textPrimary)
+                    .layoutProbe("wing.glyph", kind: .symbol)
+                    .padding(.trailing, NotchSpacing.islandInset)
+                    .frame(width: wing, alignment: .trailing)
+            }
+            .frame(height: band)
+            .transition(.opacity)
         }
     }
 
