@@ -44,7 +44,7 @@ re-derives the plan from the original prompt.
 - [ ] **M2 — Motion engine (continuous-corner shape, role springs, staged content)**
   - Acceptance: `tools/typecheck.sh && tools/typecheck-tests.sh && tools/motion-check.sh && tools/motion-gate.sh && tools/ci-green.sh`
   - Verify: same as acceptance. motion-check proves the spring constants analytically; motion-gate measures the running build from the DEBUG motion log (screen recording waits on the permission blocker)
-  - Notes:
+  - Notes: DONE. Gate PASS on the running build: open 5.7-5.8 % / 351-426 ms, close 0 % / 216-233 ms, widen 0.1 % / 225-234 ms, retract 5.8 % / 427-434 ms, hover scale 14 % pulse, press 3.6 %, content in 50-60 ms behind the shell. Frame intervals steady 16.7 ms (60 Hz panel, max 17.2 ms, no drops). CI green a62a883 (451 tests). Hover shadow fade has no log channel (fixed easeOut).
 
 - [ ] **M3 — Now Playing live (store + views on existing cores)**
   - Acceptance: `tools/typecheck.sh && tools/build-local.sh && tools/ci-green.sh`
