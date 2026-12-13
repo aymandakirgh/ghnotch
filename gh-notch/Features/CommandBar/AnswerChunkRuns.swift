@@ -51,9 +51,9 @@ struct ChunkRuns: Equatable {
 /// Inline markdown for the answer, and the plain text derived from it.
 enum AIAnswerText {
 
-    static let fontSize: CGFloat = 12
-    static let font = Font.system(size: fontSize)
-    static let codeFont = Font.system(size: fontSize, design: .monospaced)
+    static let role = NotchType.Role.body
+    static let font = role.font
+    static let codeFont = Font.system(size: role.size, design: .monospaced)
 
     /// Inline markdown only (bold, italic, code, links); line breaks are kept as typed.
     /// Code spans get the monospaced font explicitly. A half-streamed marker such as an
