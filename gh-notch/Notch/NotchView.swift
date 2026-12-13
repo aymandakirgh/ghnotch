@@ -42,8 +42,8 @@ struct NotchView: View {
             // Section content is laid out at its final size and revealed by the shell.
             stagedContent
                 .clipShape(IslandShape(geometry: geometry))
-            if viewModel.state == .collapsed {
-                collapsed.transition(.opacity)
+            if let shift = viewModel.flankShift(for: viewModel.state) {
+                flanks(shift: shift).transition(.opacity)
             }
         }
         .modifier(IslandScaleEffect(scale: viewModel.islandScale))
@@ -81,10 +81,14 @@ struct NotchView: View {
         }
     }
 
-    // MARK: - Collapsed: status flanking the physical notch (v0.3 look preserved)
+    // MARK: - Status flanking the physical notch (v0.3 look preserved)
 
-    private var collapsed: some View {
-        HStack(spacing: 0) {
+    /// Time (and the next event) left of the notch, battery right of it. Collapsed they hug
+    /// the notch; under a music or answer island they sit `shift` further out, past its
+    /// wings, so they stay readable while the island is the resting state.
+    private func flanks(shift: CGFloat) -> some View {
+        let collapsedNotch = viewModel.state == .collapsed
+        return HStack(spacing: 0) {
             // Left of the notch: the next event (when granted) + time, hugging the
             // camera. Only this group carries a hit shape — the empty flank stays
             // click-through so menu-bar items beside the notch keep working.
@@ -99,23 +103,25 @@ struct NotchView: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { viewModel.handle(.tap) }
-            .padding(.trailing, collapsedGap)
-            .frame(width: viewModel.sideWidth, alignment: .trailing)
+            .padding(.trailing, collapsedGap + shift)
+            .frame(width: viewModel.sideWidth + shift, alignment: .trailing)
 
             // The notch itself — dwell-hover (or click) to open. The shell draws the
-            // island extension (unless blendCollapsed); this region only takes input.
+            // island extension (unless blendCollapsed); this region only takes input. Under
+            // an island the island's own view owns hover and taps, so this one steps aside.
             Color.clear
-            .frame(width: viewModel.collapsedNotchWidth)
-            .contentShape(Rectangle())
-            .onHover { dwellHover($0) }
-            .onTapGesture { viewModel.handle(.tap) }
+                .frame(width: viewModel.collapsedNotchWidth)
+                .contentShape(Rectangle())
+                .onHover { dwellHover($0) }
+                .onTapGesture { viewModel.handle(.tap) }
+                .allowsHitTesting(collapsedNotch)
 
             // Right of the notch: battery, hugging the camera.
             collapsedBattery
                 .contentShape(Rectangle())
                 .onTapGesture { viewModel.handle(.tap) }
-                .padding(.leading, collapsedGap)
-                .frame(width: viewModel.sideWidth, alignment: .leading)
+                .padding(.leading, collapsedGap + shift)
+                .frame(width: viewModel.sideWidth + shift, alignment: .leading)
         }
         .frame(height: viewModel.collapsedNotchHeight)
     }

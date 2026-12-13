@@ -161,6 +161,23 @@ final class NotchViewModelTests: XCTestCase {
         XCTAssertEqual(expandedRect.midX, panel.width / 2, accuracy: 1) // centered
     }
 
+    func testMusicIslandKeepsTheFlankStripInteractive() throws {
+        let viewModel = makeViewModel()
+        applyTestGeometry(viewModel)
+        viewModel.handle(.activityPosted(ActivityID.nowPlaying))
+        let layout = try XCTUnwrap(viewModel.layout)
+        let rects = viewModel.interactiveRects()
+        XCTAssertEqual(rects.count, 2)
+        let island = rects[0]
+        let strip = rects[1]
+        XCTAssertEqual(island.width, viewModel.islandSize(for: viewModel.state).width, accuracy: 0.5)
+        XCTAssertEqual(strip.width, layout.flankStripWidth(shift: layout.metrics.activityWingWidth), accuracy: 1)
+        XCTAssertEqual(strip.height, 32, accuracy: 0.5)
+        XCTAssertEqual(strip.midX, island.midX, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(strip.width, layout.panelFrame().width + 0.5)
+        XCTAssertEqual(viewModel.flankShift(for: viewModel.state), layout.metrics.activityWingWidth)
+    }
+
     func testIslandSizeUsesMeasuredContentHeight() {
         let viewModel = makeViewModel()
         applyTestGeometry(viewModel)

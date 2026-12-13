@@ -26,9 +26,9 @@ if kill -0 "$PID" 2>/dev/null; then
 fi
 
 # Steps held on screen: collapsed again after music (retract), the open island, the
-# track-change peek, the panel opened over music, and the AI bar's thinking, streaming, island orb
-# and answer peek (the ai_* holds also capture a frame at 1.9 s, 400 ms after the 1.5 s one).
-HOLD_STEPS="retract open np_track np_open ai_thinking ai_streaming ai_orb ai_peek"
+# track-change peek, music playing (np_start) and paused (np_pause) with the flanks beside the island,
+# the panel opened over music, and the AI bar's thinking, streaming, island orb and answer peek (the ai_* holds also capture a frame at 1.9 s, 400 ms after the 1.5 s one).
+HOLD_STEPS="retract open np_start np_track np_pause np_open ai_thinking ai_streaming ai_orb ai_peek"
 for STEP in $HOLD_STEPS; do
   HOLD_OUT="$OUT/held/$STEP"
   mkdir -p "$HOLD_OUT"

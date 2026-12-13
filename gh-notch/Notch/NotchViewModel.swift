@@ -134,6 +134,13 @@ final class NotchViewModel {
         (layout?.metrics ?? .standard).sideWidth
     }
 
+    /// How far the time and battery flanks sit outward in `state` (`nil`: hidden). Music
+    /// and answer islands widen the notch, so the flanks move out by the wing width.
+    func flankShift(for state: NotchState) -> CGFloat? {
+        guard let layout else { return state == .collapsed ? 0 : nil }
+        return layout.flankShift(for: state, override: notchWidthOverride, peekTextWidth: peekTextWidth)
+    }
+
     /// Island size for a state, using the measured expanded content height.
     func islandSize(for state: NotchState) -> CGSize {
         guard let layout else {
@@ -329,8 +336,18 @@ final class NotchViewModel {
                 height: layout.geometry.notchHeight
             )
             return [topCentered(strip)]
-        case .peek, .hud, .activity, .expanded:
+        case .hud, .expanded:
             return [topCentered(islandSize(for: state))]
+        case .peek, .activity:
+            // The island plus, when the flanks stay visible beside it, their strip.
+            var rects = [topCentered(islandSize(for: state))]
+            if let shift = flankShift(for: state) {
+                rects.append(topCentered(CGSize(
+                    width: layout.flankStripWidth(shift: shift, override: notchWidthOverride),
+                    height: layout.geometry.notchHeight
+                )))
+            }
+            return rects
         }
     }
 

@@ -19,6 +19,8 @@ Checks (each prints how many snapshots it inspected; zero inspected is a failure
   D6 streaming ai_streaming: the answer grew between two frames ~400 ms apart
   D7 orb       ai_orb: collapsed island widened, accent orb on the right wing only
   D8 ai peek   ai_peek: the answer's first line sits inside the island, padded, left-aligned tile
+  D9 flanks    np_start / np_pause / np_track held: the time digits (left) and the battery (right) are
+               drawn beside the music island, clear of it and inside the panel
 
 Usage: python3 -I tools/visual-check.py <snapshot-dir>      exits 1 on any failure
 """
@@ -70,8 +72,20 @@ class Snap:
         return px / self.scale
 
     def island_bbox(self):
-        """Bounding box (x0, x1, y0, y1) of fully opaque pixels, x1 and y1 inclusive."""
-        ys, xs = np.nonzero(self.alpha >= 250)
+        """Bounding box (x0, x1, y0, y1) of fully opaque pixels, x1 and y1 inclusive.
+
+        Under a music or answer island the time and battery are drawn in the menu-bar band
+        beside it, so the island's own width is read from the rows below that band."""
+        opaque = self.alpha >= 250
+        if self.state in ("peek", "activity"):
+            band = int(self.meta["notchHeight"] * self.scale)
+            below = opaque[band:]
+            if below.any():
+                ys, xs = np.nonzero(below)
+                top = np.nonzero(opaque[:, self.w // 2])[0]
+                return (int(xs.min()), int(xs.max()),
+                        int(top.min()) if len(top) else band, int(ys.max()) + band)
+        ys, xs = np.nonzero(opaque)
         if len(xs) == 0:
             return None
         return int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
@@ -379,6 +393,42 @@ def check_ai_peek(snap: Snap):
     return problems
 
 
+# --- D9: the flanks beside a music island ------------------------------------------------
+
+MIN_FLANK_PX = 40      # bright pixels: "10:41" is far more, a lone battery glyph still clears it
+FLANK_GAP_PT = 4       # clear space between a flank's nearest pixel and the island edge
+FLANK_EDGE_PT = 2      # and between its farthest pixel and the panel edge
+
+
+def check_flanks(snap: Snap):
+    box = snap.island_bbox()
+    if box is None:
+        return ["no island drawn"]
+    x0, x1, _, _ = box
+    scale = snap.scale
+    band = int(snap.meta["notchHeight"] * scale)
+    bright = (snap.alpha >= 200) & (snap.luma >= 140)
+    bright[band:, :] = False
+    problems = []
+    for side, cols, edge, inside in (
+        ("left (time)", slice(0, x0), x0, False),
+        ("right (battery)", slice(x1 + 1, snap.w), x1 + 1, True),
+    ):
+        mask = bright[:, cols]
+        count = int(mask.sum())
+        if count < MIN_FLANK_PX:
+            problems.append(f"{side} flank missing beside the island ({count} bright px)")
+            continue
+        xs = np.nonzero(mask.any(axis=0))[0] + cols.start
+        near = int(xs.min()) - edge if inside else edge - 1 - int(xs.max())
+        far = snap.w - 1 - int(xs.max()) if inside else int(xs.min())
+        if near < FLANK_GAP_PT * scale:
+            problems.append(f"{side} flank is {snap.pt(near):.1f} pt from the island (< {FLANK_GAP_PT} pt)")
+        if far < FLANK_EDGE_PT * scale:
+            problems.append(f"{side} flank reaches the panel edge ({snap.pt(far):.1f} pt left)")
+    return problems
+
+
 # --- driver ------------------------------------------------------------------------------
 
 def main(argv):
@@ -430,6 +480,9 @@ def main(argv):
         failures += [f"D6 streaming: {p}" for p in check_streaming(pair)]
     run("D7 island orb", settled_of("ai_orb", "activity"), check_orb)
     run("D8 ai peek", settled_of("ai_peek", "peek"), check_ai_peek)
+    run("D9 flanks beside music (np_start)", settled_of("np_start", "activity"), check_flanks)
+    run("D9 flanks beside music (np_pause)", settled_of("np_pause", "activity"), check_flanks)
+    run("D9 flanks beside the track peek (np_track)", settled_of("np_track", "peek"), check_flanks)
 
     for line in failures:
         print("FAIL", line)
