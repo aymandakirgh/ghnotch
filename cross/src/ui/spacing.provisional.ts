@@ -71,6 +71,8 @@ export const actionHit = 20;
 /** The streamed answer scrolls past this height (audit section 4) and fades its top edge. */
 export const answerWindow = 168;
 export const fadeEdge = scale.s;
+/** The scroller's box: the 168 window plus the fade inset above and below it. */
+export const answerBox = answerWindow + fadeEdge + fadeEdge;
 /** Hint chip padding (audit row 14: 8 / 4 stays). */
 export const chip = { h: scale.s, v: scale.xs } as const;
 /** A local result is cut after this many lines (audit section 4). */

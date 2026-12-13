@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderInline } from "../ai/answer-text";
-import { BOLD, CODE, ITALIC, LINK, styledChars } from "./answer-markup";
+import { BOLD, CODE, ITALIC, LINK, paragraphRanges, styledChars } from "./answer-markup";
 
 const text = (md: string): string => styledChars(md).map((c) => c.ch).join("");
 const flagsAt = (md: string, index: number): number => styledChars(md)[index]?.flags ?? -1;
@@ -20,5 +20,19 @@ describe("styledChars", () => {
   });
   it("leaves a half-streamed marker plain", () => {
     expect(styledChars("a **bol").every((c) => c.flags === 0)).toBe(true);
+  });
+});
+
+describe("paragraphRanges", () => {
+  const ranges = (text: string) => paragraphRanges(text.split("").map((ch) => ({ ch, flags: 0 })));
+  it("splits on a blank line and keeps single newlines inside a paragraph", () => {
+    expect(ranges("ab\n\ncd\nef")).toEqual([[0, 2], [4, 9]]);
+  });
+  it("treats longer runs of newlines as one gap and ignores them at the ends", () => {
+    expect(ranges("\n\nab\n\n\n\ncd\n\n")).toEqual([[2, 4], [8, 10]]);
+  });
+  it("one paragraph and empty text", () => {
+    expect(ranges("hello")).toEqual([[0, 5]]);
+    expect(ranges("")).toEqual([]);
   });
 });

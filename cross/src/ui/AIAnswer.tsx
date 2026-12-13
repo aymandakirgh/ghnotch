@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { styledChars, BOLD, CODE, ITALIC, LINK, type StyledChar } from "./answer-markup";
+import { paragraphRanges, styledChars, BOLD, CODE, ITALIC, LINK, type StyledChar } from "./answer-markup";
+import type { ChunkRun } from "../ai/chunk-runs";
 import type { CommandBarState } from "../command";
 import { palette, whiteAlpha } from "../tokens";
 import { COPIED_MS } from "./constants";
 import { CheckIcon, CopyIcon, SparkleIcon, StopIcon, WarningIcon } from "./icons";
-import { topFade, chunkAnimation, sweepAnimation, sweepGradient, sweepSize } from "./keyframes";
-import { actionHit, answerWindow, bodyLineHeight, centerOffset, controlRadius, fadeEdge, fontStack, hairline, scale, spacing, symbolSize, typeScale } from "./spacing.provisional";
+import { edgeFade, chunkAnimation, sweepAnimation, sweepGradient, sweepSize } from "./keyframes";
+import { actionHit, answerBox, bodyLineHeight, centerOffset, controlRadius, fadeEdge, fontStack, hairline, scale, spacing, symbolSize, typeScale } from "./spacing.provisional";
 
 export interface AIAnswerProps {
   state: CommandBarState;
@@ -61,26 +62,42 @@ function spans(chars: StyledChar[], from: number, to: number, highContrast: bool
   return out;
 }
 
-/** The answer text; every chunk that arrived since the last render fades in as one layer. */
-function AnswerText({ state, highContrast, fade }: { state: CommandBarState; highContrast: boolean; fade: boolean }) {
-  const chars = styledChars(state.result?.output ?? "");
-  const runs = fade && state.isStreaming ? state.runs.runs : [];
+/** One paragraph: the chunk runs that fall inside it fade in as layers. */
+function Paragraph({ chars, from, to, runs, highContrast }: { chars: StyledChar[]; from: number; to: number; runs: readonly ChunkRun[]; highContrast: boolean }) {
   const parts: ReactNode[] = [];
-  let cursor = 0;
+  let cursor = from;
   for (const run of runs) {
-    const start = Math.min(run.start, chars.length);
-    const end = Math.min(run.end, chars.length);
+    const start = Math.max(Math.min(run.start, to), from);
+    const end = Math.min(run.end, to);
     if (end <= start || start < cursor) continue;
     if (start > cursor) parts.push(...spans(chars, cursor, start, highContrast, `p${cursor}`));
     parts.push(
-      <span key={`run-${run.index}`} style={{ animation: chunkAnimation }}>
-        {spans(chars, start, end, highContrast, `r${run.index}`)}
+      <span key={`run-${run.index}-${start}`} style={{ animation: chunkAnimation }}>
+        {spans(chars, start, end, highContrast, `r${run.index}-${start}`)}
       </span>,
     );
     cursor = end;
   }
-  parts.push(...spans(chars, cursor, chars.length, highContrast, `t${cursor}`));
+  parts.push(...spans(chars, cursor, to, highContrast, `t${cursor}`));
   return <>{parts}</>;
+}
+
+/**
+ * The answer text. Paragraphs sit one `row` gap apart (audit section 1.1) instead of a blank
+ * line, and the offsets of the stream's runs stay those of the whole text.
+ */
+function AnswerText({ state, highContrast, fade }: { state: CommandBarState; highContrast: boolean; fade: boolean }) {
+  const chars = styledChars(state.result?.output ?? "");
+  const runs = fade && state.isStreaming ? state.runs.runs : [];
+  return (
+    <>
+      {paragraphRanges(chars).map(([from, to], index) => (
+        <div key={from} data-part="answer-paragraph" style={{ marginTop: index === 0 ? 0 : spacing.row }}>
+          <Paragraph chars={chars} from={from} to={to} runs={runs} highContrast={highContrast} />
+        </div>
+      ))}
+    </>
+  );
 }
 
 export function AIAnswer({ state, endpointSet, highContrast, reduceMotion, onStop, onOpenSettings }: AIAnswerProps) {
@@ -90,8 +107,9 @@ export function AIAnswer({ state, endpointSet, highContrast, reduceMotion, onSto
   const accent = highContrast ? "CanvasText" : palette.accent.hex;
   const [copied, setCopied] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
-  const [overflowing, setOverflowing] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  // Which edges have more text past them; each one fades.
+  const [more, setMore] = useState({ above: false, below: false });
+  const [linkActive, setLinkActive] = useState(false);
 
   useEffect(() => setCopied(false), [state.copyText]);
   useEffect(() => {
@@ -105,9 +123,13 @@ export function AIAnswer({ state, endpointSet, highContrast, reduceMotion, onSto
     const el = scroller.current;
     if (!el) return;
     if (state.isStreaming) el.scrollTop = el.scrollHeight;
-    setOverflowing(el.scrollHeight > el.clientHeight);
-    setScrolled(el.scrollTop > 0);
+    measureEdges(el);
   }, [state.chunkCount, state.phase.kind, state.result?.output]);
+
+  const measureEdges = (el: HTMLElement): void => {
+    const next = { above: el.scrollTop > 1, below: el.scrollTop + el.clientHeight < el.scrollHeight - 1 };
+    setMore((prev) => (prev.above === next.above && prev.below === next.below ? prev : next));
+  };
 
   const failed = phase.kind === "error";
   const unconfigured = phase.kind === "idle" && !endpointSet && state.result !== null && !state.result.handledLocally;
@@ -147,13 +169,19 @@ export function AIAnswer({ state, endpointSet, highContrast, reduceMotion, onSto
     marginTop: centerOffset(lineBox, actionHit),
     paddingRight: spacing.controlH - centerOffset(actionHit, symbolSize.small),
   };
-  const mask = topFade(fadeEdge);
+  const mask = edgeFade(fadeEdge, more.above, more.below);
+  // The scroller grows `fadeEdge` past the text on both sides and pulls the same amount back with
+  // a negative margin: the first line rests where it always did, a line that scrolls off fades
+  // inside the inset instead of being cut under the field, and the last line clears the bottom.
   const window_: CSSProperties = {
     ...textStyle,
-    maxHeight: answerWindow,
+    boxSizing: "border-box",
+    maxHeight: answerBox,
     overflowY: "auto",
     scrollbarWidth: "none",
-    ...(overflowing && scrolled ? { maskImage: mask, WebkitMaskImage: mask } : {}),
+    paddingBlock: fadeEdge,
+    marginBlock: -fadeEdge,
+    ...(more.above || more.below ? { maskImage: mask, WebkitMaskImage: mask } : {}),
   };
 
   const button = (label: string, onClick: () => void, icon: ReactNode, name: string) => (
@@ -205,6 +233,10 @@ export function AIAnswer({ state, endpointSet, highContrast, reduceMotion, onSto
               data-part="open-settings"
               onClick={onOpenSettings}
               onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setLinkActive(true)}
+              onMouseLeave={() => setLinkActive(false)}
+              onFocus={(event) => event.currentTarget.matches(":focus-visible") && setLinkActive(true)}
+              onBlur={() => setLinkActive(false)}
               style={{
                 padding: 0,
                 border: "none",
@@ -212,7 +244,8 @@ export function AIAnswer({ state, endpointSet, highContrast, reduceMotion, onSto
                 color: accent,
                 fontFamily: fontStack,
                 fontSize: typeScale.callout.size,
-                textDecoration: "underline",
+                textDecoration: linkActive ? "underline" : "none",
+                textUnderlineOffset: scale.xxs,
                 cursor: "pointer",
               }}
             >
@@ -245,7 +278,7 @@ export function AIAnswer({ state, endpointSet, highContrast, reduceMotion, onSto
           Thinking
         </div>
       ) : (
-        <div ref={scroller} data-part="answer-text" tabIndex={-1} onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)} style={window_}>
+        <div ref={scroller} data-part="answer-text" tabIndex={-1} onScroll={(event) => measureEdges(event.currentTarget)} style={window_}>
           <AnswerText state={state} highContrast={highContrast} fade={!reduceMotion} />
         </div>
       )}

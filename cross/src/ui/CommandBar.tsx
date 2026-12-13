@@ -3,8 +3,8 @@ import type { CommandBarViewModel } from "../command";
 import { palette, whiteAlpha } from "../tokens";
 import { AIAnswer } from "./AIAnswer";
 import { HINTS } from "./constants";
-import { SearchIcon } from "./icons";
-import { bodyLineHeight, chip, controlRadius, fontStack, hairline, localResultLines, singleLine, spacing, symbolSize, typeScale } from "./spacing.provisional";
+import { GearIcon, SearchIcon } from "./icons";
+import { actionHit, bodyLineHeight, centerOffset, chip, controlRadius, fontStack, hairline, localResultLines, singleLine, spacing, symbolSize, typeScale } from "./spacing.provisional";
 
 export interface CommandBarProps {
   /** Null until the history has been read from the shell. */
@@ -29,6 +29,7 @@ export function CommandBar({ vm, endpointSet, highContrast, reduceMotion, onOpen
   const quiet = highContrast ? "CanvasText" : whiteAlpha(palette.level.textSecondary);
   const faint = highContrast ? "CanvasText" : whiteAlpha(palette.level.textTertiary);
 
+  const lineBox = typeScale.body.size * bodyLineHeight;
   const field: CSSProperties = {
     display: "flex",
     alignItems: "center",
@@ -39,6 +40,24 @@ export function CommandBar({ vm, endpointSet, highContrast, reduceMotion, onOpen
     border: highContrast ? `${hairline}px solid ButtonText` : "none",
     color: ink,
     fontFamily: fontStack,
+  };
+  // The gear sits at the trailing end of the field. Its hit frame is taller than the line and wider
+  // than the glyph: negative margins keep the field its height and put the glyph centre as far from the right edge as the search icon is from the left,
+  // so the field's left and right insets match the island's (the DPI test measures them).
+  const gear: CSSProperties = {
+    width: actionHit,
+    height: actionHit,
+    flex: "none",
+    marginBlock: -centerOffset(actionHit, lineBox),
+    marginInlineEnd: -centerOffset(actionHit, spacing.iconColumn),
+    padding: 0,
+    border: highContrast ? `${hairline}px solid ButtonText` : "none",
+    borderRadius: controlRadius,
+    background: "transparent",
+    color: quiet,
+    display: "grid",
+    placeItems: "center",
+    cursor: "pointer",
   };
   const inputStyle: CSSProperties = {
     flex: 1,
@@ -63,7 +82,13 @@ export function CommandBar({ vm, endpointSet, highContrast, reduceMotion, onOpen
 
   return (
     <div data-part="command-bar" style={{ display: "flex", flexDirection: "column", gap: spacing.header }}>
-      <label data-part="command-field" style={field}>
+      <div data-part="command-field" style={field} onMouseDown={(event) => {
+        // A press on the field's padding or icon puts the caret in the input; the gear keeps its own.
+        if (!(event.target instanceof HTMLInputElement) && !(event.target as Element).closest("button")) {
+          event.preventDefault();
+          input.current?.focus();
+        }
+      }}>
         <span style={{ width: spacing.iconColumn, flex: "none", display: "grid", placeItems: "center", color: quiet }}>
           <SearchIcon size={symbolSize.regular} />
         </span>
@@ -90,11 +115,26 @@ export function CommandBar({ vm, endpointSet, highContrast, reduceMotion, onOpen
               vm.handle("down");
             } else if (event.key === "Enter") {
               event.preventDefault();
+              // As on the Mac: the question stays in the field and is selected, so the next
+              // thing typed replaces it instead of continuing it.
+              event.currentTarget.select();
               void vm.submit();
             }
           }}
         />
-      </label>
+        <button
+          type="button"
+          data-part="open-settings-gear"
+          aria-label="Settings"
+          title="Settings"
+          onClick={onOpenSettings}
+          // Keep the caret in the field when the gear is pressed.
+          onMouseDown={(event) => event.preventDefault()}
+          style={gear}
+        >
+          <GearIcon size={symbolSize.regular} />
+        </button>
+      </div>
 
       {local ? (
         <div

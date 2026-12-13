@@ -21,4 +21,6 @@ export const breathAnimation = `ghn-orb-breath ${t.orbBreathPeriod / 2}s ease-in
 export const pulseAnimation = `ghn-orb-pulse ${t.orbPulseDecay}s ease-out both`;
 
 export const sweepGradient = (base: string, peak: string): string => `linear-gradient(90deg, ${base} 0%, ${peak} 50%, ${base} 100%)`;
-export const topFade = (edge: number): string => `linear-gradient(to bottom, transparent, black ${edge}px)`;
+/** Soft fade at the edges of a scrolling region that has more content past them. */
+export const edgeFade = (edge: number, top: boolean, bottom: boolean): string =>
+  `linear-gradient(to bottom, ${top ? "transparent" : "black"} 0, black ${edge}px, black calc(100% - ${edge}px), ${bottom ? "transparent" : "black"} 100%)`;

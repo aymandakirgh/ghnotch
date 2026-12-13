@@ -44,3 +44,25 @@ export function styledChars(markdown: string): StyledChar[] {
   if (out.map((c) => c.ch).join("") !== plain) return characters(plain).map((ch) => ({ ch, flags: 0 }));
   return out;
 }
+
+/** Character ranges of the paragraphs: a blank line (two or more newlines) ends one. */
+export function paragraphRanges(chars: readonly StyledChar[]): [number, number][] {
+  const ranges: [number, number][] = [];
+  let start = 0;
+  let i = 0;
+  while (i < chars.length) {
+    if (chars[i]?.ch !== "\n") {
+      i += 1;
+      continue;
+    }
+    let end = i;
+    while (end < chars.length && chars[end]?.ch === "\n") end += 1;
+    if (end - i >= 2) {
+      if (i > start) ranges.push([start, i]);
+      start = end;
+    }
+    i = end;
+  }
+  if (start < chars.length) ranges.push([start, chars.length]);
+  return ranges;
+}

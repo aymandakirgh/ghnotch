@@ -34,8 +34,8 @@ const textStyle = (role: TypeRoleName): CSSProperties => ({
 });
 
 /**
- * The panel below the notch band: clock, date and battery, then the command bar and Now Playing
- * sections. Spacing is the audit's rhythm: section 12 around a divider, header 8 to its content,
+ * The panel below the notch band: clock, date and battery, then the command bar and, only while a
+ * player has a session, the Now Playing section. Spacing is the audit's rhythm: section 12 around a divider, header 8 to its content,
  * bottom 24 to the last baseline, sides 16.
  */
 export function Expanded({ date, locale, hourCycle, battery, highContrast, width, active, slots, contentRef }: ExpandedProps) {
@@ -114,12 +114,15 @@ export function Expanded({ date, locale, hourCycle, battery, highContrast, width
         {slots?.commandBar ?? <div style={field}>Ask or calculate</div>}
       </section>
 
-      <div role="separator" style={divider} />
-
-      <section data-slot="now-playing" aria-label="Now playing">
-        <div style={header}>Now playing</div>
-        {slots?.nowPlaying ?? <div style={{ ...textStyle("callout"), color: faint }}>Nothing playing</div>}
-      </section>
+      {slots?.nowPlaying ? (
+        <>
+          <div role="separator" style={divider} />
+          <section data-slot="now-playing" aria-label="Now playing">
+            <div style={header}>Now playing</div>
+            {slots.nowPlaying}
+          </section>
+        </>
+      ) : null}
     </div>
   );
 }

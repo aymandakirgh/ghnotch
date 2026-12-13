@@ -67,9 +67,10 @@ describe("expanded panel", () => {
   it("splits the day period into its own run", () => {
     expect(html).toMatch(/data-part="day-period"[^>]*>PM</);
   });
-  it("leaves the plug-in slots as placeholders", () => {
+  it("leaves the command bar slot and drops the Now Playing section when nothing plays", () => {
     expect(html).toContain('data-slot="command-bar"');
-    expect(html).toContain("Nothing playing");
+    expect(html).not.toContain("Nothing playing");
+    expect(html).not.toContain('data-slot="now-playing"');
   });
 });
 
