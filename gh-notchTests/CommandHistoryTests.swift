@@ -116,4 +116,27 @@ final class CommandHistoryTests: XCTestCase {
         XCTAssertNil(defaults.data(forKey: CommandHistoryStore.storageKey))
         XCTAssertNil(settings.makeHistoryStore().previous(currentInput: ""))
     }
+
+    /// The Settings window and the command bar hold different stores. Flipping the toggle
+    /// off and on again with no submit in between must still forget what was typed before.
+    func testSettingsToggleOffAndOnForgetsTheLiveStoreWithoutASubmit() {
+        let defaults = makeDefaults()
+        let barSettings = SettingsStore(defaults: defaults, secrets: InMemorySecretStore())
+        let bar = barSettings.makeHistoryStore()
+        bar.add("my bank pin is 1234")
+
+        let window = SettingsStore(defaults: defaults, secrets: InMemorySecretStore())
+        window.persistHistory = false
+        window.savePersistHistory()
+        window.persistHistory = true
+        window.savePersistHistory()
+
+        XCTAssertNil(bar.previous(currentInput: ""), "Up must not offer a forgotten command")
+        bar.persist = true
+        bar.add("hello")
+
+        let data = defaults.data(forKey: CommandHistoryStore.storageKey)
+        let stored = data.flatMap { try? JSONDecoder().decode([String].self, from: $0) }
+        XCTAssertEqual(stored, ["hello"])
+    }
 }

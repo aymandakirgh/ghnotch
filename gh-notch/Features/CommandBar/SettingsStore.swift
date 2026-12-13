@@ -53,7 +53,7 @@ final class SettingsStore {
     func savePersistHistory() {
         defaults.set(persistHistory, forKey: SettingsStore.persistHistoryKey)
         if !persistHistory {
-            defaults.removeObject(forKey: CommandHistoryStore.storageKey)
+            CommandHistoryStore.forget(in: defaults)
         }
     }
 

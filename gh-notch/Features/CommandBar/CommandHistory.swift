@@ -71,20 +71,33 @@ struct CommandHistory: Equatable {
 /// before the user turned it off) can never be written to disk afterwards.
 final class CommandHistoryStore {
     static let storageKey = "commandBar.history"
+    /// Bumped whenever history is forgotten. Settings and the command bar can hold different
+    /// stores, so a store that sees a new value drops its in-memory list instead of writing
+    /// it back on the next submit.
+    static let epochKey = "commandBar.history.epoch"
 
     private let defaults: UserDefaults
     private(set) var history: CommandHistory
+    private var epoch: Int
 
     var persist: Bool {
         didSet {
             guard persist != oldValue else { return }
+            Self.forget(in: defaults)
+            epoch = defaults.integer(forKey: Self.epochKey)
             history = CommandHistory()
-            defaults.removeObject(forKey: Self.storageKey)
         }
+    }
+
+    /// Deletes the stored history and tells every live store to drop its copy.
+    static func forget(in defaults: UserDefaults) {
+        defaults.removeObject(forKey: storageKey)
+        defaults.set(defaults.integer(forKey: epochKey) &+ 1, forKey: epochKey)
     }
 
     init(defaults: UserDefaults = .standard, persist: Bool = true) {
         self.defaults = defaults
+        self.epoch = defaults.integer(forKey: Self.epochKey)
         self.persist = persist
         if persist,
            let data = defaults.data(forKey: Self.storageKey),
@@ -97,17 +110,33 @@ final class CommandHistoryStore {
     }
 
     func add(_ command: String) {
+        dropIfForgotten()
         history.add(command)
         save()
     }
 
-    func previous(currentInput: String) -> String? { history.previous(currentInput: currentInput) }
-    func next() -> String? { history.next() }
+    func previous(currentInput: String) -> String? {
+        dropIfForgotten()
+        return history.previous(currentInput: currentInput)
+    }
+
+    func next() -> String? {
+        dropIfForgotten()
+        return history.next()
+    }
     func resetNavigation() { history.resetNavigation() }
 
     func clear() {
+        Self.forget(in: defaults)
+        epoch = defaults.integer(forKey: Self.epochKey)
         history = CommandHistory()
-        defaults.removeObject(forKey: Self.storageKey)
+    }
+
+    private func dropIfForgotten() {
+        let current = defaults.integer(forKey: Self.epochKey)
+        guard current != epoch else { return }
+        epoch = current
+        history = CommandHistory()
     }
 
     private func save() {
