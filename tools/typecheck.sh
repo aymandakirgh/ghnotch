@@ -6,21 +6,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SDK="$(xcrun --show-sdk-path)"
+# shellcheck source=lib/sdk.sh
+source tools/lib/sdk.sh
 TARGET="arm64-apple-macos14.0"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# Mirror app sources, stripping top-level `#Preview {` ... `}` blocks (closing
-# brace at column 0 — the repo's preview convention).
-while IFS= read -r f; do
-  mkdir -p "$TMP/$(dirname "$f")"
-  awk '
-    /^#Preview/ { skip = 1; next }
-    skip && /^\}/ { skip = 0; next }
-    !skip { print }
-  ' "$f" > "$TMP/$f"
-done < <(find gh-notch -name '*.swift' | sort)
+tools/mirror-sources.sh "$TMP"
 
 cd "$TMP"
 # shellcheck disable=SC2046
