@@ -54,6 +54,10 @@ targets:
           else
             echo "note: mediaremote-adapter not built, shipping without it"
           fi
+          # BSD-3 clause 2: the notice travels with the binary, and Credits.rtf feeds the About panel.
+          RES="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
+          cp "${SRCROOT}/THIRD-PARTY-NOTICES.md" "${RES}/THIRD-PARTY-NOTICES.md"
+          "${SRCROOT}/tools/make-credits.sh" "${SRCROOT}/THIRD-PARTY-NOTICES.md" "${RES}/Credits.rtf"
     info:
       path: gh-notch/Resources/Info.plist
       properties:

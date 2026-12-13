@@ -79,6 +79,9 @@ if [ -d build/adapter/MediaRemoteAdapter.framework ] && [ -f build/adapter/media
   # Inner code first: the app signature seals whatever is already inside Resources.
   codesign -s - --force "$ADAPTER_DEST/MediaRemoteAdapter.framework"
 fi
+# BSD-3 clause 2: the notice travels with the binary, and Credits.rtf feeds the About panel.
+cp THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/THIRD-PARTY-NOTICES.md"
+tools/make-credits.sh THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/Credits.rtf"
 
 # --- Sign (ad hoc) -----------------------------------------------------------
 ENT="gh-notch/Resources/gh-notch.entitlements"
