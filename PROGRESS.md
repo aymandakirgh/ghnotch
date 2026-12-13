@@ -99,12 +99,14 @@ every variant on Mac; build Windows and Linux versions too; run unattended all n
   locales and clocks (en_US 12 h, it_IT, de_DE, ja_JP), long titles, low battery, Reduce Motion, Increase
   Contrast; nothing clipped, overlapping or off-grid.
   - Acceptance: `tools/variant-gate.sh`
-- [ ] **M9 — Windows and Linux core.** `cross/` Tauri app: top-centre island, collapsed clock and battery,
+- [x] **M9 — Windows and Linux core.** `cross/` Tauri app: top-centre island, collapsed clock and battery,
   hover and click to expand on the same springs, DPI and multi-monitor aware, Reduce Motion honoured.
   - Acceptance: `cd ../gh-notch-cross/cross && pnpm test && cargo test --manifest-path src-tauri/Cargo.toml`
-- [ ] **M10 — Windows and Linux features.** AI bar (local commands from shared fixtures, SSE streaming,
+  - Notes: DONE locally (`scripts/check-local.sh` exit 0, ~680 vitest + ~200 cargo tests). Slices X0, A1-A9, B1-B8 on v0.6-cross. Shared fixtures from a Swift oracle (9 files, selftest proves drift fails). Windows code cross-checked, Linux platform code first compiled in CI (M11). Decisions in cross/ARCHITECTURE.md 8.1.
+- [x] **M10 — Windows and Linux features.** AI bar (local commands from shared fixtures, SSE streaming,
   history with the Mac privacy rules, key in the OS keyring), Now Playing (GSMTC, MPRIS), battery.
   - Acceptance: same as M9, plus the shared command fixtures pass on Swift and TypeScript.
+  - Notes: DONE locally. AI streaming (rustls, tls-ring feature), history/settings/keyring with both Mac privacy bugs as tests, GSMTC + MPRIS media, settings window, autostart off by default. Settings and history files 0600/0700 (security review). Not run on a real Windows or Linux desktop.
 - [ ] **M11 — Cross CI, installers, visual proof.** Workflow on windows-latest and ubuntu-latest: tests,
   NSIS/MSI and AppImage/deb as artifacts, a screenshot of the running app from each runner; Playwright
   DPI matrix (1x, 1.25x, 1.5x, 2x, light and dark) on this Mac.
