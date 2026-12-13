@@ -14,12 +14,14 @@ struct BatteryView: View {
                 .font(.system(size: 15))
                 .foregroundStyle(tint(for: snapshot))
                 .symbolRenderingMode(.hierarchical)
+                .layoutProbe("status.battery", kind: .symbol)
 
             if snapshot.hasBattery {
                 Text("\(snapshot.percent)%")
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .foregroundStyle(NotchPalette.textPrimary)
                     .monospacedDigit()
+                    .layoutProbe("status.batteryText", font: ProbeFont(size: 13, weight: .medium, rounded: true))
             } else {
                 Text("No battery")
                     .font(.system(size: 11))

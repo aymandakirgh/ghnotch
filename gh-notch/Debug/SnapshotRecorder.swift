@@ -116,6 +116,7 @@ final class SnapshotRecorder {
             "alphaFirst": canvas.bitmapFormat.contains(.alphaFirst)
         ]
         info.merge(metadata?() ?? [:]) { _, new in new }
+        info["probes"] = LayoutProbe.shared.export()
         if let json = try? JSONSerialization.data(withJSONObject: info, options: [.sortedKeys]) {
             try? json.write(to: base.appendingPathExtension("json"))
         }

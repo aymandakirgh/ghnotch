@@ -18,17 +18,21 @@ struct NowPlayingSectionView: View {
                         font: .system(size: 14, weight: .semibold),
                         color: NotchPalette.textPrimary
                     )
+                    .layoutProbe("np.title", kind: .box)
                     MarqueeText(
                         text: store.state.artist ?? "",
                         font: .system(size: 12),
                         color: NotchPalette.textSecondary
                     )
+                    .layoutProbe("np.artist", kind: .box)
                     sourceApp
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             NowPlayingScrubber(store: store, tint: accent.color)
+                .layoutProbe("np.bar", kind: .box)
             NowPlayingControls(store: store)
+                .layoutProbe("np.controls", kind: .symbol)
         }
     }
 
@@ -43,6 +47,7 @@ struct NowPlayingSectionView: View {
             ArtworkTile(image: store.artwork, size: Self.artSize)
         }
         .frame(width: Self.artSize, height: Self.artSize)
+        .layoutProbe("np.art", kind: .box)
         .id(store.state.trackIdentity)
         .transition(.opacity)
         .animation(NotchMotion.animation(for: .contentIn, reduceMotion: reduceMotion), value: store.state.trackIdentity)

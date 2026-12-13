@@ -10,10 +10,12 @@ struct ClockView: View {
                 .font(.system(size: 28, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(NotchPalette.textPrimary)
+                .layoutProbe("status.clock", font: ProbeFont(size: 28, weight: .semibold, rounded: true))
             Text(model.dateText)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(NotchPalette.textSecondary)
                 .lineLimit(1)
+                .layoutProbe("status.date", font: ProbeFont(size: 11, weight: .medium))
         }
     }
 }

@@ -100,6 +100,7 @@ struct NotchView: View {
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(NotchPalette.textPrimary)
+                    .layoutProbe("flank.time", font: ProbeFont(size: 13, weight: .medium, rounded: true))
             }
             .contentShape(Rectangle())
             .onTapGesture { viewModel.handle(.tap) }
@@ -118,6 +119,7 @@ struct NotchView: View {
 
             // Right of the notch: battery, hugging the camera.
             collapsedBattery
+                .layoutProbe("flank.battery", kind: .symbol)
                 .contentShape(Rectangle())
                 .onTapGesture { viewModel.handle(.tap) }
                 .padding(.leading, collapsedGap + shift)
@@ -225,13 +227,14 @@ struct NotchView: View {
         // The Now Playing section only exists while there is a track to show.
         let sections = settings.visibleSections.filter { $0 != .nowPlaying || nowPlaying.state.hasTrack }
         return VStack(alignment: .leading, spacing: 12) {
-            ForEach(sections) { section in
+            ForEach(Array(sections.enumerated()), id: \.element) { index, section in
                 sectionBody(section)
                 if section != sections.last {
-                    Divider().overlay(NotchPalette.hairline)
+                    Divider().overlay(NotchPalette.hairline).layoutProbe("divider.\(index)", kind: .box)
                 }
             }
         }
+        .layoutProbe("panel.column", kind: .box)
         .padding(16)
         .animation(NotchMotion.animation(for: .widen, reduceMotion: reduceMotion), value: nowPlaying.state.hasTrack)
         .onExitCommand {
@@ -276,6 +279,7 @@ struct NotchView: View {
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(gearHover ? NotchPalette.textPrimary : NotchPalette.textSecondary)
                     .scaleEffect(gearHover ? 1.1 : 1.0)
+                    .layoutProbe("status.gear", kind: .symbol)
             }
             .buttonStyle(.plain)
             .onHover { gearHover = $0 }

@@ -38,6 +38,7 @@ struct StreamingAnswerView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
         .frame(height: min(contentHeight, Self.maxHeight))
+        .layoutProbe("cmd.answer", kind: .window)
         .defaultScrollAnchor(.bottom)
         .scrollIndicators(.never)
         // Re-evaluate once the last chunk's window is over, so its layer hands over to the base text.

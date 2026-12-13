@@ -12,6 +12,7 @@ struct NowPlayingActivityView: View {
     var body: some View {
         HStack(spacing: 0) {
             ArtworkTile(image: store.artwork, size: Self.tile)
+                .layoutProbe("wing.leading", kind: .box)
                 .padding(.leading, Self.inset)
                 .frame(width: wingWidth, alignment: .leading)
             Color.clear.frame(width: notchWidth)
@@ -20,6 +21,7 @@ struct NowPlayingActivityView: View {
                 tint: (store.accent ?? .white).color,
                 height: Self.tile - 6
             )
+            .layoutProbe("wing.trailing", kind: .symbol)
             .padding(.trailing, Self.inset + 2)
             .frame(width: wingWidth, alignment: .trailing)
         }
@@ -43,17 +45,20 @@ struct NowPlayingPeekView: View {
             Color.clear.frame(height: bandHeight)
             HStack(spacing: metrics.peekArtGap) {
                 ArtworkTile(image: store.artwork, size: metrics.peekArtSize)
+                    .layoutProbe("peek.art", kind: .box)
                 VStack(alignment: .leading, spacing: 1) {
                     MarqueeText(
                         text: store.state.title ?? "",
                         font: PeekTextMeasure.titleFont,
                         color: NotchPalette.textPrimary
                     )
+                    .layoutProbe("peek.title", kind: .box)
                     MarqueeText(
                         text: store.state.artist ?? "",
                         font: PeekTextMeasure.artistFont,
                         color: NotchPalette.textSecondary
                     )
+                    .layoutProbe("peek.subtitle", kind: .box)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

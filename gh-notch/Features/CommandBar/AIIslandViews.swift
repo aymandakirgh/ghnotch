@@ -62,6 +62,7 @@ struct AIActivityView: View {
             Color.clear.frame(width: wingWidth)
             Color.clear.frame(width: notchWidth)
             AIOrbView(mode: commandBar.isStreaming ? .streaming : .thinking, chunkCount: commandBar.chunkCount)
+                .layoutProbe("wing.trailing", kind: .symbol)
                 .padding(.trailing, Self.inset)
                 .frame(width: wingWidth, alignment: .trailing)
         }
@@ -86,16 +87,19 @@ struct AIAnswerPeekView: View {
                     AIOrbView(mode: .rest, chunkCount: 0)
                 }
                 .frame(width: metrics.peekArtSize, height: metrics.peekArtSize)
+                .layoutProbe("peek.art", kind: .box)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(firstLine)
                         .font(PeekTextMeasure.titleFont)
                         .foregroundStyle(NotchPalette.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.tail)
+                        .layoutProbe("peek.title", kind: .box)
                     Text(AIActivityLogic.peekCaption)
                         .font(PeekTextMeasure.artistFont)
                         .foregroundStyle(NotchPalette.textSecondary)
                         .lineLimit(1)
+                        .layoutProbe("peek.subtitle", kind: .box)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

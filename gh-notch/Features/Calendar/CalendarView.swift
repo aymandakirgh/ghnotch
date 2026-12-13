@@ -35,6 +35,7 @@ struct CalendarAgendaView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .textCase(.uppercase)
                 .foregroundStyle(NotchPalette.textSecondary)
+                .layoutProbe("cal.header", font: ProbeFont(size: 11, weight: .semibold))
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -48,7 +49,9 @@ struct CalendarAgendaView: View {
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: 4) {
-                        ForEach(model.agenda) { row($0) }
+                        ForEach(Array(model.agenda.enumerated()), id: \.element.id) { index, event in
+                            row(event).layoutProbe("cal.row.\(index)", kind: .symbol)
+                        }
                     }
                 }
                 .frame(maxHeight: 72)
@@ -92,6 +95,7 @@ struct CalendarAgendaView: View {
             .font(.system(size: 12))
             .foregroundStyle(NotchPalette.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .layoutProbe("cal.hint", kind: .symbol)
     }
 
     private var denied: some View {

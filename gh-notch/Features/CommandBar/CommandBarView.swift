@@ -50,12 +50,14 @@ struct CommandBarView: View {
             Image(systemName: "sparkle.magnifyingglass")
                 .font(.system(size: 13))
                 .foregroundStyle(NotchPalette.textSecondary)
+                .layoutProbe("cmd.fieldIcon", kind: .symbol)
 
             TextField("Type a command…", text: $viewModel.input)
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .foregroundStyle(NotchPalette.textPrimary)
                 .focused($isFocused)
+                .layoutProbe("cmd.fieldText", font: ProbeFont(size: 13, weight: .regular))
                 .onSubmit { Task { await viewModel.submit() } }
                 .onKeyPress(.upArrow) {
                     viewModel.handle(.up)
@@ -72,6 +74,7 @@ struct CommandBarView: View {
             RoundedRectangle(cornerRadius: Self.fieldRadius, style: .continuous)
                 .fill(NotchPalette.fillControl)
         )
+        .layoutProbe("cmd.field", kind: .box)
         .overlay {
             if viewModel.isThinking { ThinkingBorder(cornerRadius: Self.fieldRadius).transition(.opacity) }
         }
@@ -89,6 +92,7 @@ struct CommandBarView: View {
             Spacer(minLength: 6)
             stopButton
         }
+        .layoutProbe("cmd.thinking", kind: .symbol)
         .transition(.opacity)
     }
 
@@ -96,6 +100,7 @@ struct CommandBarView: View {
         Image(systemName: result.handledLocally ? "lock.fill" : "cloud")
             .font(.system(size: 9))
             .foregroundStyle(result.handledLocally ? .green : .orange)
+            .layoutProbe("cmd.badge", kind: .symbol)
             .help(result.handledLocally ? "Resolved on-device" : "From your AI endpoint")
     }
 
@@ -112,6 +117,7 @@ struct CommandBarView: View {
             Spacer(minLength: 6)
             copyButton
         }
+        .layoutProbe("cmd.result", kind: .symbol)
         .transition(.opacity)
     }
 
@@ -129,6 +135,7 @@ struct CommandBarView: View {
                 copyButton
                 if viewModel.isStreaming { stopButton }
             }
+            .layoutProbe("cmd.actions", kind: .symbol)
         }
         .transition(.opacity)
     }
@@ -167,6 +174,7 @@ struct CommandBarView: View {
                 .buttonStyle(.plain)
             }
         }
+        .layoutProbe("cmd.hints", kind: .box)
         .transition(.opacity)
     }
 

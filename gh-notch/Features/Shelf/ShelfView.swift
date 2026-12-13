@@ -16,6 +16,7 @@ struct ShelfView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .textCase(.uppercase)
                     .foregroundStyle(NotchPalette.textSecondary)
+                    .layoutProbe("shelf.header", font: ProbeFont(size: 11, weight: .semibold))
                 Spacer()
                 if !store.isEmpty {
                     Button { store.clear() } label: {
@@ -58,6 +59,7 @@ struct ShelfView: View {
                 }
             }
             .frame(height: 56)
+            .layoutProbe("shelf.box", kind: .box)
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(Color.accentColor, lineWidth: isDropTargeted ? 2 : 0)
@@ -81,6 +83,7 @@ struct ShelfView: View {
                     style: StrokeStyle(lineWidth: isDropTargeted ? 2 : 1, dash: [4])
                 )
         )
+        .layoutProbe("shelf.box", kind: .box)
     }
 
     private func chip(_ item: ShelfItem) -> some View {
