@@ -28,7 +28,17 @@ SHAPE_EVENTS = {
     "close": "close",
     "widen": "widen",
     "retract": "retract",
+    # Music: np_start widens the island, np_track grows it into the track-change peek,
+    # np_peek_end is the peek ending (back to the activity), np_open/np_close open and close
+    # the panel over the music, np_stop retracts. np_pause must not move the shape at all.
+    "np_start": "widen",
+    "np_track": "widen",
+    "np_peek_end": "widen",
+    "np_open": "open",
+    "np_close": "close",
+    "np_stop": "retract",
 }
+STILL_EVENTS = ("np_pause",)
 SCALE_EVENTS = {
     "pointer_in": "hoverIn",
     "pointer_out": "hoverOut",
@@ -142,6 +152,22 @@ def check_shape(name, role, start, end, frames, targets):
     }
 
 
+def check_still(name, start, end, frames):
+    """The shape must not move in this window (paused music keeps the island as it was)."""
+    moved = 0.0
+    for index in (0, 1):
+        series = [(t, v[index]) for t, v in frames.get("shape", [])]
+        # A shape that does not move is not redrawn, so an empty window is the pass case.
+        inside = [v for t, v in series if start <= t < end]
+        if inside:
+            moved = max(moved, max(inside) - min(inside))
+    ok = moved < 1.0
+    return {
+        "name": name, "role": "-", "ok": ok, "note": "" if ok else f"shape moved {moved:.1f}px while paused",
+        "cells": ["-", f"{moved:.2f}", "-", "-", "-"],
+    }
+
+
 def check_scale(name, role, start, end, frames, targets):
     low, high, settle_max = targets[role]
     series = [(t, v[0]) for t, v in frames.get("scale", [])]
@@ -224,12 +250,16 @@ def main():
                 content = check_content(name, start, end, frames, row.get("start"))
                 content["occurrence"] = occurrence
                 content_rows.append(content)
+        elif name in STILL_EVENTS:
+            row = check_still(name, start, end, frames)
+            row["occurrence"] = occurrence
+            shape_rows.append(row)
         elif name in SCALE_EVENTS:
             row = check_scale(name, SCALE_EVENTS[name], start, end, frames, targets)
             row["occurrence"] = occurrence
             scale_rows.append(row)
 
-    expected = set(SHAPE_EVENTS) | set(SCALE_EVENTS)
+    expected = set(SHAPE_EVENTS) | set(SCALE_EVENTS) | set(STILL_EVENTS)
     missing = sorted(expected - {name for _, name in events})
     all_rows = shape_rows + scale_rows + content_rows
     ok = bool(all_rows) and not missing and all(r["ok"] for r in all_rows)

@@ -9,27 +9,52 @@ import AppKit
 /// appearing and leaving), tap/escape on the full dropdown = open/close,
 /// activity = widen/retract. The pointer steps (`press`, `release`, `pointer_in`,
 /// `pointer_out`) drive the island's scale on the open island, as a real pointer would.
+///
+/// The `np_*` steps play a scripted track through `DemoNowPlayingSource` (never the real
+/// adapter): `np_start` widens the island, `np_track` plays the track-change peek,
+/// `np_peek_end` ends it, `np_open`/`np_close` open and close the panel over the music,
+/// `np_pause` flattens the bars and `np_stop` retracts.
+///
+/// `--demo-hold <step>` runs the script up to and including that step, then leaves the
+/// app open and the transient on screen (for screenshots).
 @MainActor
 final class DemoDriver {
 
-    static var isRequested: Bool { CommandLine.arguments.contains("--demo") }
+    static var isRequested: Bool {
+        CommandLine.arguments.contains("--demo") || holdStep != nil
+    }
+
+    /// The step named after `--demo-hold`, if any.
+    static var holdStep: String? {
+        let arguments = CommandLine.arguments
+        guard let index = arguments.firstIndex(of: "--demo-hold"), index + 1 < arguments.count else {
+            return nil
+        }
+        return arguments[index + 1]
+    }
 
     private struct Step {
         let name: String
+        /// Seconds to wait after the step; `nil` is the demo's standard interval.
+        let hold: TimeInterval?
         let run: @MainActor (NotchViewModel) -> Void
 
-        init(name: String, event: NotchEvent) {
+        init(name: String, hold: TimeInterval? = nil, event: NotchEvent) {
             self.name = name
+            self.hold = hold
             self.run = { $0.handle(event) }
         }
 
-        init(name: String, run: @escaping @MainActor (NotchViewModel) -> Void) {
+        init(name: String, hold: TimeInterval? = nil, run: @escaping @MainActor (NotchViewModel) -> Void) {
             self.name = name
+            self.hold = hold
             self.run = run
         }
     }
 
     private let viewModel: NotchViewModel
+    private let nowPlaying: DemoNowPlayingSource
+    private let holdStep: String?
     private let settle: TimeInterval = 1.0
     private let interval: TimeInterval = 1.0
     private let cycles = 2
@@ -37,6 +62,11 @@ final class DemoDriver {
 
     private var script: [Step] {
         let activity = ActivityID(raw: "demo")
+        let music = nowPlaying
+        // The peek lasts `peekDuration`; the step after it waits that long, then ends it.
+        let peekHold = NowPlayingActivityLogic.peekDuration
+        var paused = DemoNowPlayingSource.second
+        paused.isPlaying = false
         return [
             Step(name: "hover_in", event: .peekPosted(PeekContent(id: "demo"))),
             Step(name: "hover_out", event: .escape),
@@ -47,12 +77,22 @@ final class DemoDriver {
             Step(name: "pointer_out") { $0.setPointerInside(false) },
             Step(name: "close", event: .escape),
             Step(name: "widen", event: .activityPosted(activity)),
-            Step(name: "retract", event: .activityDismissed(activity))
+            Step(name: "retract", event: .activityDismissed(activity)),
+            Step(name: "np_start", hold: 1.3) { _ in music.emit(DemoNowPlayingSource.first) },
+            Step(name: "np_track", hold: peekHold) { _ in music.emit(DemoNowPlayingSource.second) },
+            // End the peek on the demo's clock so the island's return is a measurable window.
+            Step(name: "np_peek_end") { $0.handle(.timeout(.peek)) },
+            Step(name: "np_open", hold: 1.5, event: .tap),
+            Step(name: "np_close", event: .escape),
+            Step(name: "np_pause") { _ in music.emit(paused) },
+            Step(name: "np_stop") { _ in music.emit(.idle) }
         ]
     }
 
-    init(viewModel: NotchViewModel) {
+    init(viewModel: NotchViewModel, nowPlaying: DemoNowPlayingSource) {
         self.viewModel = viewModel
+        self.nowPlaying = nowPlaying
+        self.holdStep = Self.holdStep
     }
 
     func start() {
@@ -63,9 +103,16 @@ final class DemoDriver {
             for _ in 0..<cycles {
                 for step in script {
                     guard !Task.isCancelled else { return }
+                    let holding = step.name == holdStep
+                    // A held transient must stay on screen, so its timer is switched off first.
+                    if holding { viewModel.suspendAutoDismiss = true }
                     MotionLog.event(step.name)
                     step.run(viewModel)
-                    try? await Task.sleep(nanoseconds: Self.nanos(interval))
+                    if holding {
+                        MotionLog.event("demo_hold")
+                        return
+                    }
+                    try? await Task.sleep(nanoseconds: Self.nanos(step.hold ?? interval))
                 }
             }
             MotionLog.event("demo_end")
