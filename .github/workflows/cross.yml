@@ -161,7 +161,7 @@ jobs:
           if-no-files-found: error
       - name: Screenshot deps (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
-        run: sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick x11-xserver-utils x11-utils xcompmgr feh
+        run: sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick x11-xserver-utils x11-utils xcompmgr picom ffmpeg feh
       - name: Screenshot (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         working-directory: cross
@@ -179,7 +179,11 @@ jobs:
           openbox &
           wm=$!
           # A compositor, as on a real desktop: without it the transparent island window is opaque black.
-          xcompmgr &
+          case "${GHN_COMP:-xcompmgr}" in
+            auto) xcompmgr -a & ;;
+            picom) picom --backend xrender --no-vsync --config /dev/null & ;;
+            *) xcompmgr & ;;
+          esac
           comp=$!
           # feh sets the root pixmap property, which the compositor paints behind the windows.
           convert -size 1920x1080 xc:'#5b8fc7' shots/bg.png
@@ -206,17 +210,19 @@ jobs:
           sleep 6
           { xrandr --listmonitors; xprop -root _NET_CLIENT_LIST _NET_WORKAREA; xwininfo -root -tree; } >"shots/windows-$state.txt" 2>&1 || true
           wid=$(xwininfo -root -tree | awk '/"gh-notch":/ {print $1; exit}' || true)
-          [ -z "$wid" ] || import -window "$wid" -depth 8 "PNG24:shots/own-window-$state${GHN_VARIANT:+-$GHN_VARIANT}.png" || true
-          [ -z "${GHN_VARIANT:-}" ] || state="$state-$GHN_VARIANT"
+          [ -z "$wid" ] || import -window "$wid" -depth 8 "PNG24:shots/own-window-$state${GHN_COMP:+-$GHN_COMP}.png" || true
+          [ -z "${GHN_COMP:-}" ] || state="$state-$GHN_COMP"
           import -window root -depth 8 "PNG24:shots/$state.png"
+          # x11grab reads the root without clipping to its children, which is where a compositor draws.
+          ffmpeg -loglevel error -y -f x11grab -video_size 1920x1080 -i "$DISPLAY" -frames:v 1 "shots/grab-$state.png" || true
           SESSION
           chmod +x shots/session.sh
           for state in expanded collapsed; do
             timeout 120 xvfb-run -a -s '-screen 0 1920x1080x24' shots/session.sh "$state" "$APP"
           done
-          # Which WebKit setting makes the first frame paint under Xvfb: kept as evidence in the artifact.
-          for v in none dmabuf nocomp; do
-            GHN_VARIANT=$v timeout 120 xvfb-run -a -s '-screen 0 1920x1080x24' shots/session.sh expanded "$APP" || true
+          # Which compositor and capture method sees the island under Xvfb: kept as evidence in the artifact.
+          for v in auto picom; do
+            GHN_COMP=$v timeout 120 xvfb-run -a -s '-screen 0 1920x1080x24' shots/session.sh expanded "$APP" || true
           done
       - name: Check screenshots (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
