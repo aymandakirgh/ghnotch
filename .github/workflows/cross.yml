@@ -185,7 +185,13 @@ jobs:
           convert -size 1920x1080 xc:'#5b8fc7' shots/bg.png
           feh --no-fehbg --bg-scale shots/bg.png
           # Xvfb has no GPU: WebKit's accelerated paths render nothing there.
-          export WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 LIBGL_ALWAYS_SOFTWARE=1
+          # GHN_VARIANT picks which of these a diagnostic run leaves out; the checked run uses all.
+          case "${GHN_VARIANT:-all}" in
+            none) ;;
+            dmabuf) export WEBKIT_DISABLE_DMABUF_RENDERER=1 ;;
+            nocomp) export WEBKIT_DISABLE_COMPOSITING_MODE=1 ;;
+            *) export WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 LIBGL_ALWAYS_SOFTWARE=1 ;;
+          esac
           "$app" --hold "$state" --fake-data --ready-file "$ready" >"shots/app-$state.log" 2>&1 &
           pid=$!
           cleanup() { kill "$pid" "$wm" "$comp" 2>/dev/null || true; }
@@ -200,12 +206,17 @@ jobs:
           sleep 6
           { xrandr --listmonitors; xprop -root _NET_CLIENT_LIST _NET_WORKAREA; xwininfo -root -tree; } >"shots/windows-$state.txt" 2>&1 || true
           wid=$(xwininfo -root -tree | awk '/"gh-notch":/ {print $1; exit}' || true)
-          [ -z "$wid" ] || import -window "$wid" -depth 8 "PNG24:shots/own-window-$state.png" || true
+          [ -z "$wid" ] || import -window "$wid" -depth 8 "PNG24:shots/own-window-$state${GHN_VARIANT:+-$GHN_VARIANT}.png" || true
+          [ -z "${GHN_VARIANT:-}" ] || state="$state-$GHN_VARIANT"
           import -window root -depth 8 "PNG24:shots/$state.png"
           SESSION
           chmod +x shots/session.sh
           for state in expanded collapsed; do
             timeout 120 xvfb-run -a -s '-screen 0 1920x1080x24' shots/session.sh "$state" "$APP"
+          done
+          # Which WebKit setting makes the first frame paint under Xvfb: kept as evidence in the artifact.
+          for v in none dmabuf nocomp; do
+            GHN_VARIANT=$v timeout 120 xvfb-run -a -s '-screen 0 1920x1080x24' shots/session.sh expanded "$APP" || true
           done
       - name: Check screenshots (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
